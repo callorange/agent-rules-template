@@ -194,6 +194,28 @@ def build_dist(output_dir: Path | None = None):
 
     agents_md_content.append("")
 
+    agents_md_content.extend([
+        "", "## 선택형 공용 스킬 카탈로그", "",
+        "사용 조건이 현재 요청과 일치할 때만 해당 SKILL.md를 읽습니다. "
+        "이 목록은 프로그램의 네이티브 스킬 또는 서브에이전트 등록을 의미하지 않습니다.",
+        "",
+    ])
+    for skill in sorted(SKILLS_DIR.glob("*/SKILL.md")):
+        if skill.parent.name.startswith("."):
+            continue
+        source = skill.read_text(encoding="utf-8")
+        frontmatter = source.split("---", 2)[1]
+        fields = {}
+        for field in ("name", "description"):
+            match = re.search(rf"(?m)^{field}:\s*([^\r\n]+)$", frontmatter)
+            if not match or match.group(1).strip() in {"|", ">", "|-", ">-"}:
+                raise ValueError(f"스킬 카탈로그에는 한 줄 {field}가 필요합니다: {skill}")
+            fields[field] = match.group(1).strip().strip("\"'")
+        agents_md_content.append(
+            f"- [{fields['name']}](.agents/skills/{skill.parent.name}/SKILL.md): "
+            f"{fields['description']}"
+        )
+
     # 5. dist/AGENTS.md 저장
     final_agents_md_path = dist_dir / "AGENTS.md"
     agents_md_content.extend([

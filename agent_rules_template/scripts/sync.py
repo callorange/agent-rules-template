@@ -632,40 +632,130 @@ def apply_changes(
                 )
 
 
+def uninstall_project(project: Path, *, check_only: bool = False) -> None:
+    """baseline과 일치하는 자산만 제거하고 수정·추가 파일은 보존합니다."""
+    project = project.resolve()
+    baseline_path = local_target(project, LOCAL_METADATA)
+    if not baseline_path.exists():
+        agents = local_target(project, "AGENTS.md")
+        if agents.exists():
+            text = agents.read_text(encoding="utf-8-sig")
+            if START_MARKER in text or END_MARKER in text:
+                raise ValueError("설치 metadata 없이 managed marker가 남아 있습니다")
+        if not check_only:
+            print(f"제거할 설치 기록이 없습니다: {project}")
+        return
+    baseline = load_json(baseline_path)
+    validate_baseline(baseline)
+    writes = {}
+    deletes = []
+    preserved = []
+    for raw, record in baseline["managed_files"].items():
+        path = local_target(project, raw)
+        if path.exists():
+            if file_record(path) == record:
+                deletes.append(path)
+            else:
+                preserved.append(path)
+    agents = local_target(project, "AGENTS.md")
+    if agents.exists():
+        data = agents.read_bytes()
+        text = data.decode("utf-8")
+        if START_MARKER in text or END_MARKER in text:
+            block = managed_block(text)
+            if managed_block_hash(agents) == baseline["managed_block"]["sha256"]:
+                remainder = text.replace(block, "", 1)
+                if remainder.lstrip("\ufeff").strip() in {
+                    "", project_rules_skeleton().strip()
+                }:
+                    deletes.append(agents)
+                else:
+                    writes[agents] = remainder.encode("utf-8")
+            else:
+                preserved.append(agents)
+        else:
+            preserved.append(agents)
+    deletes.append(baseline_path)
+    if check_only:
+        return
+    apply_changes(project, writes, deletes, {})
+    directories = {parent for path in deletes for parent in path.parents
+                   if parent != project and project in parent.parents}
+    for directory in sorted(directories, key=lambda p: len(p.parts), reverse=True):
+        if directory.is_dir() and not any(directory.iterdir()):
+            directory.rmdir()
+    for path in preserved:
+        print(f"수정된 파일을 보존했습니다: {path}")
+    print(f"Template 설치를 제거했습니다: {project}. 사용자 추가 파일은 보존됩니다.")
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", type=Path, default=Path.cwd())
-    parser.add_argument(
-        "--bundle", type=Path, default=Path(__file__).resolve().parents[1] / "bundle"
+    parser = argparse.ArgumentParser(
+        description="프로젝트 또는 전역에 공용 규칙을 설치·업데이트하거나 제거합니다.",
+        epilog="예: agent-rules | agent-rules -g | agent-rules --uninstall -g",
     )
-    parser.add_argument("--force", action="store_true")
-    parser.add_argument("--replace", action="store_true")
-    orphan_group = parser.add_mutually_exclusive_group()
+    basic = parser.add_argument_group("설치 범위와 동작")
+    scope = basic.add_mutually_exclusive_group()
+    scope.add_argument("-p", "--project", type=Path, help="대상 프로젝트 (기본: 현재 디렉터리)")
+    scope.add_argument("-g", "--global", dest="global_install", action="store_true",
+                       help="전역 범위 선택 (기본: 프로젝트, 제거에도 적용)")
+    basic.add_argument("-a", "--agent", action="append",
+                       choices=("codex", "claude-code", "antigravity"),
+                       help="전역 대상 프로그램 (생략: 모두, 반복 지정 가능)")
+    basic.add_argument("--uninstall", action="store_true",
+                       help="선택 범위의 설치 제거. -g -a 지정 시 해당 연결만 해제")
+    basic.add_argument("-f", "--force", action="store_true",
+                       help="설치·업데이트 시 수정된 관리 영역 복원")
+    advanced = parser.add_argument_group("고급 옵션")
+    advanced.add_argument("--bundle", type=Path, help="설치 원본 bundle 경로")
+    advanced.add_argument("--replace", action="store_true",
+                         help="프로젝트 AGENTS.md 재생성 (Project Rules도 삭제)")
+    orphan_group = advanced.add_mutually_exclusive_group()
     orphan_group.add_argument(
         "--clean-orphans",
         dest="clean_orphans",
         action="store_true",
         default=None,
-        help="제외된 템플릿 디렉터리를 확인 없이 삭제합니다.",
+        help="업데이트에서 제외된 이전 디렉터리와 내부 사용자 파일 삭제 (기본: 보존)",
     )
     orphan_group.add_argument(
         "--keep-orphans",
         dest="clean_orphans",
         action="store_false",
         default=None,
-        help="제외된 템플릿 디렉터리를 확인 없이 프로젝트 소유로 보존합니다.",
+        help=argparse.SUPPRESS,
     )
     parser.add_argument(
         "-y",
         "--yes",
         action="store_true",
-        help="모든 확인 프롬프트에 자동으로 '예'를 선택합니다 (고아 디렉터리 자동 삭제 포함).",
+        help=argparse.SUPPRESS,
     )
     args = parser.parse_args(argv)
-    clean_orphans = args.clean_orphans
-    if clean_orphans is None and args.yes:
-        clean_orphans = True
+    if args.agent and not args.global_install:
+        parser.error("--agent는 --global에서만 사용할 수 있습니다")
+    if args.global_install and args.replace:
+        parser.error("--replace는 전역 모드에서 사용할 수 없습니다")
+    if args.uninstall and (
+        args.force or args.replace or args.clean_orphans is not None or args.yes or args.bundle
+    ):
+        parser.error("--uninstall에 복원·정리 옵션을 함께 사용할 수 없습니다")
+    args.bundle = args.bundle or Path(__file__).resolve().parents[1] / "bundle"
+    clean_orphans = args.clean_orphans if args.clean_orphans is not None else args.yes
+    if args.yes:
+        print("WARNING: --yes는 호환 옵션입니다. 삭제 의사는 --clean-orphans로 지정하십시오.",
+              file=sys.stderr)
     try:
+        if args.global_install:
+            from .global_install import install_global
+
+            install_global(args.bundle, args.agent, uninstall=args.uninstall,
+                           force=args.force, clean_orphans=clean_orphans)
+            return 0
+        args.project = args.project or Path.cwd()
+        if args.uninstall:
+            uninstall_project(args.project)
+            return 0
         sync(
             args.project,
             args.bundle,

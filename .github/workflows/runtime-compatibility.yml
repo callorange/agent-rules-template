@@ -7,6 +7,7 @@ on:
     paths:
       - 'agent_rules_template/**/*.py'
       - 'tests/test_runtime_compatibility.py'
+      - 'tests/test_global_install.py'
       - 'pyproject.toml'
       - '.github/workflows/runtime-compatibility.yml'
   pull_request:
@@ -15,6 +16,7 @@ on:
     paths:
       - 'agent_rules_template/**/*.py'
       - 'tests/test_runtime_compatibility.py'
+      - 'tests/test_global_install.py'
       - 'pyproject.toml'
       - '.github/workflows/runtime-compatibility.yml'
 
@@ -24,10 +26,16 @@ concurrency:
 
 jobs:
   runtime-compatibility:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
+        os: [ubuntu-latest]
         python: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        include:
+          - os: windows-latest
+            python: '3.10'
+          - os: macos-latest
+            python: '3.10'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,4 +47,4 @@ jobs:
 
       - name: Run runtime compatibility test
         run: |
-          python3 -m unittest tests.test_runtime_compatibility -v
+          python -m unittest tests.test_runtime_compatibility tests.test_global_install -v

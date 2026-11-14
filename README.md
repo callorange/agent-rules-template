@@ -1,6 +1,6 @@
 # Shared AGENTS.md Standard & Generator
 
-AI 에이전트가 따를 공통 규칙을 프로젝트에 설치하고 업데이트하는 템플릿입니다. 핵심 규칙은 `AGENTS.md`로 제공하며, 언어·프레임워크별 규칙과 스킬은 필요한 작업에 맞춰 적용합니다. 현재 버전은 **2.18.0**입니다.
+AI 에이전트가 따를 공통 규칙을 프로젝트에 설치하고 업데이트하는 템플릿입니다. 핵심 규칙은 `AGENTS.md`로 제공하며, 언어·프레임워크별 규칙과 스킬은 필요한 작업에 맞춰 적용합니다. 현재 버전은 **2.19.0**입니다.
 
 ---
 
@@ -38,6 +38,85 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 ### 3. 이후 업데이트
 
 같은 명령으로 실행 환경의 bundle을 다시 적용합니다. 일반 업데이트는 `Project Rules`와 프로젝트 소유 파일을 보존하고, Template 관리 영역에 로컬 변경이 있으면 중단합니다. `--force`와 `--replace`를 사용하기 전에는 [옵션별 변경 범위](#sync-options)를 확인하세요.
+
+## 명령 빠른 참조
+
+옵션이 없으면 현재 프로젝트에 설치하거나 업데이트합니다. `-g`를 붙이면 전역 설치, `--uninstall`을 붙이면 선택 범위의 설치 제거입니다.
+
+| 목적 | 명령 |
+| :--- | :--- |
+| 현재 프로젝트 설치·업데이트 | `agent-rules` |
+| 전역 설치·업데이트 | `agent-rules -g` |
+| 현재 프로젝트 제거 | `agent-rules --uninstall` |
+| 전역 전체 제거 | `agent-rules --uninstall -g` |
+| 지정 프로젝트 설치·업데이트 | `agent-rules -p ../my-project` |
+| 지정 프로젝트 제거 | `agent-rules --uninstall -p ../my-project` |
+| 특정 프로그램 전역 연결 | `agent-rules -g -a codex -a antigravity` |
+| 특정 프로그램 연결 해제 | `agent-rules --uninstall -g -a codex` |
+| 도움말 | `agent-rules -h` |
+
+| 옵션 | 의미 |
+| :--- | :--- |
+| `-g`, `--global` | 전역 범위 선택 |
+| `-p`, `--project <경로>` | 프로젝트 경로 지정 (기본: 현재 디렉터리) |
+| `-a`, `--agent <이름>` | 전역 프로그램 선택, 반복 가능 (기본: 세 프로그램 모두) |
+| `--uninstall` | 선택 범위의 설치 제거 |
+| `-f`, `--force` | 설치·업데이트 시 수정된 관리 영역 복원 |
+| `--bundle <경로>` | 고급: 설치 원본 bundle 지정 |
+| `--replace` | 고급: 프로젝트 AGENTS.md 재생성, Project Rules도 삭제 |
+| `--clean-orphans` | 고급: 업데이트에서 제외된 이전 디렉터리와 내부 사용자 파일 삭제 |
+
+### 제거와 사용자 파일 보호
+
+프로젝트 제거는 관리 블록, 수정되지 않은 관리 파일과 설치 metadata를 제거합니다. Project Rules 및 사용자 추가·수정 파일은 보존합니다. 새 설치에서 생성한 기본 Project Rules 골격만 남은 AGENTS.md는 함께 제거합니다. 기존 프로젝트 디렉터리는 보존합니다.
+
+전역 전체 제거는 등록된 모든 연결을 먼저 해제하고 같은 기준으로 공용 설치를 정리합니다. 특정 프로그램을 지정하면 해당 연결만 해제합니다. 사용자 파일 때문에 공용 폴더가 남으면 경로를 안내합니다. 수정된 관리 파일을 보존하며 설치 기록을 제거하므로 이후 재설치에서 해당 파일은 사용자 소유 충돌로 처리될 수 있습니다.
+
+`--uninstall`에는 `--force`, `--replace`, `--bundle`, orphan 옵션과 `--yes`를 조합할 수 없습니다. 설치 기록이 손상되거나 managed marker만 남은 경우에는 소유권을 추측해 삭제하지 않고 중단합니다. 파일 적용 도중 실패하면 해당 적용 단계의 파일을 복구합니다. 전역 연결 해제 후 공용 파일 제거가 실패한 경우에는 해제된 연결 상태를 유지하고 오류를 보고하며, 같은 제거 명령으로 재시도할 수 있습니다.
+
+## 개인 전역 설치
+
+회사 저장소나 제출 과제에 개인 하네스 파일을 추가하지 않으려면 전역 모드를 사용합니다. Windows, Linux, macOS에서 사용자 홈의 `~/.agent-rules-template/`에 프로젝트 설치와 같은 bundle 배치를 설치합니다.
+
+```bash
+# Codex, Claude Code, Antigravity 모두 연결
+agent-rules --global
+
+# 선택한 프로그램만 연결 (다른 기존 연결은 유지)
+agent-rules --global --agent codex --agent antigravity
+
+# 전역 설치 제거; 개인 지침과 사용자 수정·추가 파일은 보존
+agent-rules --global --uninstall
+agent-rules --global --uninstall --agent claude-code
+```
+
+`uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rules --global`로도 실행할 수 있습니다. 설치와 업데이트는 같은 명령입니다. 에이전트 옵션을 생략하면 프로그램 설치 여부와 관계없이 세 프로그램의 전역 파일을 구성합니다.
+
+| 프로그램 | 기본 연결 파일 | 설정 위치 변경 |
+| :--- | :--- | :--- |
+| Codex | `~/.codex/AGENTS.md` | `CODEX_HOME` |
+| Claude Code | `~/.claude/CLAUDE.md` | `CLAUDE_CONFIG_DIR` |
+| Antigravity | `~/.gemini/GEMINI.md` | 기본 경로 사용 |
+
+설정 위치 환경변수는 절대경로여야 합니다. 사용자별 절대경로는 bundle에 저장하지 않고 설치 시 연결 블록에 생성합니다. 다른 컴퓨터에서는 다시 설치하여 해당 환경의 경로를 생성하십시오. 링크·junction 경로와 UTF-8이 아닌 지침 파일은 지원하지 않으며, Codex의 비어 있지 않은 `AGENTS.override.md`가 있으면 설치를 중단합니다.
+
+### 개인 지침과 공용 규칙
+
+전역 파일의 `agent-rules-template:managed:start`와 `agent-rules-template:managed:end` 주석 사이만 관리합니다. 기존 내용을 옮기지 않고 블록 밖의 UTF-8 BOM·줄바꿈·개인 내용을 보존합니다. 공용 자산 경로는 설치 폴더, 작업 파일·프로젝트 문서·검증 명령은 현재 작업 프로젝트를 기준으로 해석합니다. 프로젝트의 구체적인 지침을 우선하고, 개인 예외는 프로젝트 지침과 충돌하지 않는 범위에서 공용 기본값보다 우선하며, 플랫폼·시스템 및 사용자 직접 지시의 우선순위는 유지합니다. 프로젝트에 템플릿이 이미 로컬 설치되어 있으면 로컬 설치본을 사용합니다.
+
+기존 개인 지침과 공용 지침의 의미 중복·충돌을 자동 편집하지 않습니다. 첫 전역 설치 시 필요한 개인 예외를 검토하십시오. 전역 bundle의 스킬 카탈로그는 조건이 맞는 `.agents/skills/<name>/SKILL.md`를 찾아 읽게 하는 방식입니다. 프로그램의 네이티브 스킬 메뉴·슬래시 명령 또는 서브에이전트 등록은 수행하지 않습니다.
+
+### 업데이트와 연결 해제의 경계
+
+- `-g`/`--global`과 `-p`/`--project`는 함께 사용할 수 없습니다. `-a`/`--agent`는 전역 모드 전용이며, `--replace`는 전역 모드에서 거부합니다.
+- `--agent`는 연결 대상을 선택합니다. bundle은 공유하므로 선택한 프로그램만 업데이트해도 기존에 연결된 다른 프로그램은 갱신된 규칙을 사용합니다.
+- 전역 관리 블록 또는 bundle 관리 파일의 수정은 일반 업데이트에서 보호합니다. `--force`는 이 관리 영역을 복원하지만 개인 내용·손상된 marker·누락 또는 손상된 baseline을 무시하지 않습니다.
+- orphan 정리 옵션은 bundle에만 적용합니다. `--uninstall`과 `--bundle`, `--force`, `--replace`, orphan 정리 옵션 또는 `--yes`를 함께 사용할 수 없습니다.
+- `.global-connections.json`은 연결 대상의 실제 경로와 baseline을 기록합니다. 설정 위치를 바꾸었다면 이전 연결을 먼저 해제한 뒤 다시 설치합니다. 연결 기록이 없거나 손상된 경우 복구 없이 기존 marker를 인수·제거하지 않습니다.
+- `--uninstall -g`는 모든 등록된 연결을 해제하고 공용 bundle의 수정되지 않은 관리 파일과 설치 기록을 제거합니다. `--uninstall -g -a <이름>`은 선택한 프로그램의 연결만 해제하며 공용 bundle을 보존합니다. 수정된 연결 블록은 먼저 복원해야 합니다. 기존 전역 지침 파일은 보존하며 빈 파일로 남을 수 있습니다.
+- 쓰기 전 연결 대상과 bundle 충돌을 검사합니다. 연결 적용 중 I/O 실패 시 연결 파일을 복구하지만, 이미 성공한 bundle 업데이트는 유지하고 실패 상태로 보고합니다. 전원 장애와 동시 외부 수정까지 원자적으로 처리하지는 않습니다.
+
+파일 연결 완료는 모델이 지침을 실제로 읽었다는 보장이 아닙니다. 설치 후 각 프로그램의 새 세션에서 공용 AGENTS.md 경로, 작업별 규칙과 스킬을 읽는지 확인하십시오. 연결 해제 후에도 기존 대화의 컨텍스트는 남을 수 있으므로 새 세션에서 확인합니다. 로컬 전역 파일은 원격·클라우드 실행 환경으로 자동 배포되지 않습니다.
 
 ## 목차
 
@@ -251,13 +330,12 @@ SSOT → build_dist.py → agent_rules_template/bundle/ → uvx / agent-rules �
 
 새 버전 템플릿 배포에서 제외된 이전 관리 디렉터리(예: `skills/handoff`)가 로컬 프로젝트에 남아있을 때의 동작과 CLI 옵션입니다.
 
-| 명령 / 실행 환경 | 조건 | 동작 |
-| :--- | :--- | :--- |
-| `agent-rules` | TTY (대화형 터미널) + 고아 디렉터리 존재 | `[y/N]` 확인 프롬프트 표시 (기본값 N: 보존) |
-| `agent-rules` | non-TTY (CI / 자동화 / AI 환경) + 고아 디렉터리 존재 | 질문 없이 안전하게 기본 보존(keep)하며 Project-owned로 전환 |
-| `agent-rules --keep-orphans` | 환경 무관 | 질문 없이 고아 디렉터리 및 내부 파일을 Project-owned로 보존 |
-| `agent-rules --clean-orphans` | 환경 무관 | 질문 없이 고아 디렉터리와 내부 파일(사용자 추가 파일 포함)을 디스크에서 삭제 |
-| `agent-rules -y` / `--yes` | 환경 무관 | 확인 프롬프트에 자동으로 '예'를 선택하며, 고아 디렉터리 정리도 즉시 승인 |
+| 명령 | 동작 |
+| :--- | :--- |
+| `agent-rules` | 터미널 여부와 관계없이 고아 디렉터리를 보존하고 Project-owned로 전환 |
+| `agent-rules --clean-orphans` | 고아 디렉터리와 내부 사용자 추가 파일까지 삭제 |
+
+기존 `--keep-orphans`는 기본 보존 동작의 호환 옵션입니다. `-y`/`--yes`도 기존 삭제 승인 동작을 유지하지만 경고를 표시합니다. 새 스크립트에서는 삭제 의사를 `--clean-orphans`로 명시하십시오. 두 호환 옵션은 일반 도움말에서 숨깁니다.
 
 > [!IMPORTANT]
 > **`--force`와 `--clean-orphans`의 권한 범위 차이**

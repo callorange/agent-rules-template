@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "2.18.0",
+  "template_version": "2.19.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "03111112e89b7244287db143b4a0b00ecf4ecaa0d74efb5e3f9820cffa80d1e7"
+    "sha256": "cdf405c21f90b9c0cc93d4af2b33364f1097d239156395aeb2635352cec559c8"
   },
   "managed_files": {
     ".agents/agents/auditor.md": {
