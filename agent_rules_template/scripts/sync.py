@@ -694,7 +694,10 @@ def main(argv: list[str] | None = None) -> int:
     """설치가 끝난 뒤에도 출력 인코딩 때문에 CLI가 실패하지 않도록 합니다."""
     with ExitStack() as stack:
         for stream in (sys.stdout, sys.stderr):
-            if isinstance(stream, io.TextIOWrapper) and stream.errors == "strict":
+            # surrogateescape도 코드 페이지 밖의 일반 유니코드 문자는 처리하지 못한다.
+            if isinstance(stream, io.TextIOWrapper) and stream.errors in (
+                "strict", "surrogateescape", "surrogatepass"
+            ):
                 stack.callback(stream.reconfigure, errors=stream.errors)
                 stream.reconfigure(errors="backslashreplace")
         return _run_cli(argv)

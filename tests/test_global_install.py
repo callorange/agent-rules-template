@@ -303,16 +303,21 @@ class GlobalInstallTests(unittest.TestCase):
 
     def test_cli_output_preserves_stream_encoding_and_error_policy(self):
         project = self.home / "project"
-        for encoding in ("cp1252", "utf-8"):
-            with self.subTest(encoding=encoding), io.TextIOWrapper(
-                io.BytesIO(), encoding=encoding, errors="strict"
+        for encoding, errors in (
+            ("cp1252", "strict"),
+            ("cp1252", "surrogateescape"),
+            ("cp1252", "surrogatepass"),
+            ("utf-8", "strict"),
+        ):
+            with self.subTest(encoding=encoding, errors=errors), io.TextIOWrapper(
+                io.BytesIO(), encoding=encoding, errors=errors
             ) as stream:
                 with contextlib.redirect_stdout(stream):
                     self.assertEqual(main(["-p", str(project)]), 0)
                     with self.assertRaises(SystemExit) as result:
                         main(["--help"])
                 self.assertEqual(result.exception.code, 0)
-                self.assertEqual(stream.errors, "strict")
+                self.assertEqual(stream.errors, errors)
                 self.assertEqual(stream.encoding, encoding)
                 stream.flush()
                 self.assertIn(
