@@ -19,6 +19,29 @@ SPEC.loader.exec_module(VALIDATOR)
 
 
 class RuleValidatorTests(unittest.TestCase):
+    def test_skill_catalog_and_validator_share_frontmatter_checks(self):
+        build = VALIDATOR.load_build_module()
+        with tempfile.TemporaryDirectory(dir=ROOT) as raw:
+            skill = Path(raw) / "SKILL.md"
+            skill.write_text(
+                '---\nname: sample\ndescription: "A --- B: C"\n---\n', encoding="utf-8"
+            )
+            self.assertEqual(build.read_frontmatter(skill)["description"], "A --- B: C")
+            self.assertEqual(VALIDATOR.check_yaml_frontmatter(skill), [])
+            for source in (
+                "name: sample\ndescription: text\n---",
+                "---\nname: sample\ndescription: text",
+                "---\nname:\ndescription: text\n---",
+                "---\nname: sample\ndescription: |-\n  text\n---",
+                "---\nname: sample\nname: other\ndescription: text\n---",
+                "---\nname: sample\n---\ndescription: outside",
+            ):
+                with self.subTest(source=source):
+                    skill.write_text(source, encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "SKILL.md") as error:
+                        build.read_frontmatter(skill)
+                    self.assertEqual(VALIDATOR.check_yaml_frontmatter(skill), [str(error.exception)])
+
     def test_version_coherence_reports_each_mismatched_source(self):
         with tempfile.TemporaryDirectory(prefix=".validator-version-", dir=ROOT) as raw:
             project = Path(raw)

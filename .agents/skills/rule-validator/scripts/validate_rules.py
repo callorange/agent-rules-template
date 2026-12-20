@@ -6,6 +6,7 @@ validate_rules.py - rules/, guides/, skills/, subagents/ 원본 및 dist/ 배포
 
 import argparse
 import contextlib
+from functools import cache
 import importlib.util
 import io
 import json
@@ -43,23 +44,9 @@ def check_yaml_frontmatter(file_path: Path) -> list:
     )
     if file_path.name == "SKILL.md" or is_public_subagent:
         try:
-            content = file_path.read_text(encoding="utf-8")
-            if not re.match(r"\A---\r?\n", content):
-                errors.append(f"[{file_path.relative_to(ROOT_DIR)}] YAML Frontmatter 헤더('---')가 누락되었습니다.")
-                return errors
-            
-            closing = re.search(r"(?m)^---\s*$", content[4:])
-            if not closing:
-                errors.append(f"[{file_path.relative_to(ROOT_DIR)}] YAML Frontmatter 구획이 올바르게 닫히지 않았습니다.")
-                return errors
-
-            frontmatter = content[4:][0:closing.start()]
-            if not re.search(r"(?m)^name:\s*\S[^\r\n]*$", frontmatter):
-                errors.append(f"[{file_path.relative_to(ROOT_DIR)}] YAML Frontmatter에 'name:' 필드가 누락되었습니다.")
-            if not re.search(r"(?m)^description:\s*\S[^\r\n]*$", frontmatter):
-                errors.append(f"[{file_path.relative_to(ROOT_DIR)}] YAML Frontmatter에 'description:' 필드가 누락되었습니다.")
-        except Exception as e:
-            errors.append(f"[{file_path.relative_to(ROOT_DIR)}] Frontmatter 검사 에러: {e}")
+            load_build_module().read_frontmatter(file_path)
+        except (OSError, RuntimeError, ValueError) as error:
+            errors.append(str(error))
     return errors
 
 def check_encoding_and_content(file_path: Path) -> list:
@@ -121,6 +108,7 @@ def check_markdown_links(file_path: Path) -> list:
                 )
     return errors
 
+@cache
 def load_build_module():
     """배포 build 모듈을 단일 경로에서 로드합니다."""
     build_script = ROOT_DIR / "scripts" / "build_dist.py"
@@ -205,7 +193,10 @@ def check_dist_freshness() -> list:
     try:
         generated_dir = work_dir / "bundle"
         with contextlib.redirect_stdout(io.StringIO()):
-            build_module.build_dist(generated_dir)
+            try:
+                build_module.build_dist(generated_dir)
+            except (OSError, RuntimeError, ValueError) as error:
+                return [f"[dist freshness] {error}"]
         generated_files = {
             path.relative_to(generated_dir)
             for path in generated_dir.rglob("*") if path.is_file()

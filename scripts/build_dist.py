@@ -125,6 +125,36 @@ def build_metadata(bundle_dir: Path) -> None:
         "managed_files": managed_files,
     })
 
+def read_frontmatter(path: Path) -> dict[str, str]:
+    """배포 카탈로그에서 사용하는 한 줄짜리 필수 필드를 읽습니다."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0] != "---":
+        raise ValueError(f"{path}: YAML Frontmatter 시작 구분자가 없습니다.")
+    fields = {}
+    for line in lines[1:]:
+        if line.rstrip() == "---":
+            break
+        key, separator, value = line.partition(":")
+        if not separator or key not in ("name", "description"):
+            continue
+        value = value.strip()
+        if key in fields:
+            raise ValueError(f"{path}: {key} 필드가 중복되었습니다.")
+        if value.startswith(("'", '"')):
+            if len(value) < 2 or value[-1] != value[0]:
+                raise ValueError(f"{path}: {key} 따옴표가 닫히지 않았습니다.")
+            value = value[1:-1].strip()
+        elif value.startswith(("|", ">", "#")):
+            raise ValueError(f"{path}: {key} 필드에는 한 줄 값이 필요합니다.")
+        fields[key] = value
+    else:
+        raise ValueError(f"{path}: YAML Frontmatter 종료 구분자가 없습니다.")
+    for key in ("name", "description"):
+        if not fields.get(key):
+            raise ValueError(f"{path}: {key} 필드가 없거나 비어 있습니다.")
+    return fields
+
+
 def build_dist(output_dir: Path | None = None):
     """단일 canonical bundle을 생성하고 필요하면 지정 경로에 생성합니다."""
     validate_source_layout()
@@ -203,14 +233,7 @@ def build_dist(output_dir: Path | None = None):
     for skill in sorted(SKILLS_DIR.glob("*/SKILL.md")):
         if skill.parent.name.startswith("."):
             continue
-        source = skill.read_text(encoding="utf-8")
-        frontmatter = source.split("---", 2)[1]
-        fields = {}
-        for field in ("name", "description"):
-            match = re.search(rf"(?m)^{field}:\s*([^\r\n]+)$", frontmatter)
-            if not match or match.group(1).strip() in {"|", ">", "|-", ">-"}:
-                raise ValueError(f"스킬 카탈로그에는 한 줄 {field}가 필요합니다: {skill}")
-            fields[field] = match.group(1).strip().strip("\"'")
+        fields = read_frontmatter(skill)
         agents_md_content.append(
             f"- [{fields['name']}](.agents/skills/{skill.parent.name}/SKILL.md): "
             f"{fields['description']}"
