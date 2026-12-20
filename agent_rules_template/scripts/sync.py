@@ -231,20 +231,7 @@ def validate_bundle(bundle: Path) -> dict[str, Any]:
             actual.add(relative.as_posix())
     if actual != set(files):
         raise ValueError("실제 bundle 파일 목록과 metadata가 다릅니다")
-    if not isinstance(files, dict):
-        raise ValueError("managed_files는 object여야 합니다")
-    seen: set[str] = set()
     for raw, expected in files.items():
-        relative = safe_relative(raw)
-        normalized = logical_path(relative)
-        if (
-            normalized in seen
-            or normalized != raw
-            or not isinstance(expected, dict)
-            or expected.get("type") not in {"text", "binary"}
-        ):
-            raise ValueError(f"유효하지 않은 managed 경로: {raw}")
-        seen.add(normalized)
         source = inside(bundle, raw)
         if not source.is_file() or file_record(source) != expected:
             raise ValueError(f"bundle managed file hash가 다릅니다: {raw}")
@@ -252,23 +239,21 @@ def validate_bundle(bundle: Path) -> dict[str, Any]:
 
 
 def local_modifications(
-    project: Path, local: dict[str, Any], replace: bool = False
+    targets: dict[str, Path], local: dict[str, Any], replace: bool, orphan_files: set[str]
 ) -> list[str]:
-    """Actual과 baseline을 비교하며 명시적 AGENTS 교체만 비교에서 제외합니다."""
+    """관리 블록과 디렉터리 단위로 처리하지 않는 파일의 변경을 확인합니다."""
     changes: list[str] = []
-    block = local.get("managed_block", {})
-    agents = local_target(project, "AGENTS.md")
-    if (
-        not replace
-        and block
-        and (not agents.is_file() or managed_block_hash(agents) != block.get("sha256"))
+    agents = targets["AGENTS.md"]
+    if not replace and (
+        not agents.is_file()
+        or managed_block_hash(agents) != local["managed_block"]["sha256"]
     ):
         changes.append("AGENTS.md managed block")
-    for raw, expected in local.get("managed_files", {}).items():
-        target = local_target(project, raw)
-        if not target.is_file() or file_record(target).get("sha256") != expected.get(
-            "sha256"
-        ):
+    for raw, expected in local["managed_files"].items():
+        if raw in orphan_files:
+            continue
+        target = targets[raw]
+        if not target.is_file() or file_record(target)["sha256"] != expected["sha256"]:
             changes.append(raw)
     return changes
 
@@ -347,61 +332,59 @@ def find_orphan_directories(
     return sorted(filtered, key=lambda p: p.as_posix())
 
 
+def _orphan_targets(
+    project: Path, old: set[str], new: set[str]
+) -> tuple[list[Path], set[str]]:
+    """보존하거나 통째로 삭제할 디렉터리와 개별 처리에서 제외할 파일을 구합니다."""
+    directories = []
+    relative_dirs = set()
+    for relative in find_orphan_directories(old, new):
+        target = local_target(project, relative.as_posix())
+        if target.is_dir():
+            directories.append(target)
+            relative_dirs.add(relative)
+    files = {
+        raw for raw in old - new
+        if any(parent in relative_dirs for parent in Path(raw).parents)
+    }
+    return directories, files
+
+
 def preflight(
     project: Path,
-    bundle: Path,
     metadata: dict[str, Any],
     local: dict[str, Any],
     force: bool,
-    replace: bool = False,
-    kept_files: set[str] | None = None,
-    cleaned_files: set[str] | None = None,
-) -> None:
-    """쓰기 전에 타입·소유권·경로 충돌과 managed 수정 여부를 검사합니다."""
-    if local and (
-        local.get("schema_version") != SCHEMA_VERSION
-        or local.get("hash_policy") != metadata["hash_policy"]
-    ):
-        raise ValueError("지원하지 않는 local metadata입니다")
-    old, new = set(local.get("managed_files", {})), set(metadata["managed_files"])
-    targets = [
-        local_target(project, raw) for raw in old | new | {"AGENTS.md", LOCAL_METADATA}
-    ]
-    if len(set(targets)) != len(targets):
+    replace: bool,
+    orphan_files: set[str],
+) -> dict[str, Path]:
+    """검증된 두 metadata의 대상 경로와 파일 소유권을 쓰기 전에 확인합니다."""
+    old = local.get("managed_files", {})
+    new = metadata["managed_files"]
+    targets = {
+        raw: local_target(project, raw)
+        for raw in old.keys() | new.keys() | {"AGENTS.md", LOCAL_METADATA}
+    }
+    if len(set(targets.values())) != len(targets):
         raise ValueError("동일한 실제 대상 경로가 중복됩니다")
-    for target in targets:
+    for target in targets.values():
         if target.exists() and not target.is_file():
             raise ValueError(f"대상 경로가 file이 아닙니다: {target}")
-    changes = local_modifications(project, local, replace) if local else []
-    if kept_files:
-        changes = [c for c in changes if c not in kept_files]
-    if cleaned_files:
-        changes = [c for c in changes if c not in cleaned_files]
+    changes = local_modifications(targets, local, replace, orphan_files) if local else []
     if changes and not force:
         raise ValueError(
             "Local modifications detected; no files changed:\n- " + "\n- ".join(changes)
         )
-    old, new = set(local.get("managed_files", {})), set(metadata["managed_files"])
-    ownership_conflicts: list[str] = []
-    for raw in sorted(new):
-        target = local_target(project, raw)
-        if raw not in old and target.exists():
-            if file_record(target) != metadata["managed_files"][raw]:
-                ownership_conflicts.append(raw)
-        parent = target.parent
-        while parent != project:
-            if parent.exists() and not parent.is_dir():
-                raise ValueError(f"부모 경로가 directory가 아닙니다: {raw}")
-            parent = parent.parent
+    ownership_conflicts = [
+        raw for raw in sorted(new.keys() - old.keys())
+        if targets[raw].exists() and file_record(targets[raw]) != new[raw]
+    ]
     if ownership_conflicts:
         raise ValueError(
             "Project-owned 파일과 충돌합니다:\n- "
             + "\n- ".join(ownership_conflicts)
         )
-    for raw in old - new:
-        target = local_target(project, raw)
-        if target.exists() and target.is_dir():
-            raise ValueError(f"managed file 경로가 directory입니다: {raw}")
+    return targets
 
 
 def sync(
@@ -409,102 +392,28 @@ def sync(
     bundle: Path,
     force: bool = False,
     replace: bool = False,
-    clean_orphans: bool | None = None,
+    clean_orphans: bool = False,
 ) -> None:
     """검증된 bundle을 적용하고 성공한 결과만 새 baseline으로 기록합니다."""
     metadata = validate_bundle(bundle)
     project = project.resolve()
     project.mkdir(parents=True, exist_ok=True)
     local_path = local_target(project, LOCAL_METADATA)
-    local = load_json(local_path) if local_path.exists() else {}
     if local_path.exists():
+        local = load_json(local_path)
         validate_baseline(local)
-    elif local_target(project, "AGENTS.md").is_file():
-        current = local_target(project, "AGENTS.md").read_text(encoding="utf-8-sig")
-        if START_MARKER in current or END_MARKER in current:
-            raise ValueError("기존 managed 설치의 local metadata가 없습니다")
+    else:
+        local = {}
+        existing = local_target(project, "AGENTS.md")
+        if existing.is_file():
+            current = existing.read_text(encoding="utf-8-sig")
+            if START_MARKER in current or END_MARKER in current:
+                raise ValueError("기존 managed 설치의 local metadata가 없습니다")
 
     old, new = set(local.get("managed_files", {})), set(metadata["managed_files"])
-    orphan_dirs = find_orphan_directories(old, new)
-    existing_orphans = [
-        d for d in orphan_dirs if local_target(project, d.as_posix()).is_dir()
-    ]
-
-    dirs_to_clean: list[Path] = []
-    dirs_to_keep: list[Path] = []
-    approved_clean_files: set[str] = set()
-
-    for d in existing_orphans:
-        target_dir = local_target(project, d.as_posix())
-        should_clean = clean_orphans
-        if should_clean is None:
-            if sys.stdin.isatty():
-                disk_files = [p for p in target_dir.rglob("*") if p.is_file()]
-                user_files = [
-                    p
-                    for p in disk_files
-                    if logical_path(p.relative_to(project)) not in old
-                ]
-                mod_files = [
-                    raw
-                    for raw in old
-                    if (Path(raw) == d or d in Path(raw).parents)
-                    and local_target(project, raw).is_file()
-                    and file_record(local_target(project, raw)).get("sha256")
-                    != local.get("managed_files", {}).get(raw, {}).get("sha256")
-                ]
-                print(
-                    f"\n[?] 이전 템플릿의 디렉터리 '{d.as_posix()}'가 이번 릴리스에서 제외되었습니다.",
-                    file=sys.stderr,
-                )
-                print(
-                    "    • 삭제 (y): 해당 폴더와 내부 파일을 디스크에서 정리합니다.",
-                    file=sys.stderr,
-                )
-                print(
-                    "    • 유지 (n): 파일을 삭제하지 않고 '프로젝트 소유(Project-owned)' 자산으로 보존합니다.",
-                    file=sys.stderr,
-                )
-                if user_files:
-                    print(
-                        f"    ⚠️ 주의: 폴더 내부에 사용자가 추가한 파일 {len(user_files)}개가 포함되어 있습니다.",
-                        file=sys.stderr,
-                    )
-                if mod_files:
-                    print(
-                        f"    ⚠️ 주의: 로컬에서 수정된 파일 {len(mod_files)}개가 포함되어 있습니다.",
-                        file=sys.stderr,
-                    )
-                ans = input("해당 디렉터리를 삭제하시겠습니까? [y/N]: ").strip().lower()
-                should_clean = ans in {"y", "yes"}
-            else:
-                should_clean = False
-
-        if should_clean:
-            dirs_to_clean.append(d)
-            approved_clean_files.update(
-                raw for raw in old if Path(raw) == d or d in Path(raw).parents
-            )
-        else:
-            dirs_to_keep.append(d)
-
-    kept_files = {
-        raw
-        for raw in old
-        if any(Path(raw) == kd or kd in Path(raw).parents for kd in dirs_to_keep)
-    }
-
-    preflight(
-        project,
-        bundle,
-        metadata,
-        local,
-        force,
-        replace,
-        kept_files=kept_files,
-        cleaned_files=approved_clean_files,
-    )
-    agents = local_target(project, "AGENTS.md")
+    orphan_dirs, orphan_files = _orphan_targets(project, old, new)
+    targets = preflight(project, metadata, local, force, replace, orphan_files)
+    agents = targets["AGENTS.md"]
     if replace and agents.exists():
         print(
             "WARNING:\nAGENTS.md will be replaced.\nExisting Project Rules will be removed.",
@@ -517,20 +426,8 @@ def sync(
         not local.get(PROJECT_RULES_GUIDANCE_ADDED, False),
     )
     writes = {agents: rendered.encode("utf-8")}
-    writes.update(
-        {local_target(project, raw): inside(bundle, raw).read_bytes() for raw in new}
-    )
-    cleaned_orphan_files = {
-        raw
-        for raw in (old - new)
-        if any(Path(raw) == cd or cd in Path(raw).parents for cd in dirs_to_clean)
-    }
-    deletes = [
-        local_target(project, raw)
-        for raw in (old - new)
-        if raw not in kept_files and raw not in cleaned_orphan_files
-    ]
-    dir_deletes = [local_target(project, d.as_posix()) for d in dirs_to_clean]
+    writes.update({targets[raw]: inside(bundle, raw).read_bytes() for raw in new})
+    deletes = [targets[raw] for raw in old - new - orphan_files]
     baseline = {
         "schema_version": SCHEMA_VERSION,
         "installed_version": metadata["template_version"],
@@ -542,7 +439,9 @@ def sync(
     writes[local_path] = (
         json.dumps(baseline, ensure_ascii=False, indent=2) + "\n"
     ).encode("utf-8")
-    apply_changes(project, writes, deletes, metadata, dir_deletes=dir_deletes)
+    apply_changes(
+        project, writes, deletes, metadata, dir_deletes=orphan_dirs if clean_orphans else []
+    )
 
 
 def apply_changes(
@@ -605,9 +504,6 @@ def apply_changes(
                         backup = staged[path].parent / "restore"
                         backup.write_bytes(originals[path])
                         os.replace(backup, path)
-                for original_d, staged_d in reversed(staged_orphans):
-                    if staged_d.exists() and not original_d.exists():
-                        staged_d.rename(original_d)
                 raise
 
     except BaseException:
@@ -621,7 +517,7 @@ def apply_changes(
 
     # 트랜잭션이 성공적으로 커밋된 이후, staged orphan 디렉터리를 물리 삭제합니다.
     # 이 단계의 실패는 이미 완료된 동기화 트랜잭션을 롤백하지 않고 잔여 임시 경로를 경고로 안내합니다.
-    for original_d, staged_d in staged_orphans:
+    for _, staged_d in staged_orphans:
         if staged_d.is_dir():
             try:
                 shutil.rmtree(staged_d)

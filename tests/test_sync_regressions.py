@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent_rules_template.scripts.common import END_MARKER, START_MARKER, write_json
+from agent_rules_template.scripts.common import END_MARKER, START_MARKER, managed_block_hash, write_json
 from agent_rules_template.scripts.sync import (
     LOCAL_METADATA,
     PROJECT_RULES_GUIDANCE,
@@ -506,52 +506,42 @@ class RegressionTests(unittest.TestCase):
         else:
             self.assertTrue((installed / "SKILL.md").is_file())
 
-    def test_orphan_directory_prompt(self):
-        for answer in ("y", "n"):
-            with self.subTest(answer=answer):
-                self.prepare_project(self.base / answer)
-                installed = self.prepare_orphan()
-                with patch("sys.stdin.isatty", return_value=True), patch(
-                    "builtins.input", return_value=answer
-                ) as prompt:
-                    sync(self.project, self.bundle)
-                prompt.assert_called_once()
-                self.assert_orphan_result(installed, deleted=answer == "y")
-                if answer == "n":
-                    skill = installed / "SKILL.md"
-                    skill.write_bytes(b"user custom content\n")
-                    sync(self.project, self.bundle)
-                    self.assertEqual(skill.read_bytes(), b"user custom content\n")
-
     def test_orphan_directory_without_prompt(self):
-        for clean, tty in ((True, True), (False, True), (None, False)):
-            with self.subTest(clean_orphans=clean, tty=tty):
+        for clean in (None, True, False):
+            with self.subTest(clean_orphans=clean):
                 self.prepare_project(self.base / f"clean_{clean}")
                 installed = self.prepare_orphan()
-                with patch("sys.stdin.isatty", return_value=tty), patch("builtins.input") as prompt:
+                with patch("sys.stdin.isatty", return_value=True), patch("builtins.input") as prompt:
                     if clean is None:
                         sync(self.project, self.bundle)
                     else:
                         sync(self.project, self.bundle, clean_orphans=clean)
                 prompt.assert_not_called()
                 self.assert_orphan_result(installed, deleted=clean is True)
+                if not clean:
+                    skill = installed / "SKILL.md"
+                    skill.write_bytes(b"user custom content\n")
+                    sync(self.project, self.bundle)
+                    self.assertEqual(skill.read_bytes(), b"user custom content\n")
 
     def test_orphan_directory_cli_main_flags(self):
-        self.prepare_orphan()
+        with patch("sys.stderr"), self.assertRaises(SystemExit):
+            main(["--clean-orphans", "--keep-orphans"])
 
-        # Mutually exclusive options error
-        with patch("sys.stderr"):
-            with self.assertRaises(SystemExit):
-                main(["--clean-orphans", "--keep-orphans"])
-
-        # main with -y should clean orphans
-        code = main([
-            "--project", str(self.project),
-            "--bundle", str(self.bundle),
-            "-y",
-        ])
-        self.assertEqual(code, 0)
-        self.assertFalse((self.project / ".agents/skills/handoff").exists())
+        for option, deleted in (
+            ("", False), ("--keep-orphans", False), ("--clean-orphans", True),
+            ("-y", True), ("--yes", True),
+        ):
+            with self.subTest(option=option):
+                self.prepare_project(self.base / (option or "default"))
+                installed = self.prepare_orphan()
+                args = ["--project", str(self.project), "--bundle", str(self.bundle)]
+                if option:
+                    args.append(option)
+                with patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                    self.assertEqual(main(args), 0)
+                self.assertEqual("WARNING:" in stderr.getvalue(), option in ("-y", "--yes"))
+                self.assert_orphan_result(installed, deleted=deleted)
 
     def test_orphan_transaction_failure_before_commit_rolls_back(self):
         """Test A: 트랜잭션 커밋 전 실패 시 orphan 디렉터리가 100% 온전하게 원위치로 롤백되고 이전 baseline이 유지되어야 합니다."""
@@ -559,12 +549,18 @@ class RegressionTests(unittest.TestCase):
 
         before = self.snapshot()
 
-        # 설치 결과 검증 실패를 주입하여 commit 직전 롤백 유발
-        with patch(
-            "agent_rules_template.scripts.sync.managed_block_hash",
-            side_effect=RuntimeError("결과 검증 실패 주입"),
-        ):
-            with self.assertRaises(RuntimeError):
+        # 사전 검증을 통과한 뒤 설치 결과 검증 시점에만 실패시킵니다.
+
+        def fail_after_install(path):
+            if path == self.project / "AGENTS.md" and not (
+                self.project / ".agents/skills/handoff"
+            ).exists():
+                self.assertEqual((self.project / "rules/a.md").read_bytes(), b"updated rule\n")
+                raise RuntimeError("결과 검증 실패 주입")
+            return managed_block_hash(path)
+
+        with patch("agent_rules_template.scripts.sync.managed_block_hash", fail_after_install):
+            with self.assertRaisesRegex(RuntimeError, "결과 검증 실패 주입"):
                 sync(self.project, self.bundle, clean_orphans=True)
 
         self.assertEqual(before, self.snapshot())
@@ -586,30 +582,22 @@ class RegressionTests(unittest.TestCase):
 
     def test_orphan_clean_semantics_consistency_with_local_edits(self):
         """수정된 스킬도 명시적인 삭제 승인 여부에 따라 처리합니다."""
-        for method in ("prompt_y", "flag_clean", "cli_yes", "prompt_n", "flag_keep", "non_tty"):
+        for method in ("flag_clean", "cli_yes", "flag_keep", "default"):
             with self.subTest(method=method):
                 self.prepare_project(self.base / method)
                 installed = self.prepare_orphan()
                 skill = installed / "SKILL.md"
                 skill.write_bytes(b"locally modified\n")
 
-                if method in ("prompt_y", "prompt_n"):
-                    with patch("sys.stdin.isatty", return_value=True), patch(
-                        "builtins.input", return_value="y" if method == "prompt_y" else "n"
-                    ) as prompt:
-                        sync(self.project, self.bundle)
-                    prompt.assert_called_once()
-                elif method == "cli_yes":
+                if method == "cli_yes":
                     code = main(["--project", str(self.project), "--bundle", str(self.bundle), "-y"])
                     self.assertEqual(code, 0)
-                elif method == "non_tty":
-                    with patch("sys.stdin.isatty", return_value=False), patch("builtins.input") as prompt:
-                        sync(self.project, self.bundle)
-                    prompt.assert_not_called()
+                elif method == "default":
+                    sync(self.project, self.bundle)
                 else:
                     sync(self.project, self.bundle, clean_orphans=method == "flag_clean")
 
-                deleted = method in ("prompt_y", "flag_clean", "cli_yes")
+                deleted = method in ("flag_clean", "cli_yes")
                 self.assert_orphan_result(installed, deleted=deleted)
                 if not deleted:
                     sync(self.project, self.bundle)

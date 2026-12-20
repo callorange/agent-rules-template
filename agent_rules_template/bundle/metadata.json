@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "3.0.2",
+  "template_version": "3.0.3",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"

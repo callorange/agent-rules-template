@@ -182,7 +182,7 @@ def _apply(writes: dict[Path, bytes], root: Path) -> None:
 
 def install_global(bundle: Path, agents: list[str] | None = None, *,
                    uninstall: bool = False, force: bool = False,
-                   clean_orphans: bool | None = None) -> None:
+                   clean_orphans: bool = False) -> None:
     """전역 설치를 관리하며 대상 프로그램을 지정한 제거는 연결만 해제합니다."""
     home = Path.home().resolve()
     root = home / ".agent-rules-template"
