@@ -36,11 +36,14 @@ class RegressionTests(unittest.TestCase):
         )
         self.addCleanup(self.temporary.cleanup)
         self.base = Path(self.temporary.name)
-        self.bundle = self.base / "bundle"
-        self.bundle.mkdir()
+        self.prepare_project(self.base)
+
+    def prepare_project(self, base):
+        self.bundle = base / "bundle"
+        self.bundle.mkdir(parents=True)
         (self.bundle / "rules").mkdir()
         (self.bundle / "rules/a.md").write_bytes(b"original\n")
-        self.project = self.base / "project"
+        self.project = base / "project"
         self.update_bundle("1.0")
 
     def update_bundle(self, version):
@@ -371,35 +374,25 @@ class RegressionTests(unittest.TestCase):
                 self.assertEqual(target.read_text(encoding="utf-8"), "owned")
 
     def test_identical_legacy_files_are_adopted_without_force(self):
-        target = self.project / "rules/a.md"
-        target.parent.mkdir(parents=True)
-        target.write_bytes((self.bundle / "rules/a.md").read_bytes())
+        for count in (1, 2):
+            with self.subTest(count=count):
+                self.prepare_project(self.base / f"legacy_{count}")
+                if count == 2:
+                    (self.bundle / "rules/b.md").write_bytes(b"second\n")
+                    self.update_bundle("1.0")
+                expected = json.loads(
+                    (self.bundle / "metadata.json").read_text(encoding="utf-8")
+                )["managed_files"]
+                self.assertEqual(len(expected), count)
+                for raw in expected:
+                    target = self.project / raw
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(self.bundle / raw, target)
 
-        sync(self.project, self.bundle)
+                sync(self.project, self.bundle)
 
-        local = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
-        self.assertEqual(
-            local["managed_files"]["rules/a.md"],
-            json.loads((self.bundle / "metadata.json").read_text(encoding="utf-8"))["managed_files"][
-                "rules/a.md"
-            ],
-        )
-
-    def test_multiple_identical_legacy_files_are_adopted(self):
-        (self.bundle / "rules/b.md").write_bytes(b"second\n")
-        self.update_bundle("1.0")
-        for raw in json.loads((self.bundle / "metadata.json").read_text(encoding="utf-8"))["managed_files"]:
-            target = self.project / raw
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes((self.bundle / raw).read_bytes())
-
-        sync(self.project, self.bundle)
-
-        local = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
-        self.assertEqual(
-            set(local["managed_files"]),
-            set(json.loads((self.bundle / "metadata.json").read_text(encoding="utf-8"))["managed_files"]),
-        )
+                local = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
+                self.assertEqual(local["managed_files"], expected)
 
     def test_adopted_file_detects_changes_and_force_restores_it(self):
         target = self.project / "rules/a.md"
@@ -487,112 +480,64 @@ class RegressionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sync(self.project, self.bundle)
 
-    def test_orphan_directory_prompt_yes_deletes_directory_and_files(self):
+    def prepare_orphan(self, *, update_rule=False):
+        """2.0에서 설치한 스킬이 3.0 배포 대상에서 빠진 상태를 준비합니다."""
         sync(self.project, self.bundle)
         skill_dir = self.bundle / ".agents/skills/handoff"
         skill_dir.mkdir(parents=True)
         (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
         self.update_bundle("2.0")
         sync(self.project, self.bundle)
-        self.assertTrue((self.project / ".agents/skills/handoff/SKILL.md").is_file())
+        installed = self.project / ".agents/skills/handoff"
+        self.assertTrue((installed / "SKILL.md").is_file())
 
         shutil.rmtree(skill_dir)
+        if update_rule:
+            (self.bundle / "rules/a.md").write_bytes(b"updated rule\n")
         self.update_bundle("3.0")
+        return installed
 
-        with patch("sys.stdin.isatty", return_value=True), patch("builtins.input", return_value="y"):
-            sync(self.project, self.bundle)
-
-        self.assertFalse((self.project / ".agents/skills/handoff").exists())
+    def assert_orphan_result(self, installed, *, deleted):
         metadata = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertEqual(metadata["installed_version"], "3.0")
         self.assertNotIn(".agents/skills/handoff/SKILL.md", metadata["managed_files"])
+        if deleted:
+            self.assertFalse(installed.exists())
+        else:
+            self.assertTrue((installed / "SKILL.md").is_file())
 
-    def test_orphan_directory_prompt_no_keeps_directory_and_files_as_project_owned(self):
-        sync(self.project, self.bundle)
-        skill_dir = self.bundle / ".agents/skills/handoff"
-        skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(self.project, self.bundle)
-        self.assertTrue((self.project / ".agents/skills/handoff/SKILL.md").is_file())
+    def test_orphan_directory_prompt(self):
+        for answer in ("y", "n"):
+            with self.subTest(answer=answer):
+                self.prepare_project(self.base / answer)
+                installed = self.prepare_orphan()
+                with patch("sys.stdin.isatty", return_value=True), patch(
+                    "builtins.input", return_value=answer
+                ) as prompt:
+                    sync(self.project, self.bundle)
+                prompt.assert_called_once()
+                self.assert_orphan_result(installed, deleted=answer == "y")
+                if answer == "n":
+                    skill = installed / "SKILL.md"
+                    skill.write_bytes(b"user custom content\n")
+                    sync(self.project, self.bundle)
+                    self.assertEqual(skill.read_bytes(), b"user custom content\n")
 
-        shutil.rmtree(skill_dir)
-        self.update_bundle("3.0")
-
-        with patch("sys.stdin.isatty", return_value=True), patch("builtins.input", return_value="n"):
-            sync(self.project, self.bundle)
-
-        # File and directory must remain intact
-        self.assertTrue((self.project / ".agents/skills/handoff/SKILL.md").is_file())
-        metadata = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
-        self.assertEqual(metadata["installed_version"], "3.0")
-        # Must no longer be in managed_files
-        self.assertNotIn(".agents/skills/handoff/SKILL.md", metadata["managed_files"])
-
-        # Modifying the kept project-owned file must NOT raise Local modifications detected on next sync
-        (self.project / ".agents/skills/handoff/SKILL.md").write_bytes(b"user custom content\n")
-        sync(self.project, self.bundle)
-
-    def test_orphan_directory_clean_orphans_flag_deletes_without_prompt(self):
-        sync(self.project, self.bundle)
-        skill_dir = self.bundle / ".agents/skills/handoff"
-        skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(self.project, self.bundle)
-
-        shutil.rmtree(skill_dir)
-        self.update_bundle("3.0")
-
-        with patch("builtins.input", side_effect=AssertionError("input should not be called")):
-            sync(self.project, self.bundle, clean_orphans=True)
-
-        self.assertFalse((self.project / ".agents/skills/handoff").exists())
-
-    def test_orphan_directory_keep_orphans_flag_keeps_without_prompt(self):
-        sync(self.project, self.bundle)
-        skill_dir = self.bundle / ".agents/skills/handoff"
-        skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(self.project, self.bundle)
-
-        shutil.rmtree(skill_dir)
-        self.update_bundle("3.0")
-
-        with patch("builtins.input", side_effect=AssertionError("input should not be called")):
-            sync(self.project, self.bundle, clean_orphans=False)
-
-        self.assertTrue((self.project / ".agents/skills/handoff/SKILL.md").is_file())
-
-    def test_orphan_directory_non_tty_defaults_to_keep(self):
-        sync(self.project, self.bundle)
-        skill_dir = self.bundle / ".agents/skills/handoff"
-        skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(self.project, self.bundle)
-
-        shutil.rmtree(skill_dir)
-        self.update_bundle("3.0")
-
-        with patch("sys.stdin.isatty", return_value=False), patch(
-            "builtins.input", side_effect=AssertionError("input should not be called")
-        ):
-            sync(self.project, self.bundle)
-
-        self.assertTrue((self.project / ".agents/skills/handoff/SKILL.md").is_file())
+    def test_orphan_directory_without_prompt(self):
+        for clean, tty in ((True, True), (False, True), (None, False)):
+            with self.subTest(clean_orphans=clean, tty=tty):
+                self.prepare_project(self.base / f"clean_{clean}")
+                installed = self.prepare_orphan()
+                with patch("sys.stdin.isatty", return_value=tty), patch("builtins.input") as prompt:
+                    if clean is None:
+                        sync(self.project, self.bundle)
+                    else:
+                        sync(self.project, self.bundle, clean_orphans=clean)
+                prompt.assert_not_called()
+                self.assert_orphan_result(installed, deleted=clean is True)
 
     def test_orphan_directory_cli_main_flags(self):
-        sync(self.project, self.bundle)
-        skill_dir = self.bundle / ".agents/skills/handoff"
-        skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(self.project, self.bundle)
-
-        shutil.rmtree(skill_dir)
-        self.update_bundle("3.0")
+        self.prepare_orphan()
 
         # Mutually exclusive options error
         with patch("sys.stderr"):
@@ -610,16 +555,7 @@ class RegressionTests(unittest.TestCase):
 
     def test_orphan_transaction_failure_before_commit_rolls_back(self):
         """Test A: 트랜잭션 커밋 전 실패 시 orphan 디렉터리가 100% 온전하게 원위치로 롤백되고 이전 baseline이 유지되어야 합니다."""
-        sync(self.project, self.bundle)
-        skill_dir = self.bundle / ".agents/skills/handoff"
-        skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(self.project, self.bundle)
-
-        shutil.rmtree(skill_dir)
-        (self.bundle / "rules/a.md").write_bytes(b"updated rule\n")
-        self.update_bundle("3.0")
+        self.prepare_orphan(update_rule=True)
 
         before = self.snapshot()
 
@@ -649,123 +585,54 @@ class RegressionTests(unittest.TestCase):
         self.assertEqual((self.project / "rules/a.md").read_bytes(), b"updated rule\n")
 
     def test_orphan_clean_semantics_consistency_with_local_edits(self):
-        """Test B: orphan directory 내부 수정 시 interactive y, --clean-orphans, -y 모두 삭제 승인으로 일관되게 동작해야 합니다."""
-        for method in ("prompt_y", "flag_clean", "cli_yes"):
-            # 매 회차 독립된 프로젝트 설정
-            subproject = self.base / f"project_{method}"
-            sync(subproject, self.bundle)
+        """수정된 스킬도 명시적인 삭제 승인 여부에 따라 처리합니다."""
+        for method in ("prompt_y", "flag_clean", "cli_yes", "prompt_n", "flag_keep", "non_tty"):
+            with self.subTest(method=method):
+                self.prepare_project(self.base / method)
+                installed = self.prepare_orphan()
+                skill = installed / "SKILL.md"
+                skill.write_bytes(b"locally modified\n")
 
-            skill_dir = self.bundle / ".agents/skills/handoff"
-            skill_dir.mkdir(parents=True, exist_ok=True)
-            (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-            self.update_bundle("2.0")
-            sync(subproject, self.bundle)
+                if method in ("prompt_y", "prompt_n"):
+                    with patch("sys.stdin.isatty", return_value=True), patch(
+                        "builtins.input", return_value="y" if method == "prompt_y" else "n"
+                    ) as prompt:
+                        sync(self.project, self.bundle)
+                    prompt.assert_called_once()
+                elif method == "cli_yes":
+                    code = main(["--project", str(self.project), "--bundle", str(self.bundle), "-y"])
+                    self.assertEqual(code, 0)
+                elif method == "non_tty":
+                    with patch("sys.stdin.isatty", return_value=False), patch("builtins.input") as prompt:
+                        sync(self.project, self.bundle)
+                    prompt.assert_not_called()
+                else:
+                    sync(self.project, self.bundle, clean_orphans=method == "flag_clean")
 
-            # orphan 내부 former-managed 파일 로컬 수정
-            (subproject / ".agents/skills/handoff/SKILL.md").write_bytes(b"locally modified\n")
-
-            shutil.rmtree(skill_dir)
-            self.update_bundle("3.0")
-
-            if method == "prompt_y":
-                with patch("sys.stdin.isatty", return_value=True), patch("builtins.input", return_value="y"):
-                    sync(subproject, self.bundle)
-            elif method == "flag_clean":
-                sync(subproject, self.bundle, clean_orphans=True)
-            elif method == "cli_yes":
-                code = main([
-                    "--project", str(subproject),
-                    "--bundle", str(self.bundle),
-                    "-y",
-                ])
-                self.assertEqual(code, 0)
-
-            self.assertFalse((subproject / ".agents/skills/handoff").exists())
-            metadata = json.loads((subproject / LOCAL_METADATA).read_text(encoding="utf-8"))
-            self.assertEqual(metadata["installed_version"], "3.0")
-
-        # keep 방식들: prompt_n, flag_keep, non_tty
-        for keep_method in ("prompt_n", "flag_keep", "non_tty"):
-            subproject = self.base / f"project_keep_{keep_method}"
-            sync(subproject, self.bundle)
-
-            skill_dir = self.bundle / ".agents/skills/handoff"
-            skill_dir.mkdir(parents=True, exist_ok=True)
-            (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-            self.update_bundle("2.0")
-            sync(subproject, self.bundle)
-
-            (subproject / ".agents/skills/handoff/SKILL.md").write_bytes(b"locally modified\n")
-
-            shutil.rmtree(skill_dir)
-            self.update_bundle("3.0")
-
-            if keep_method == "prompt_n":
-                with patch("sys.stdin.isatty", return_value=True), patch("builtins.input", return_value="n"):
-                    sync(subproject, self.bundle)
-            elif keep_method == "flag_keep":
-                sync(subproject, self.bundle, clean_orphans=False)
-            elif keep_method == "non_tty":
-                with patch("sys.stdin.isatty", return_value=False), patch(
-                    "builtins.input", side_effect=AssertionError("input should not be called")
-                ):
-                    sync(subproject, self.bundle)
-
-            self.assertTrue((subproject / ".agents/skills/handoff/SKILL.md").is_file())
-            metadata = json.loads((subproject / LOCAL_METADATA).read_text(encoding="utf-8"))
-            self.assertEqual(metadata["installed_version"], "3.0")
-            self.assertNotIn(".agents/skills/handoff/SKILL.md", metadata["managed_files"])
-
-            # Project-owned로 전환되었으므로 다음 sync에서도 로컬 수정 오류 없음
-            sync(subproject, self.bundle)
+                deleted = method in ("prompt_y", "flag_clean", "cli_yes")
+                self.assert_orphan_result(installed, deleted=deleted)
+                if not deleted:
+                    sync(self.project, self.bundle)
+                    self.assertEqual(skill.read_bytes(), b"locally modified\n")
 
     def test_orphan_directory_with_user_added_files(self):
-        """Test C: orphan directory 내에 former-managed 파일과 user-added 파일이 공존할 때의 clean/keep 계약 검증."""
-        # 1. clean 승인 시 전체 디렉터리(user-added 포함) 삭제
-        sync(self.project, self.bundle)
-        skill_dir = self.bundle / ".agents/skills/handoff"
-        skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(self.project, self.bundle)
+        """사용자가 추가한 파일도 디렉터리 삭제 승인 여부에 따라 처리합니다."""
+        for clean in (True, False):
+            with self.subTest(clean_orphans=clean):
+                self.prepare_project(self.base / f"notes_{clean}")
+                installed = self.prepare_orphan()
+                note = installed / "user_note.txt"
+                note.write_bytes(b"user note\n")
 
-        # 사용자 추가 파일 생성
-        (self.project / ".agents/skills/handoff/user_note.txt").write_bytes(b"user note\n")
-        shutil.rmtree(skill_dir)
-        self.update_bundle("3.0")
+                sync(self.project, self.bundle, clean_orphans=clean)
 
-        sync(self.project, self.bundle, clean_orphans=True)
-        self.assertFalse((self.project / ".agents/skills/handoff").exists())
-
-        # 2. keep 선택 시 둘 다 보존 & former-managed는 baseline에서 제거
-        subproject = self.base / "project_user_files_keep"
-        sync(subproject, self.bundle)
-        skill_dir.mkdir(parents=True, exist_ok=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(subproject, self.bundle)
-
-        (subproject / ".agents/skills/handoff/user_note.txt").write_bytes(b"user note\n")
-        shutil.rmtree(skill_dir)
-        self.update_bundle("3.0")
-
-        sync(subproject, self.bundle, clean_orphans=False)
-        self.assertTrue((subproject / ".agents/skills/handoff/SKILL.md").is_file())
-        self.assertTrue((subproject / ".agents/skills/handoff/user_note.txt").is_file())
-        metadata = json.loads((subproject / LOCAL_METADATA).read_text(encoding="utf-8"))
-        self.assertNotIn(".agents/skills/handoff/SKILL.md", metadata["managed_files"])
+                self.assert_orphan_result(installed, deleted=clean)
+                if not clean:
+                    self.assertEqual(note.read_bytes(), b"user note\n")
 
     def test_unrelated_modifications_protected_during_orphan_clean(self):
         """Test D: orphan directory 삭제 승인 중에도 orphan 외부의 managed 파일 수정은 보호되어야 합니다."""
-        sync(self.project, self.bundle)
-        skill_dir = self.bundle / ".agents/skills/handoff"
-        skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(self.project, self.bundle)
-
-        shutil.rmtree(skill_dir)
-        self.update_bundle("3.0")
+        self.prepare_orphan()
 
         # 무관한 관리 파일 rules/a.md 수정
         (self.project / "rules/a.md").write_bytes(b"unrelated modified\n")
@@ -788,16 +655,7 @@ class RegressionTests(unittest.TestCase):
 
     def test_orphan_rmtree_immediate_failure_keeps_committed_sync(self):
         """Test B: post-commit rmtree 즉시 실패 시 sync 성공 상태를 유지하고 잔여 임시 디렉터리를 warning으로 안내해야 합니다."""
-        sync(self.project, self.bundle)
-        skill_dir = self.bundle / ".agents/skills/handoff"
-        skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(self.project, self.bundle)
-
-        shutil.rmtree(skill_dir)
-        (self.bundle / "rules/a.md").write_bytes(b"updated rule\n")
-        self.update_bundle("3.0")
+        self.prepare_orphan(update_rule=True)
 
         real_rmtree = shutil.rmtree
 
@@ -824,16 +682,7 @@ class RegressionTests(unittest.TestCase):
 
     def test_orphan_rmtree_interrupt_does_not_rollback_committed_sync(self):
         """Post-commit cleanup 중단은 완료된 baseline과 관리 파일을 롤백하지 않습니다."""
-        sync(self.project, self.bundle)
-        skill_dir = self.bundle / ".agents/skills/handoff"
-        skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(self.project, self.bundle)
-
-        shutil.rmtree(skill_dir)
-        (self.bundle / "rules/a.md").write_bytes(b"updated rule\n")
-        self.update_bundle("3.0")
+        self.prepare_orphan(update_rule=True)
 
         real_rmtree = shutil.rmtree
 
@@ -855,20 +704,12 @@ class RegressionTests(unittest.TestCase):
 
     def test_orphan_partial_rmtree_failure_preserves_committed_sync(self):
         """Test C: rmtree 도중 일부 파일만 삭제되고 실패하더라도 sync를 롤백하지 않고 원래 경로를 재생성하지 않아야 합니다."""
-        sync(self.project, self.bundle)
-        skill_dir = self.bundle / ".agents/skills/handoff"
-        skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(self.project, self.bundle)
+        self.prepare_orphan()
 
         # orphan 디렉터리에 여러 파일 생성
         (self.project / ".agents/skills/handoff/first.txt").write_bytes(b"first\n")
         (self.project / ".agents/skills/handoff/second.txt").write_bytes(b"second\n")
         (self.project / ".agents/skills/handoff/third.txt").write_bytes(b"third\n")
-
-        shutil.rmtree(skill_dir)
-        self.update_bundle("3.0")
 
         real_rmtree = shutil.rmtree
 
@@ -943,15 +784,7 @@ class RegressionTests(unittest.TestCase):
 
     def test_cleanup_residue_does_not_affect_subsequent_sync(self):
         """Test E: post-commit cleanup 잔여물이 존재하는 상태에서도 다음 일반 sync가 오염되지 않고 정상 동작해야 합니다."""
-        sync(self.project, self.bundle)
-        skill_dir = self.bundle / ".agents/skills/handoff"
-        skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_bytes(b"skill content\n")
-        self.update_bundle("2.0")
-        sync(self.project, self.bundle)
-
-        shutil.rmtree(skill_dir)
-        self.update_bundle("3.0")
+        self.prepare_orphan()
 
         real_rmtree = shutil.rmtree
 
