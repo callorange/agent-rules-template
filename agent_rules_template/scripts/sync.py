@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
+import io
 import json
 import os
 import re
@@ -690,6 +691,16 @@ def uninstall_project(project: Path, *, check_only: bool = False) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """설치가 끝난 뒤에도 출력 인코딩 때문에 CLI가 실패하지 않도록 합니다."""
+    with ExitStack() as stack:
+        for stream in (sys.stdout, sys.stderr):
+            if isinstance(stream, io.TextIOWrapper) and stream.errors == "strict":
+                stack.callback(stream.reconfigure, errors=stream.errors)
+                stream.reconfigure(errors="backslashreplace")
+        return _run_cli(argv)
+
+
+def _run_cli(argv: list[str] | None) -> int:
     parser = argparse.ArgumentParser(
         description="프로젝트 또는 전역에 공용 규칙을 설치·업데이트하거나 제거합니다.",
         epilog="예: agent-rules | agent-rules -g | agent-rules --uninstall -g",

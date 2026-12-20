@@ -63,7 +63,9 @@ class GlobalInstallTests(unittest.TestCase):
         self.run_global(agents=["antigravity"])
         self.run_global(uninstall=True, agents=["codex"])
         self.assertEqual(self.targets["codex"].read_bytes(), b"")
-        self.assertIn(global_rules.START, self.targets["antigravity"].read_text())
+        text = self.targets["antigravity"].read_text(encoding="utf-8")
+        self.assertIn(global_rules.START, text)
+        self.assertIn(self.root.as_posix(), text)
         self.assertTrue((self.root / "AGENTS.md").is_file())
         self.run_global(uninstall=True)
         self.assertEqual(self.targets["antigravity"].read_bytes(), b"")
@@ -123,7 +125,7 @@ class GlobalInstallTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "override"):
             self.run_global()
         self.run_global(uninstall=True)
-        self.assertEqual(override.read_text(), "personal override")
+        self.assertEqual(override.read_text(encoding="utf-8"), "personal override")
 
     def test_configured_paths_and_changed_location(self):
         codex = self.home / "설정 codex"
@@ -188,7 +190,7 @@ class GlobalInstallTests(unittest.TestCase):
             self.skipTest("symlink 권한이 없는 환경")
         with self.assertRaisesRegex(ValueError, "링크"):
             self.run_global()
-        self.assertEqual(original.read_text(), "keep")
+        self.assertEqual(original.read_text(encoding="utf-8"), "keep")
 
     def test_cli_contract(self):
         invalid = [
@@ -227,7 +229,7 @@ class GlobalInstallTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_global()
         self.assertFalse(self.targets["claude-code"].exists())
-        self.assertEqual(rule.read_text(), "personal edit")
+        self.assertEqual(rule.read_text(encoding="utf-8"), "personal edit")
 
     def test_config_cannot_overwrite_bundle_entrypoint(self):
         with patch.dict(os.environ, {"CODEX_HOME": str(self.root)}):
@@ -298,6 +300,26 @@ class GlobalInstallTests(unittest.TestCase):
         after = {p.relative_to(project): p.read_bytes()
                  for p in project.rglob("*") if p.is_file()}
         self.assertEqual(before, after)
+
+    def test_cli_output_preserves_stream_encoding_and_error_policy(self):
+        project = self.home / "project"
+        for encoding in ("cp1252", "utf-8"):
+            with self.subTest(encoding=encoding), io.TextIOWrapper(
+                io.BytesIO(), encoding=encoding, errors="strict"
+            ) as stream:
+                with contextlib.redirect_stdout(stream):
+                    self.assertEqual(main(["-p", str(project)]), 0)
+                    with self.assertRaises(SystemExit) as result:
+                        main(["--help"])
+                self.assertEqual(result.exception.code, 0)
+                self.assertEqual(stream.errors, "strict")
+                self.assertEqual(stream.encoding, encoding)
+                stream.flush()
+                self.assertIn(
+                    str(project).encode(encoding, "backslashreplace"),
+                    stream.buffer.getvalue(),
+                )
+                self.assertTrue((project / LOCAL_METADATA).is_file())
 
     def test_short_options_and_default_orphan_policy(self):
         with patch("agent_rules_template.scripts.sync.sync") as install:

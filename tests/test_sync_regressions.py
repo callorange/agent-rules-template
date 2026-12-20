@@ -350,7 +350,7 @@ class RegressionTests(unittest.TestCase):
         agents = self.project / "AGENTS.md"
         agents.write_text(END_MARKER)
         sync(self.project, self.bundle, replace=True)
-        self.assertIn(START_MARKER, agents.read_text())
+        self.assertIn(START_MARKER, agents.read_text(encoding="utf-8"))
         agents.write_text(END_MARKER)
         (self.project / "rules/a.md").write_text("changed")
         before = self.snapshot()

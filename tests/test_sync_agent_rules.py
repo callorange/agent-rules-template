@@ -99,7 +99,11 @@ class SyncTests(unittest.TestCase):
     def test_update_force_replace_and_owned_files(self) -> None:
         sync(self.project, self.bundle)
         agents = self.project / "AGENTS.md"
-        agents.write_text(agents.read_text() + "Project rule\r\n", newline="")
+        agents.write_text(
+            agents.read_text(encoding="utf-8") + "Project rule\r\n",
+            encoding="utf-8",
+            newline="",
+        )
         raw = next(iter(self.metadata()["managed_files"]))
         target = self.project / raw
         target.write_text("changed\n")
@@ -111,7 +115,7 @@ class SyncTests(unittest.TestCase):
         self.assertIn(b"Project rule\r\n", agents.read_bytes())
         self.assertEqual(owned.read_text(), "owned")
         sync(self.project, self.bundle, force=True, replace=True)
-        self.assertNotIn("Project rule", agents.read_text())
+        self.assertNotIn("Project rule", agents.read_text(encoding="utf-8"))
 
     def test_text_nfc_bom_eol_and_binary_hash(self) -> None:
         self.assertEqual(
