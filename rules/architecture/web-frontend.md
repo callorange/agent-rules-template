@@ -51,12 +51,4 @@
   실제 interactive control의 키보드 조작과 focus state를 유지하십시오.
 - **자동화 브라우저 검증 및 접근성 트리 (Accessibility Tree & Automation)**:
   브라우저 통합 도구(Playwright 등)로 웹 UI를 탐색하고 요소 클릭 등 자동 검증을 수행할 때 오작동이 많은 단순 시각적 좌표(Coordinates) 대신 Accessibility Tree (Ref) 구조를 우선 지정하여 타겟팅하십시오.
-- **SEO 기본 적용**: 페이지별 Title 태그, Meta Description, OpenGraph 태그 및 단일 `<h1>` 구조를 준수하십시오.
-
----
-
-## 📚 4. 선택형 외부 에이전트 스킬 참고 (Optional Agent Skills Reference)
-
-- **[선택형 외부 스킬 카탈로그](recommended-external-skills.md)**:
-  Anti-slop 프론트엔드 모던 타이포그래피, Notion/Linear 스타일 `minimalist-ui`, 시안 기반 `image-to-code` 비주얼 파이프라인 등 선택형 외부 추천 스킬 상세 지침 및 설치 가이드는
-  [recommended-external-skills.md](recommended-external-skills.md) 모듈을 참조하십시오. (규범적 필수 요구사항이 아니며 필요 시 선택적으로 참조합니다.)
+- **SEO**: 검색 노출이 필요한 공개 페이지는 콘텐츠에 맞는 제목, 설명과 의미 있는 제목 계층을 제공하십시오. 공유 미리보기가 필요하면 OpenGraph 메타데이터를 설정합니다.

@@ -24,4 +24,4 @@ Node.js, TypeScript, JavaScript 생태계(NPM, JSR 등)의 라이브러리 및 �
 
 ## 🧪 3. 린팅 및 검증
 
-- **패키지 검증**: TypeScript/package entrypoint 검증이 필요한 패키지에서 `publint` 또는 `attw`를 사용하십시오.
+- **패키지 검증**: TypeScript 타입과 패키지 진입점이 소비 환경에서 올바르게 해석되는지 프로젝트 테스트나 `publint`, `attw` 등 적절한 도구로 확인하십시오.

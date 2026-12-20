@@ -1,6 +1,6 @@
 # Shared AGENTS.md Standard & Generator
 
-AI 에이전트가 따를 공통 규칙을 프로젝트에 설치하고 업데이트하는 템플릿입니다. 핵심 규칙은 `AGENTS.md`로 제공하며, 언어·프레임워크별 규칙과 스킬은 필요한 작업에 맞춰 적용합니다. 현재 버전은 **2.19.0**입니다.
+프로젝트 초기 설정에 사용할 AI 에이전트 공통 규칙을 설치하고 업데이트하는 템플릿입니다. `AGENTS.md`에는 핵심 거버넌스를 제공하며, 기술별 규칙과 스킬은 관련 작업에만 적용합니다. 현재 버전은 **3.0.0**입니다.
 
 ---
 
@@ -126,7 +126,6 @@ agent-rules --global --uninstall --agent claude-code
 - [소비 프로젝트 설정](#activation-template)
 - [동기화 동작과 충돌 처리](#synchronization)
 - [템플릿 유지보수](#maintenance)
-- [선택형 외부 스킬](#optional-skills)
 - [라이선스](#license)
 
 ---
@@ -172,8 +171,7 @@ agents-template/
 │   │   ├── database-orm.md  # 범용 DB 마이그레이션 & ORM 안전 지침
 │   │   ├── library-package.md # 범용 라이브러리/모듈 공통 지침
 │   │   ├── monorepo.md      # 모노레포 아키텍처 특화 지침
-│   │   ├── ai-llm-rag.md    # AI / LLM 애플리케이션 & RAG 아키텍처 규칙
-│   │   └── recommended-external-skills.md # 🚀 선택형 외부 에이전트 역량 카탈로그
+│   │   └── ai-llm-rag.md    # AI / LLM 애플리케이션 & RAG 아키텍처 규칙
 │   ├── frameworks/          # 🛠️ 프레임워크 특화 규칙 모듈
 │   │   ├── django.md        # Django 프레임워크 특화 지침
 │   │   ├── react.md         # React.js SPA 특화 지침
@@ -202,8 +200,7 @@ agents-template/
 │   └── prompt-context-engineering.md # 프롬프트·컨텍스트·Task Contract 설계 가이드
 ├── skills/                  # 🚀 배포용 공용 에이전트 스킬 원본 모듈 (SSOT)
 │   ├── gitignore-generator/ # 언어/프레임워크별 .gitignore 최적화 자동 생성 스킬
-│   ├── plan-refiner/        # 전문가 접근·원자료·방법·외부 검증으로 기존 계획 심화
-│   └── python-ecosystem-kb/ # 검증된 Python·Django 후보군 우선 탐색 스킬
+│   └── plan-refiner/        # 전문가 접근·원자료·방법·외부 검증으로 기존 계획 심화
 ├── subagents/               # 🚀 배포용 공용 서브에이전트 원본 모듈 (SSOT)
 │   └── auditor.md           # 코드 및 설계 변경사항 비판적 검수 및 감사 서브에이전트
 ├── .agents/                 # 🔒 이 프로젝트 전용 메타 스킬 및 서브에이전트 (배포 안 됨)
@@ -231,7 +228,7 @@ agents-template/
 ## 🧩 모듈 적용 방식
 
 - **Core**: 모든 대상 프로젝트에 적용하는 안전, 권한, 컨텍스트 수집, 검증의 공통 운영 헌장입니다. 작업은 관련 정보만 단계적으로 수집하고, Check-First 루프 대신 formatter/safe auto-fix 등 기계적 수렴을 우선합니다. 검증은 논리 단위가 안정화된 시점에 수행하며, 문서 동기화는 micro-loop를 피하고 논리 단위 안정화 후 동일 변경 내에서 수술적으로 처리합니다.
-- **Styles**: 수정·검토 대상 파일의 언어와 일치하는 모듈을 작업 전에 읽고 Core에 누적 적용합니다. 기존 프로젝트에서는 설정과 관례를 우선하며, 신규 프로젝트에서는 style 모듈을 기본 프로필로 사용합니다. CSS 속성 순서는 프로젝트 formatter 및 기존 관례를 우선하고 스타일 없는 코드의 무의미한 재정렬(vanity edit)을 금지하며, 브랜드 Accent와 시맨틱 상태 색상을 분리합니다.
+- **Styles**: 작업 언어에 맞는 모듈이 있으면 Core와 함께 적용합니다. 프로젝트의 formatter·linter 설정과 기존 관례를 우선하며 해당 모듈이 없어도 작업을 진행합니다.
 - **Frameworks / Architecture**: 사용하는 framework 규칙은 언어 style에 누적하고, architecture 규칙은 실제 작업의 책임과 기술이 일치할 때만 추가합니다. 웹 프론트엔드는 특정 미적 취향을 강제하지 않고 명확한 디자인 우선순위를 따릅니다. 외부 패키지 도입 시 사용자가 직접 지시한 경우 Task-level Authorization으로 즉시 진행하고, 에이전트 자율 판단 시에는 위험 비례 건전성 검토 후 미해결 우려가 있을 때만 Decision Gate로 에스컬레이션합니다. 관련 모듈이 여러 개면 하나만 고르지 않습니다.
 - **언어 정책**: 소통·문서화·커밋 언어는 각각 결정하며 사용자의 명시적 지시를 우선합니다. 기존 문서는 번역 요청이 없으면 언어를 보존하고, 새 문서·주석과 커밋은 프로젝트별 설정과 해당 규칙을 따릅니다. Conventional Commit 타입(`feat`, `fix`, `docs`, `refactor` 등)은 영어로 유지합니다.
 - **Packaging**: Docker, Nginx, Python 애플리케이션 서버처럼 해당 기술을 직접 운영할 때만 적용합니다. PaaS, 서버리스, 관리형 ingress 등은 플랫폼의 공식 운영 가이드를 우선합니다.
@@ -246,7 +243,17 @@ agents-template/
 
 ## 🗺️ 소비 프로젝트용 규칙 활성화 템플릿
 
-소비 프로젝트는 실제 경로와 기술 스택을 아래 표의 `<...>` 자리에 채워 자체 `AGENTS.md`에 기록합니다. 표의 경로 예시는 설명용이며 특정 디렉터리 구조를 강제하지 않습니다.
+처음 설치한 뒤 `AGENTS.md`의 관리 영역 밖 `# Project Rules`에 프로젝트 고유 정보만 기록하세요. 아래는 Django 서비스 예시입니다. 실제 프로젝트에 맞는 항목만 골라 사용하고 기존 규약이 있다면 해당 문서를 연결하세요.
+
+```markdown
+- 주문 접수와 재고 관리를 담당하는 Python·Django API입니다.
+- `src/orders/`는 주문 처리, `src/inventory/`는 재고 관리를 담당합니다.
+- API 변경 시 Django 및 Backend API 규칙을 적용하고, 재고 갱신 시 ORM 규칙도 확인합니다.
+- 빌드는 `uv build`, 주문 테스트는 `uv run pytest tests/orders`, 정적 검사는 `uv run ruff check .`로 실행합니다.
+- 기존 모바일 클라이언트의 오류 응답 형식을 유지합니다. 배포와 운영 마이그레이션은 CI에서만 실행합니다.
+```
+
+아래 표의 경로는 예시입니다. 프로젝트에서 사용하는 기술과 작업 경로에 맞춰 적용 범위를 정하세요.
 
 | 작업 대상 또는 경로 | 누적 적용할 규칙 | 프로젝트에서 확정할 조건 |
 | :--- | :--- | :--- |
@@ -259,20 +266,13 @@ agents-template/
 
 ### 소비 프로젝트 설정 체크리스트
 
-- [ ] 사용 언어별 필수 style 규칙과 framework별 활성화 조건
-- [ ] architecture 및 packaging 규칙을 추가하는 경로·작업·기술 조건
-- [ ] 문서화 언어와 public API·public 코드 요소의 범위
-- [ ] framework override, lifecycle hook, callback의 문서화 예외
-- [ ] 언어별 docstring 또는 documentation comment 형식과 기존 프로젝트 우선 관례
-- [ ] formatter, linter, type checker 연결, safe auto-fix 기계적 수렴 도구 및 CI 강제 규칙
-- [ ] 디자인 토큰/디자인 시스템 및 브랜드 Accent와 시맨틱 상태 색상 체계
-- [ ] 외부 패키지 도입 시 자율 채택 범위와 Decision Gate 에스컬레이션 기준
-- [ ] test, migration, generated file의 적용 또는 제외 범위
-- [ ] 자동 검사 항목과 의미 검토가 필요한 code review 항목
-- [ ] 처리 목적·domain 단계·불변조건 전환에서 문맥 주석이 필요한 기준
-- [ ] 긴 처리 흐름에서 구획 주석과 함수·객체 분리를 선택하는 기준
-- [ ] 규칙 변경 후 실행할 build, test 및 정적 검증 명령
-- [ ] 버전 관리 여부와 채택한 정책, 버전 변경 시점 및 변경 주체
+처음에는 다음 항목 중 프로젝트에 필요한 내용만 확인합니다.
+
+- [ ] 목적, 기술 스택과 주요 경로별 책임
+- [ ] 기술별 규칙의 적용 조건과 프로젝트 예외
+- [ ] 빌드·테스트·정적 검사 명령과 자동 생성 파일 처리 기준
+- [ ] 공개 API 범위, 문서화 언어와 기존 개발 관례
+- [ ] 외부 의존성, 배포 권한, 운영 제약과 버전 관리 정책
 
 ### 소비 프로젝트의 버전 정책
 
@@ -386,6 +386,8 @@ pre-build 검사는 필수 Core와 rule 카테고리, 원본의 배포 버전, �
 
 의미적 정합성 권고 진단은 명시적 요청이 있거나 authority·precedence·scope·Hard Rule 등 규범적 의미 변경의 주된 위험을 기계 검증만으로 확인할 수 없을 때만 원본 변경이 안정된 후 build 전에 수행합니다. 파일을 편집할 때마다 또는 기계 검증의 자동 후속 단계로 반복하지 않습니다.
 
+배포 파일을 제거하거나 이동한 뒤에는 이전 `build/lib`가 없는 깨끗한 작업 공간에서 wheel을 빌드합니다. wheel 테스트는 포함된 bundle 파일 목록을 metadata와 대조해 이전 빌드의 잔여 파일도 검사합니다.
+
 CLI·sync·패키징 동작을 변경했다면 관련 테스트도 실행합니다. 전체 테스트 명령은 다음과 같습니다.
 
 ```bash
@@ -395,17 +397,6 @@ python -m unittest discover -s tests -v
 ### 하네스 경량화 효과 측정
 
 실행 하네스 변경은 대표 작업을 기준으로 전후를 비교해 판단합니다. 기본 지침 토큰량, 추가 질문 횟수, 완료 시간, 검증 실패, 재작업률을 기록하고, 안전·정확성을 낮추지 않는 범위에서만 추가 축소 또는 통폐합을 결정합니다.
-
----
-
-<a id="optional-skills"></a>
-
-## 🚀 선택형 외부 에이전트 역량 (Optional Agent Capabilities)
-
-본 룰셋 템플릿과 함께 검토할 수 있는 3rd-party 외부 에이전트 스킬 후보군입니다. 자동 설치 또는 필수 의존성이 아니며, 현재 기본 도구·규칙으로 충분한지 먼저 판단하십시오. 설치 전에는 원본 README에서 최신 옵션을 확인하고 유지보수 상태, 라이선스, 권한 및 전이 의존성을 검토합니다. 상세 하위 스킬 옵션과 적용 조건은 [recommended-external-skills.md](rules/architecture/recommended-external-skills.md)에서 확인할 수 있습니다:
-
-- **[taste-skill](https://github.com/Leonxlnx/taste-skill)**: Anti-Slop 디자인 규격, CSS Grid 및 모던 프론트엔드 디자인 스킬 (선택형 설계 참고 자료이며 특정 미적 스타일을 자동 강제하지 않음)
-- **[django-ai-plugins](https://github.com/vintasoftware/django-ai-plugins)**: Django ORM, DRF, Celery 비동기, 안전한 DB 마이그레이션 및 코드 리뷰어 지침 스킬
 
 ---
 

@@ -7,9 +7,8 @@ Google HTML/CSS Style Guide 및 modern web 베스트 프랙티스 기반의 스�
 
 ## 🌐 1. 일반 규칙 (General Rules)
 
-- **프로토콜 (Protocol)**: 임베디드 리소스(이미지, 스크립트 등)는 항상 `HTTPS` 프로토콜을 사용합니다.
-- **들여쓰기 (Indentation)**: 탭(Tab) 대신 2개 공백(Spaces)을 사용합니다.
-- **대소문자 (Capitalization)**: 태그명, 속성명, CSS 선택자, 속성값 등 모든 코드는 소문자만 사용합니다.
+- **프로토콜 (Protocol)**: 외부 네트워크에서 불러오는 이미지·스크립트 등에는 `HTTPS`를 사용합니다. 같은 출처의 리소스에는 상대 경로를 사용할 수 있으며, 로컬 개발 서버의 프로토콜은 프로젝트 설정을 따릅니다.
+- **대소문자**: HTML 태그와 속성명에는 소문자를 권장합니다. 대소문자가 의미를 갖는 식별자, 경로, 속성값과 SVG 이름은 보존하십시오.
 - **인코딩 (Encoding)**: BOM이 없는 `UTF-8`을 사용하며 HTML 헤더에 `<meta charset="utf-8">`을 명시합니다.
 
 ---
@@ -23,7 +22,6 @@ Google HTML/CSS Style Guide 및 modern web 베스트 프랙티스 기반의 스�
   HTML 구조, CSS 표현 및 JS 동작을 적절히 분리하고 불필요한 인라인 style/script를 피하십시오.
   스타일시트와 스크립트의 배치는 프로젝트의 bundler·component architecture 및 기존 관례에 따르십시오.
 - **불필요한 type 속성 생략**: `<link rel="stylesheet">` 및 `<script>` 태그에서 `type="text/css"`, `type="text/javascript"` 속성을 생략하십시오.
-- **속성값 감싸기**: 모든 HTML 속성값은 큰따옴표(`""`)로 감싸하십시오.
 
 ---
 
@@ -34,8 +32,6 @@ Google HTML/CSS Style Guide 및 modern web 베스트 프랙티스 기반의 스�
   - Bad: `.vid`, `.red-text`
 - **ID 선택자 자제**: 스타일링 목적으로 ID 선택자(`#id`) 사용을 지양하고 클래스 선택자(`.class`)를 우선 사용하십시오.
 - **축약 속성 (Shorthand)**: 가능한 경우 축약 속성(`padding`, `margin`, `font` 등)을 활용하십시오.
-- **0과 단위 (Units)**: `0` 값에는 단위를 붙이지 마십시오. (예: `margin: 0;`)
-- **소수점 0 (Leading Zeros)**: `1` 미만 소수점 표기 시 선행 `0`을 생략하지 마십시오. (예: `font-size: 0.8em;`)
 - **`!important` 사용 금지**: css 특이도(Specificity) 구조를 깨뜨리는 `!important` 구문 사용을 지양하십시오.
 - **일관된 색상 체계 및 Semantic State Color**:
   소비 프로젝트의 기존 디자인 토큰 및 컬러 시스템을 우선합니다.
@@ -45,6 +41,3 @@ Google HTML/CSS Style Guide 및 modern web 베스트 프랙티스 기반의 스�
 - **속성 선언 순서**:
   CSS 속성 선언 순서는 프로젝트의 formatter(Prettier 등) 또는 stylelint 설정을 우선하고, 설정이 없는 경우 기존 코드베이스의 일관된 관례를 따릅니다. 별도 기준이 없는 신규 파일에서는 논리적 그룹(위치 → 박스모델 → 타이포그래피 → 시각효과) 또는 일관된 기준을 적용할 수 있습니다.
   단지 정렬 순서만을 맞추기 위해 요청과 무관한 기존 CSS 속성 블록을 대량 재정렬(vanity edits)하지 마십시오.
-- **세미콜론 및 띄어쓰기**:
-  - 모든 속성 선언 끝에는 세미콜론(`;`)을 작성하십시오.
-  - 속성명 콜론(`:`) 뒤와 블록 여는 중괄호(`{`) 앞에 1개의 공백을 둡니다.

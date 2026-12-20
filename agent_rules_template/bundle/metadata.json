@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "2.19.0",
+  "template_version": "3.0.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "cdf405c21f90b9c0cc93d4af2b33364f1097d239156395aeb2635352cec559c8"
+    "sha256": "0a55671adada3d82872727b7209565c4f88ff1bcdf2203e6930619ea82d3d848"
   },
   "managed_files": {
     ".agents/agents/auditor.md": {
@@ -32,14 +32,6 @@
       "type": "text",
       "sha256": "202ed8bcdc3752f242b0230068b2306064cde965f0c0cdbe64e57c56a9147848"
     },
-    ".agents/skills/python-ecosystem-kb/SKILL.md": {
-      "type": "text",
-      "sha256": "7d0f66fb24d4489400affd9e9c4a589d5811a01b7f77b8f3934715dea930c214"
-    },
-    ".agents/skills/python-ecosystem-kb/resources/wikidocs-14021.md": {
-      "type": "text",
-      "sha256": "2cfaed2524dcee88fae18ba7ede7d40dddac89887c8a0ff1d76b55404d426bea"
-    },
     "guides/README.md": {
       "type": "text",
       "sha256": "4ada618f3a20492177ebab1ab184b0fe5ebb1da93090360df544ac9c90a6cc50"
@@ -54,7 +46,7 @@
     },
     "rules/architecture/backend-api.md": {
       "type": "text",
-      "sha256": "0a66ec3c734229b808b47e0ff01b972d9bf9bd26dc27dc28d532ae6e8e3ac799"
+      "sha256": "ff38a540ac42d1d484e87d8ffea31bbb8f29875911a6d49abeee33e6c53d97f3"
     },
     "rules/architecture/database-orm.md": {
       "type": "text",
@@ -62,23 +54,19 @@
     },
     "rules/architecture/library-package.md": {
       "type": "text",
-      "sha256": "720fb60316d633926079516403e1d3997c095f45193ca102d62b93da2a221d01"
+      "sha256": "f237acc3163d1f56cebdb92097f90460e3bba3001e4488c80e9ff71631cc1075"
     },
     "rules/architecture/monorepo.md": {
       "type": "text",
       "sha256": "70034fe98c0f95e9af07e08338d722e0bb4c64ed1aa77b896a14c9946eca3d5e"
     },
-    "rules/architecture/recommended-external-skills.md": {
-      "type": "text",
-      "sha256": "7212cf78689972610adc840d1f9081c4344a6d034568f24c1cd42218cf278af1"
-    },
     "rules/architecture/web-frontend.md": {
       "type": "text",
-      "sha256": "99e12e35066b55dd039411407090f42ce553f2205ce30a919fd0db3ee278dbd3"
+      "sha256": "be13561751a4786a4e4386f4cd04b7d4e01f84a746f5b1fed42d08f0912f7fd3"
     },
     "rules/frameworks/django.md": {
       "type": "text",
-      "sha256": "07b55ecde2c4c3f7d0d31261eace58b40b0b1a23fa08326c4127dc0db82e4e61"
+      "sha256": "ed886ca28dfd6d2c612453f386220d0a4d43f39341981e4373d398de1f537685"
     },
     "rules/frameworks/fastapi.md": {
       "type": "text",
@@ -90,7 +78,7 @@
     },
     "rules/frameworks/next.md": {
       "type": "text",
-      "sha256": "05ea44b25b61399f4e221aaf14a3af88f0ba83ab81e376b7423fbdfacbc40302"
+      "sha256": "009caf6709e119cb42d8d95e20ed84890fb80495f94f7d50a4f25d8a77884f69"
     },
     "rules/frameworks/nuxt.md": {
       "type": "text",
@@ -106,7 +94,7 @@
     },
     "rules/packaging/deployment-nginx.md": {
       "type": "text",
-      "sha256": "442cca9be053bfbe1fc33e4bcd51e6bfca26afc724e7d38a708df9785a799689"
+      "sha256": "c707fd5b4e889a59f493123f9e63b9ea1eb56431c1a84f66c69a081013048f57"
     },
     "rules/packaging/deployment-python-server.md": {
       "type": "text",
@@ -118,43 +106,43 @@
     },
     "rules/packaging/package-npm.md": {
       "type": "text",
-      "sha256": "d0fa72ecc6dfdb63a6fd29a08a4f4bed295da7ca767c20457b2a320405941fd5"
+      "sha256": "b31b99b182993e326deae60b13801d2edff9aa72a29c1e7481d49ca303ad02fa"
     },
     "rules/packaging/package-python.md": {
       "type": "text",
-      "sha256": "16053150ede6691d3fe5d3fb192f2f55f508ba1e2c8d44906dffcf95b19abdaa"
+      "sha256": "04e0b8d9b5183ec7f9ba2c2fc9d39cf13068878001456639b2bbf3f5be75c11e"
     },
     "rules/styles/cpp.md": {
       "type": "text",
-      "sha256": "f2fd8fd03c9edf823b58a253537a0e0bbbaceda1a5ee3d609e76e2640d31d409"
+      "sha256": "65d948f3e9453377a4f64b08edb38d99aa5fca3c38ee24c87665944d5607efdf"
     },
     "rules/styles/csharp.md": {
       "type": "text",
-      "sha256": "e7c33b22c9be3b5c005694cb1b92d0afa1d516ed033599bf490a96a0b3665270"
+      "sha256": "67188c43f58b0d3fa77845e62346376ede629d14c998dbe87c81661069879c16"
     },
     "rules/styles/dart.md": {
       "type": "text",
-      "sha256": "09498f041c4c0b474487eb13c67e34ac4b78c0a17a8499e49be3f4ee551aa26a"
+      "sha256": "17422504e9efa892d80ddeaf8a5838dab1324a3e788903885f4277ff245fafc6"
     },
     "rules/styles/go.md": {
       "type": "text",
-      "sha256": "2accb0975ce97595e48f7a24defb042391f9e9ac765431bcf95804ddfcaf9751"
+      "sha256": "dfcf11665f3b3cfc7929cda6862c3fd2f4065a2a6a38f2f533d0ef0dbe1e8f50"
     },
     "rules/styles/html-css.md": {
       "type": "text",
-      "sha256": "e7e0229048dab59eb6f34c84bc24a67d847313e95770cacbafd131eeaa2c825b"
+      "sha256": "452058d52586f5f4163e23b94a180e5018455eecfd705c22d7fc28ae80ffdcea"
     },
     "rules/styles/javascript.md": {
       "type": "text",
-      "sha256": "248cff6614f0650dc7752b7145f6d93adb31c625e2000c492cbd9209850efcb4"
+      "sha256": "a267e3409ba7136e5d317a21aa1aea09bfa11da7f24f9061e9933bf5559b3d6a"
     },
     "rules/styles/python.md": {
       "type": "text",
-      "sha256": "fadeb2d9dc5615876e03ae922a61edf1e9959e1e4c2fa94719177ecb44e4c1f3"
+      "sha256": "a1a0fee83fde3084c2e2fe7f9a74c3660e30d5770f4c74e376ce6873360759dd"
     },
     "rules/styles/typescript.md": {
       "type": "text",
-      "sha256": "6604c3b6f979566469eabdba2cbc8f0dcab681c16e4d04032f62fa83974759f7"
+      "sha256": "37f7401d9a28e9e3765f0ebedc03d93f6780d95db38a514a90f73aeafe0c5620"
     }
   }
 }

@@ -22,7 +22,7 @@ CDN, API Gateway, 관리형 ingress 또는 PaaS가 이 책임을 제공하는 �
 ## 🔒 2. 보안 및 버퍼/타임아웃 최적화 (Security & Buffers)
 
 - **서버 버전 정보 숨김**:
-  - 보안 취약점 노출을 막기 위해 `server_tokens off;` 옵션을 반드시 포함하십시오.
+  - 오류 페이지와 `Server` 응답 헤더에 Nginx 버전이 노출되지 않도록 `server_tokens off;`를 적용하십시오. 상위 블록에서 이 설정을 상속하는 경우에는 중복 선언하지 않습니다.
 - **클라이언트 바디 용량 제한 (`client_max_body_size`)**:
   - 무제한 업로드로 인한 DoS 공격을 방지하기 위해 서비스에 알맞은 용량(예: `client_max_body_size 10M;`)을 지정하십시오.
 - **보안 헤더 주입**:

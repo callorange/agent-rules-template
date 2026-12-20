@@ -31,8 +31,8 @@ Django 및 Django REST Framework (DRF) / Django Ninja 기반 프로젝트에 적
 
 ## 🔒 3. API 및 입력 검증 (DRF / Ninja Standards)
 
-- **Serializer / Schema 검증**:
-  - 클라이언트 입력값 검증은 반드시 Serializer (DRF) 또는 Pydantic Schema (Django Ninja)를 거치도록 하십시오.
+- **API 입력 검증**:
+  - 클라이언트 입력은 비즈니스 로직 실행 전에 DRF Serializer, Django Ninja Schema 등으로 API 계약에 맞게 검증하십시오. Django Ninja가 타입 선언으로 경로·쿼리 파라미터의 제약을 모두 검증할 수 있으면 별도 Schema를 만들지 않아도 됩니다.
 - **API 응답 및 에러 규격**:
   - 기존 클라이언트 계약·content type을 보존합니다.
     새 API에 오류 계약이 필요하면 일관된 오류 형식을 선택해 문서화하고, framework-native 처리 또는 custom handler 중 프로젝트에 맞는 방식을 사용합니다.
@@ -61,19 +61,11 @@ Django 및 Django REST Framework (DRF) / Django Ninja 기반 프로젝트에 적
   - task import 경로를 바꾸면 호출 코드뿐 아니라 영속 스케줄·대기 작업·실패 작업 등에 저장된 참조도 확인합니다.
   - 사용하는 큐 시스템의 저장·실행 방식에 맞춰 기존 경로 호환 유지, 저장 참조 전환 또는 대기 작업 소진 등 필요한 전환 절차를 정하고, 기존 작업의 실행·재시도와 새 경로 호출을 검증합니다. 특정 큐 시스템을 기본으로 강제하지 않습니다.
 - **마이그레이션 이력 관리**:
-  - 마이그레이션 파일(`makemigrations`)은 항상 테스트 후 Git 버전 관리에 포함시키고, 배포 시 `migrate`를 안전하게 수행하십시오.
+  - 모델 변경과 생성된 마이그레이션 파일을 함께 검증하고 커밋이 승인되면 두 변경을 함께 기록합니다. 배포 시에는 프로젝트 절차에 따라 `migrate`를 안전하게 수행하십시오.
 
 ---
 
-## 📚 6. 외부 생태계 & 레퍼런스 (Ecosystem & References)
-
-- **`python-ecosystem-kb` 스킬**: Django 서드파티 패키지(Auth, REST, Celery 등) 및 파이썬 생태계 큐레이션 탐색 필요 시 `python-ecosystem-kb` 스킬을 활성화하여 온디맨드로 실시간 조회하십시오.
-- **[django-ai-plugins 카탈로그](../architecture/recommended-external-skills.md)**:
-  Django ORM, DRF, Celery 비동기, DB 마이그레이션 안전 수칙 및 코드 리뷰어 외부 스킬 상세 지침 및 설치 가이드는 [recommended-external-skills.md](../architecture/recommended-external-skills.md) 모듈을 참조하십시오.
-
----
-
-## 💬 7. Framework Override 문서화 범위
+## 💬 6. Framework Override 문서화 범위
 
 - Django CBV의 `get()`, `post()` 및 lifecycle hook처럼 framework convention만 따르는 override는 이름과 상위 계약만으로 책임이 명확하면 기계적으로 docstring을 반복하지 않습니다.
 - override가 상위 계약과 다른 권한, transaction, side effect, 오류 조건 또는 domain policy를 추가하면 Core 기준에 따라 그 차이를 문서화합니다.

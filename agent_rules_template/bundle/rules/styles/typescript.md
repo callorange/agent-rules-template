@@ -25,7 +25,6 @@ Google TypeScript Style Guide 및 현대 TypeScript 코딩 베스트 프랙티�
 - **`any` 타입 금지**: `any` 타입 사용을 엄격히 제한하고, 알 수 없는 타입에는 `unknown` 또는 구체적인 유니온 타입을 명시하십시오.
 - **원시 타입 래퍼 객체 금지**: `String`, `Boolean`, `Number` 등 래퍼 클래스를 직접 인스턴스화하지 마십시오.
   (원시 타입 `string`, `boolean`, `number` 사용)
-- **세미콜론 정책**: 세미콜론 사용 여부는 프로젝트 formatter·linter 설정으로 일관되게 강제하십시오. 신규 프로젝트의 기본값은 명시적 세미콜론 사용입니다.
 - **`const enum` 금지**: 일반 `enum` 또는 const 객체 맵(`as const`)을 활용하십시오.
 - **동적 코드 실행 금지**: `eval()` 및 `Function(...string)` 사용을 엄격히 금지합니다.
 

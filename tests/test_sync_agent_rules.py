@@ -165,7 +165,10 @@ class WheelTests(unittest.TestCase):
                 f"agent_rules_template/bundle/{path}"
                 for path in metadata["managed_files"]
             }
-            self.assertTrue(expected <= names)
+            self.assertEqual(
+                expected,
+                {name for name in names if name.startswith("agent_rules_template/bundle/")},
+            )
             self.assertTrue(any("/bundle/.agents/" in name for name in names))
             consumer = output / "consumer"
             command = [

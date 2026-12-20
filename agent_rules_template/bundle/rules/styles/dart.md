@@ -15,15 +15,14 @@ Effective Dart 및 Google Dart Style Guide 기반의 관용적 Dart/Flutter 코�
 
 ## 📐 2. 코드 스타일 및 포맷팅 (Formatting)
 
-- **`dart format` 적용**: 모든 Dart 코드는 `dart format` 도구로 자동 스타일 정렬하십시오.
-- **Trailing Comma (마지막 쉼표)**: Flutter 위젯 트리 및 인자 목록 작성 시 줄바꿈 자동 포맷팅을 위해 트레일링 쉼표를 적극 부여하십시오.
+- **`dart format` 적용**: 프로젝트의 설정에 따라 변경한 Dart 파일을 `dart format`으로 정리하십시오.
 
 ---
 
 ## ⚡ 3. 관용적 Dart 구문 (Effective Dart)
 
 - **Null Safety**: 널 안전성(Sound Null Safety) 규격을 준수하고 `?`, `!`, `late` 키워드를 안전하게 지정하십시오.
-- **`const` 위젯 선언**: Flutter 위젯 리빌드 최소화를 위해 재렌더링이 불필요한 위젯에 `const` 키워드를 반드시 부착하십시오.
+- **`const` 위젯 선언**: Flutter 위젯에 `const` 생성자가 있고 인자가 모두 컴파일 타임 상수이면 상수 생성을 권장합니다. 명시적 `const` 표기는 상수 문맥과 프로젝트의 Dart linter 설정을 따르십시오.
 - **컬렉션 리터럴 & 카스케이딩 연산자**:
   - `[]`, `{}` 리터럴 사용
   - 객체 체이닝 시 카스케이딩 연산자(`..`) 활용

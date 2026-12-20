@@ -155,8 +155,8 @@ def build_dist(output_dir: Path | None = None):
         "",
         "# AGENTS.md - Unified Agent Execution Rules & Governance",
         "",
-        "본 문서는 `agents-template`에서 `scripts/build_dist.py` 스크립트를 통해 자동으로 조립 생성된 **최상위 AI 에이전트 통합 실행 지침 및 거버넌스(Governance) 문서**입니다.",
-        "프로젝트에 참여하는 모든 AI 에이전트는 본 문서의 헌법적 원칙과 핵심 행동 규약을 최우선으로 준수해야 합니다.",
+        "이 문서는 `scripts/build_dist.py`가 공용 규칙을 조립해 생성합니다.",
+        "아래 지침 우선순위에 따라 프로젝트의 구체적인 설정과 `Project Rules`를 공용 기본값보다 우선합니다.",
         "",
         "---",
         ""

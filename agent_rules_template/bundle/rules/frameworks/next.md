@@ -33,7 +33,7 @@ Next.js (App Router, Fullstack/SSR) 기반 프로젝트에 적용되는 아키�
   - Server Actions 함수 내에서는 클라이언트 전달 입력값을 프로젝트가 채택한 schema validator로 재검증하십시오.
   - 인증(Authentication) 및 권한(Authorization)을 Server Actions 내부 최상단에서 명시적으로 확인하십시오.
 - **API Routes (`app/api/`)**:
-  - 외부 Webhook이나 RESTful 엔드포인트를 구축할 때 활용하며, 표준 `NextResponse.json()` 응답 구조를 지키십시오.
+  - Webhook이나 REST API의 응답은 클라이언트와 합의된 상태 코드, 헤더, 본문 형식을 따릅니다. JSON 응답에는 `NextResponse.json()` 등 프로젝트가 채택한 방식을 사용합니다.
 
 ---
 

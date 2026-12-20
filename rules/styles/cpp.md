@@ -37,15 +37,13 @@ Google C++ Style Guide 및 C++20 베스트 프랙티스 기반의 스타일 규�
 - **상속 규칙**: `public` 상속만 사용하고 컴포지션(Composition)을 상속보다 우선시하십시오. 오버라이드 시 `override` 키워드를 사용합니다.
 - **스마트 포인터**: 소유권 표현 시 raw pointer 대신 `std::unique_ptr` 또는 `std::shared_ptr`을 적극 사용하십시오.
 - **`using namespace` 금지**: 전역 범위에서의 `using namespace std;` 구문 사용을 금지합니다.
-- **`nullptr` 구문**: `NULL` 또는 `0` 대신 항상 `nullptr`을 사용하십시오.
+- **`nullptr` 구문**: C++11 이상에서 널 포인터를 표현할 때는 `NULL` 또는 `0` 대신 `nullptr`을 사용하십시오.
 
 ---
 
-## 🛠️ 4. 포맷팅 및 예외 처리 (Formatting & Safety)
+## 🛠️ 4. 예외 처리 (Exceptions)
 
-- **들여쓰기 및 한 줄 길이**: 들여쓰기는 프로젝트 formatter 설정과 관례를 따르며, 별도 설정이 없으면 2공백을 사용합니다.
-  줄 길이는 formatter/linter 설정, 기존 관례, 기본값 80자 순으로 적용합니다.
-- **예외 처리 (Exceptions)**: C++ 구문 내 예외(Exceptions) 발생 기능을 지양하고 에러 코드 또는 `std::optional` / `absl::Status` 기반 처리를 권장합니다.
+- 프로젝트의 오류 전달 계약을 따르십시오. 예외를 사용할 수 없는 환경에서는 실패 원인을 보존하는 반환 타입이나 오류 코드를 사용하십시오.
 
 ---
 
