@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from .common import (
+    AGENT_FILES,
     BINARY_HASH_POLICY,
     END_MARKER,
     SCHEMA_VERSION,
@@ -714,7 +715,7 @@ def _run_cli(argv: list[str] | None) -> int:
     scope.add_argument("-g", "--global", dest="global_install", action="store_true",
                        help="전역 범위 선택 (기본: 프로젝트, 제거에도 적용)")
     basic.add_argument("-a", "--agent", action="append",
-                       choices=("codex", "claude-code", "antigravity"),
+                       choices=tuple(AGENT_FILES),
                        help="전역 대상 프로그램 (생략: 모두, 반복 지정 가능)")
     basic.add_argument("--uninstall", action="store_true",
                        help="선택 범위의 설치 제거. -g -a 지정 시 해당 연결만 해제")

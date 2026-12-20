@@ -7,10 +7,16 @@ import os
 from pathlib import Path
 import sys
 
-from .common import END_MARKER as END, START_MARKER as START, sha256_bytes
+from .common import (
+    AGENT_FILES,
+    END_MARKER as END,
+    START_MARKER as START,
+    managed_block_span,
+    sha256_bytes,
+)
 from .sync import _staged_writes, load_json, sync, uninstall_project
 
-AGENTS = ("codex", "claude-code", "antigravity")
+AGENTS = tuple(AGENT_FILES)
 STATE = ".global-connections.json"
 
 
@@ -35,22 +41,18 @@ def _targets(home: Path) -> dict[str, Path]:
             raise ValueError(f"{variable}는 절대경로여야 합니다")
         return path
 
-    return {
-        "codex": config("CODEX_HOME", home / ".codex") / "AGENTS.md",
-        "claude-code": config("CLAUDE_CONFIG_DIR", home / ".claude") / "CLAUDE.md",
-        "antigravity": home / ".gemini" / "GEMINI.md",
+    directories = {
+        "codex": config("CODEX_HOME", home / ".codex"),
+        "claude-code": config("CLAUDE_CONFIG_DIR", home / ".claude"),
+        "antigravity": home / ".gemini",
     }
+    return {agent: directories[agent] / name for agent, name in AGENT_FILES.items()}
 
 
 def _span(text: str) -> tuple[int, int] | None:
     if START not in text and END not in text:
         return None
-    if text.count(START) != 1 or text.count(END) != 1:
-        raise ValueError("전역 marker가 정확히 하나씩 있어야 합니다")
-    start, end = text.index(START), text.index(END)
-    if end < start:
-        raise ValueError("전역 marker 순서가 올바르지 않습니다")
-    return start, end + len(END)
+    return managed_block_span(text, "전역")
 
 
 def _block(root: Path) -> str:
@@ -93,8 +95,7 @@ def _read_state(path: Path) -> list[dict[str, str]]:
         path_value = Path(record["path"])
         if record["agent"] not in AGENTS or not path_value.is_absolute():
             raise ValueError("전역 연결 대상이 잘못되었습니다")
-        expected_name = {"codex": "AGENTS.md", "claude-code": "CLAUDE.md",
-                         "antigravity": "GEMINI.md"}[record["agent"]]
+        expected_name = AGENT_FILES[record["agent"]]
         if (path_value.name != expected_name or record["path"] in seen
                 or record["agent"] in seen_agents):
             raise ValueError("전역 연결 대상이 중복되거나 잘못되었습니다")

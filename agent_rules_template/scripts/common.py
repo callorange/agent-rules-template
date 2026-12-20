@@ -13,6 +13,11 @@ TEXT_HASH_POLICY = "text-v1"
 BINARY_HASH_POLICY = "binary-v1"
 START_MARKER = "<!-- agent-rules-template:managed:start -->"
 END_MARKER = "<!-- agent-rules-template:managed:end -->"
+AGENT_FILES = {
+    "codex": "AGENTS.md",
+    "claude-code": "CLAUDE.md",
+    "antigravity": "GEMINI.md",
+}
 
 
 def logical_path(path: Path) -> str:
@@ -47,8 +52,7 @@ def sha256_bytes(data: bytes, file_type: str) -> str:
     ).hexdigest()
 
 
-def is_text_file(path: Path) -> bool:
-    data = path.read_bytes()
+def _is_text(data: bytes) -> bool:
     if b"\0" in data:
         return False
     try:
@@ -59,17 +63,23 @@ def is_text_file(path: Path) -> bool:
 
 
 def file_record(path: Path) -> dict[str, str]:
-    kind = "text" if is_text_file(path) else "binary"
-    return {"type": kind, "sha256": sha256_bytes(path.read_bytes(), kind)}
+    data = path.read_bytes()
+    kind = "text" if _is_text(data) else "binary"
+    return {"type": kind, "sha256": sha256_bytes(data, kind)}
+
+
+def managed_block_span(text: str, label: str = "AGENTS.md") -> tuple[int, int]:
+    if text.count(START_MARKER) != 1 or text.count(END_MARKER) != 1:
+        raise ValueError(f"{label} marker가 정확히 하나씩 있어야 합니다")
+    start, end = text.index(START_MARKER), text.index(END_MARKER)
+    if end < start:
+        raise ValueError(f"{label} marker 순서가 올바르지 않습니다")
+    return start, end + len(END_MARKER)
 
 
 def managed_block(text: str) -> str:
-    if text.count(START_MARKER) != 1 or text.count(END_MARKER) != 1:
-        raise ValueError("AGENTS.md marker가 정확히 하나씩 있어야 합니다")
-    start, end = text.index(START_MARKER), text.index(END_MARKER)
-    if end < start:
-        raise ValueError("AGENTS.md marker 순서가 올바르지 않습니다")
-    return text[start : end + len(END_MARKER)]
+    start, end = managed_block_span(text)
+    return text[start:end]
 
 
 def managed_block_hash(path: Path) -> str:
