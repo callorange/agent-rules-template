@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
-"""
-scripts/build_dist.py
-AI 에이전트 및 개발자를 위한 bundle 배포 아티팩트 자동 조립 스크립트.
-
-⚠️ [헌법 가드: 내부 vs 배포 아티팩트 격리]
-이 레포지토리 자체의 개발·유지보수 전용 메타 스킬/서브에이전트인 `/.agents/` 디렉터리는 절대 dist/ 에 direct 복사되지 않습니다.
-배포 아티팩트는 공용 원본인 `/skills/` 및 `/subagents/` 에서만 읽어 타 프로젝트 호환 구조(`dist/.agents/`)로 패키징됩니다.
-"""
+"""공개 원본만 조립해 agent_rules_template/bundle을 생성합니다."""
 
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -27,6 +21,7 @@ from agent_rules_template.scripts.common import (
     managed_block_hash,
     write_json,
 )
+from agent_rules_template.scripts.sync import validate_bundle
 
 RULES_DIR = PROJECT_ROOT / "rules"
 GUIDES_DIR = PROJECT_ROOT / "guides"
@@ -36,10 +31,10 @@ SUBAGENTS_DIR = PROJECT_ROOT / "subagents"
 BUNDLE_DIR = PROJECT_ROOT / "agent_rules_template" / "bundle"
 
 CATEGORY_METADATA = {
-    "architecture": ("🏛️ 도메인 및 아키텍처 규칙", "Architecture & Domain Rules"),
-    "frameworks": ("🛠️ 프레임워크 특화 규칙", "Framework Specific Rules"),
-    "packaging": ("📦 패키징 및 배포 생태계 규칙", "Packaging & Ecosystem Rules"),
-    "styles": ("🎨 언어별 코딩 스타일 가이드 (Google Style Guides)", "Language Style Guides")
+    "architecture": "🏛️ 도메인 및 아키텍처 규칙",
+    "frameworks": "🛠️ 프레임워크 특화 규칙",
+    "packaging": "📦 패키징 및 배포 생태계 규칙",
+    "styles": "🎨 언어별 코딩 스타일 가이드 (Google Style Guides)",
 }
 REQUIRED_CORE_FILES = {
     "01-base.md",
@@ -95,7 +90,6 @@ def validate_source_layout(rules_dir: Path | None = None) -> None:
 def build_metadata(bundle_dir: Path) -> None:
     """완성된 bundle의 canonical ownership metadata를 작성합니다."""
     managed_files: dict[str, dict[str, str]] = {}
-    normalized_paths: set[str] = set()
     bundle_paths = sorted(
         bundle_dir.rglob("*"),
         key=lambda path: path.relative_to(bundle_dir).as_posix(),
@@ -107,9 +101,8 @@ def build_metadata(bundle_dir: Path) -> None:
         relative = logical_path(relative_path)
         if relative != relative_path.as_posix():
             raise ValueError(f"NFC가 아닌 bundle 경로: {relative_path}")
-        if relative in normalized_paths:
+        if relative in managed_files:
             raise ValueError(f"NFC-normalized distribution path collision: {relative}")
-        normalized_paths.add(relative)
         managed_files[relative] = file_record(path)
     agents = bundle_dir / "AGENTS.md"
     write_json(bundle_dir / "metadata.json", {
@@ -155,32 +148,9 @@ def read_frontmatter(path: Path) -> dict[str, str]:
     return fields
 
 
-def build_dist(output_dir: Path | None = None):
-    """단일 canonical bundle을 생성하고 필요하면 지정 경로에 생성합니다."""
-    validate_source_layout()
-    template_version()
-    # metadata만 NFC로 바뀌는 불일치를 기존 bundle 제거 전에 차단합니다.
-    for source in (RULES_DIR, GUIDES_DIR, SKILLS_DIR, SUBAGENTS_DIR):
-        for path in source.rglob("*"):
-            relative = path.relative_to(source)
-            if logical_path(relative) != relative.as_posix():
-                raise ValueError(f"NFC가 아닌 source 경로: {path}")
-    dist_dir = output_dir if output_dir is not None else BUNDLE_DIR
-    dist_rules_dir = dist_dir / "rules"
-    dist_guides_dir = dist_dir / "guides"
-    dist_agents_skills_dir = dist_dir / ".agents" / "skills"
-    dist_agents_agents_dir = dist_dir / ".agents" / "agents"
-
-    print("🚀 Starting dist/ bundle assembly...")
-
-    # 1. dist 디렉토리 초기화 (Clean Build)
-    if dist_dir.exists():
-        shutil.rmtree(dist_dir)
-    dist_dir.mkdir(parents=True, exist_ok=True)
-    dist_rules_dir.mkdir(parents=True, exist_ok=True)
-
-    # 2. dist/AGENTS.md 헤더 생성
-    agents_md_content = [
+def render_agents() -> str:
+    """Core 모듈을 순서대로 합치고 공개 규칙과 스킬의 경로를 연결합니다."""
+    lines = [
         START_MARKER,
         "",
         "# AGENTS.md - Unified Agent Execution Rules & Governance",
@@ -192,40 +162,24 @@ def build_dist(output_dir: Path | None = None):
         ""
     ]
 
-    # 3. rules/core/* 마크다운 파일 동적 수집 및 병합 (01-, 02- 숫자 접두사 순서 보장)
-    core_dir = RULES_DIR / "core"
-    if core_dir.exists():
-        ordered_core_files = sorted(core_dir.glob("*.md"))
-        for core_file in ordered_core_files:
-            print(f"  + Merging core module: {core_file.name}")
-            file_text = core_file.read_text(encoding="utf-8").strip()
-            # rules/core/ 에 작성된 상위 카테고리 마크다운 상대 경로 정제 (../architecture/ -> rules/architecture/)
-            file_text = file_text.replace("../architecture/", "rules/architecture/")
-            # 통합 AGENTS.md 안에서는 Core 형제 문서의 section 링크를 동일 문서 anchor로 변환
-            for sibling_core_file in ordered_core_files:
-                file_text = file_text.replace(f"({sibling_core_file.name}#", "(#")
-            agents_md_content.append(file_text)
-            agents_md_content.append("\n---\n")
-    else:
-        print("  ⚠️ Warning: rules/core directory not found!")
+    core_files = sorted((RULES_DIR / "core").glob("*.md"))
+    for core_file in core_files:
+        text = core_file.read_text(encoding="utf-8").strip()
+        # 병합된 형제 문서의 절 링크는 같은 문서 안의 앵커로 바꿉니다.
+        for sibling in core_files:
+            text = text.replace(f"({sibling.name}#", "(#")
+        lines.extend([text, "\n---\n"])
 
-    # 4. On-Demand 기술 스택 링킹 섹션 동적 생성
-    agents_md_content.append("## 📚 기술 스택별 특화 및 온디맨드 규칙 모듈 (Read-on-Demand)")
-    agents_md_content.append("")
-    agents_md_content.append("이 문서의 「온디맨드 규칙 활성화 계약」에 따라 아래 경로에서 관련 규칙을 찾습니다. 파일명만으로 판단하기 어려우면 해당 디렉터리의 관련 후보만 확인합니다.")
-    agents_md_content.append("")
+    lines.append("## 📚 기술 스택별 특화 및 온디맨드 규칙 모듈 (Read-on-Demand)")
+    lines.append("")
+    lines.append("이 문서의 「온디맨드 규칙 활성화 계약」에 따라 아래 경로에서 관련 규칙을 찾습니다. 파일명만으로 판단하기 어려우면 해당 디렉터리의 관련 후보만 확인합니다.")
+    lines.append("")
 
-    for cat_name, (cat_title_kr, _) in CATEGORY_METADATA.items():
-        cat_dir = RULES_DIR / cat_name
-        if not cat_dir.exists():
-            continue
+    for category, title in CATEGORY_METADATA.items():
+        lines.append(f"- [{title}](rules/{category}/)")
 
-        agents_md_content.append(f"- [{cat_title_kr}](rules/{cat_name}/)")
-
-    agents_md_content.append("")
-
-    agents_md_content.extend([
-        "", "## 선택형 공용 스킬 카탈로그", "",
+    lines.extend([
+        "", "", "## 선택형 공용 스킬 카탈로그", "",
         "사용 조건이 현재 요청과 일치할 때만 해당 SKILL.md를 읽습니다. "
         "이 목록은 프로그램의 네이티브 스킬 또는 서브에이전트 등록을 의미하지 않습니다.",
         "",
@@ -234,14 +188,12 @@ def build_dist(output_dir: Path | None = None):
         if skill.parent.name.startswith("."):
             continue
         fields = read_frontmatter(skill)
-        agents_md_content.append(
+        lines.append(
             f"- [{fields['name']}](.agents/skills/{skill.parent.name}/SKILL.md): "
             f"{fields['description']}"
         )
 
-    # 5. dist/AGENTS.md 저장
-    final_agents_md_path = dist_dir / "AGENTS.md"
-    agents_md_content.extend([
+    lines.extend([
         "",
         "---",
         "",
@@ -255,53 +207,76 @@ def build_dist(output_dir: Path | None = None):
         "",
         END_MARKER,
     ])
-    final_agents_md_path.write_text("\n".join(agents_md_content).strip() + "\n", encoding="utf-8")
-    print(f"✅ Generated: {final_agents_md_path}")
+    return "\n".join(lines) + "\n"
 
-    # 6. rules/architecture, packaging, styles 디렉토리를 dist/rules/ 아래로 복사
-    for cat_name in CATEGORY_METADATA.keys():
-        src_cat = RULES_DIR / cat_name
-        dest_cat = dist_rules_dir / cat_name
-        if src_cat.exists():
-            shutil.copytree(src_cat, dest_cat)
-            print(f"  + Copied category module: {cat_name} -> dist/rules/{cat_name}")
 
-    # 7. 비규범적 설계 참고 자료를 dist/guides/로 1:1 복사합니다.
-    # 이 파일들은 dist/AGENTS.md에 병합하지 않으며, 필요할 때만 선택적으로 참조합니다.
+def copy_assets(bundle: Path) -> None:
+    """공개 원본만 복사하고 저장소 내부의 .agents는 배포 대상에서 격리합니다."""
+    for category in CATEGORY_METADATA:
+        shutil.copytree(RULES_DIR / category, bundle / "rules" / category)
     if GUIDES_DIR.exists():
-        shutil.copytree(GUIDES_DIR, dist_guides_dir)
-        print("  + Copied optional guides -> dist/guides")
+        shutil.copytree(GUIDES_DIR, bundle / "guides")
 
-    # 8. 공용 배포용 원본(skills/, subagents/)을 타 프로젝트 배포용 구조(dist/.agents/skills/, dist/.agents/agents/)로 패키징
-    # (주의: 이 프로젝트 자체의 내부 전용 메타 디렉터리 PROJECT_ROOT/.agents 는 절대 가져오지 않음)
-    if SKILLS_DIR.exists():
-        dist_agents_skills_dir.mkdir(parents=True, exist_ok=True)
-        for item in SKILLS_DIR.iterdir():
+    for source, name in ((SKILLS_DIR, "skills"), (SUBAGENTS_DIR, "agents")):
+        if not source.exists():
+            continue
+        target = bundle / ".agents" / name
+        target.mkdir(parents=True)
+        for item in source.iterdir():
             if item.name.startswith("."):
                 continue
-            dest_item_agents = dist_agents_skills_dir / item.name
             if item.is_dir():
-                shutil.copytree(item, dest_item_agents)
-                print(f"  + Packaged public skill: {item.name} -> dist/.agents/skills/{item.name}")
+                shutil.copytree(item, target / item.name)
             else:
-                shutil.copy2(item, dest_item_agents)
-                print(f"  + Packaged public skill file: {item.name} -> dist/.agents/skills/{item.name}")
+                shutil.copy2(item, target / item.name)
 
-    if SUBAGENTS_DIR.exists():
-        dist_agents_agents_dir.mkdir(parents=True, exist_ok=True)
-        for item in SUBAGENTS_DIR.iterdir():
-            if item.name.startswith("."):
-                continue
-            dest_item = dist_agents_agents_dir / item.name
-            if item.is_dir():
-                shutil.copytree(item, dest_item)
-            else:
-                shutil.copy2(item, dest_item)
-            print(f"  + Packaged public subagent: {item.name} -> dist/.agents/agents/{item.name}")
 
-    build_metadata(dist_dir)
-    print(f"✅ Generated: {dist_dir / 'metadata.json'}")
-    print("🎉 dist/ bundle assembly completed successfully!")
+def _publish(staged: Path, target: Path) -> None:
+    """교체에 실패하면 이전 bundle을 복원하고 복원 실패 시 백업을 남깁니다."""
+    if not target.exists():
+        staged.rename(target)
+        return
+
+    # 임시 디렉터리 정리 중에도 복구본이 삭제되지 않도록 밖에 둡니다.
+    backup = staged.parent.with_name(staged.parent.name + "-previous")
+    target.rename(backup)
+    try:
+        staged.rename(target)
+    except BaseException:
+        try:
+            backup.rename(target)
+        except OSError as error:
+            raise RuntimeError(f"기존 bundle 복원 실패. 백업 위치: {backup}") from error
+        raise
+    try:
+        shutil.rmtree(backup)
+    except OSError as error:
+        print(f"WARNING: 교체 완료 후 이전 bundle 정리 실패: {backup} ({error})", file=sys.stderr)
+
+
+def build_dist(output_dir: Path | None = None) -> None:
+    """대상과 같은 파일시스템에서 bundle을 완성하고 검증한 뒤 교체합니다."""
+    validate_source_layout()
+    for source in (RULES_DIR, GUIDES_DIR, SKILLS_DIR, SUBAGENTS_DIR):
+        for path in source.rglob("*"):
+            relative = path.relative_to(source)
+            if logical_path(relative) != relative.as_posix():
+                raise ValueError(f"NFC가 아닌 source 경로: {path}")
+
+    target = output_dir if output_dir is not None else BUNDLE_DIR
+    if target.is_symlink() or (target.exists() and not target.is_dir()):
+        raise ValueError(f"bundle 출력 경로가 일반 디렉터리가 아닙니다: {target}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent, prefix=".bundle-") as work:
+        staged = Path(work) / "bundle"
+        staged.mkdir()
+        (staged / "AGENTS.md").write_text(render_agents(), encoding="utf-8")
+        copy_assets(staged)
+        build_metadata(staged)
+        validate_bundle(staged)
+        _publish(staged, target)
+    print(f"Bundle 생성 완료: {target}")
+
 
 if __name__ == "__main__":
     build_dist()

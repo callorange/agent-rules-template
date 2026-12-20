@@ -314,10 +314,44 @@ class RegressionTests(unittest.TestCase):
         source.mkdir()
         (source / "e\u0301.md").write_text("NFD", encoding="utf-8")
         before = (self.bundle / "AGENTS.md").read_bytes()
-        with patch.object(BUILD, "RULES_DIR", source):
-            with self.assertRaises(ValueError):
+        with patch.object(BUILD, "GUIDES_DIR", source):
+            with self.assertRaisesRegex(ValueError, "NFC"):
                 BUILD.build_dist(self.bundle)
         self.assertEqual(before, (self.bundle / "AGENTS.md").read_bytes())
+
+    def test_build_preserves_previous_bundle_on_failure(self):
+        def contents(directory):
+            return {
+                path.relative_to(directory): path.read_bytes()
+                for path in directory.rglob("*") if path.is_file()
+            }
+
+        before = contents(self.bundle)
+        with patch.object(BUILD, "validate_bundle", side_effect=ValueError("invalid bundle")):
+            with self.assertRaisesRegex(ValueError, "invalid bundle"):
+                BUILD.build_dist(self.bundle)
+        self.assertEqual(contents(self.bundle), before)
+
+        rename = Path.rename
+        for restore_fails in (False, True):
+            with self.subTest(restore_fails=restore_fails):
+                def fail_publish(source, target):
+                    if target == self.bundle and (source.name == "bundle" or restore_fails):
+                        raise OSError("publish failed")
+                    return rename(source, target)
+
+                with patch.object(Path, "rename", fail_publish):
+                    if restore_fails:
+                        with self.assertRaisesRegex(RuntimeError, "백업 위치") as error:
+                            BUILD.build_dist(self.bundle)
+                        backup, = self.base.glob(".bundle-*-previous")
+                        self.assertIn(str(backup), str(error.exception))
+                        self.assertEqual(contents(backup), before)
+                    else:
+                        with self.assertRaisesRegex(OSError, "publish failed"):
+                            BUILD.build_dist(self.bundle)
+                        self.assertEqual(contents(self.bundle), before)
+                        self.assertFalse(list(self.base.glob(".bundle-*")))
 
     def test_build_rejects_missing_core_and_unknown_rule_categories(self):
         source = self.base / "rules"
