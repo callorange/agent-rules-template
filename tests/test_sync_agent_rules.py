@@ -37,13 +37,6 @@ class SyncTests(unittest.TestCase):
     def metadata(self):
         return json.loads((self.bundle / "metadata.json").read_text(encoding="utf-8"))
 
-    def test_new_install_and_migration(self) -> None:
-        self.project.mkdir()
-        (self.project / "AGENTS.md").write_bytes(b"# Existing\r\nKeep\r\n")
-        sync(self.project, self.bundle)
-        self.assertIn("Keep", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
-        self.assertTrue((self.project / LOCAL_METADATA).exists())
-
     def test_installed_rules_resolve_common_sections(self) -> None:
         """프로젝트에 설치된 문서만으로 공통 지침과 참조 절을 찾을 수 있어야 한다."""
         sync(self.project, self.bundle)

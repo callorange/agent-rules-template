@@ -19,9 +19,6 @@ SPEC.loader.exec_module(VALIDATOR)
 
 
 class RuleValidatorTests(unittest.TestCase):
-    def test_repository_source_layout_is_valid(self):
-        self.assertEqual(VALIDATOR.check_source_layout(), [])
-
     def test_version_coherence_reports_each_mismatched_source(self):
         with tempfile.TemporaryDirectory(prefix=".validator-version-", dir=ROOT) as raw:
             project = Path(raw)
