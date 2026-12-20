@@ -46,9 +46,10 @@ REQUIRED_CORE_FILES = {
 SEMVER_PATTERN = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 
 
-def template_version() -> str:
+def template_version(root_dir: Path | None = None) -> str:
     """저장소 헌법의 버전을 bundle version으로 사용합니다."""
-    content = (PROJECT_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    root = PROJECT_ROOT if root_dir is None else root_dir
+    content = (root / "AGENTS.md").read_text(encoding="utf-8")
     match = re.search(r"\*\*Version\*\*:\s*([^|\n]+)", content)
     if match is None:
         raise ValueError("AGENTS.md에서 '**Version**' 값을 찾을 수 없습니다.")

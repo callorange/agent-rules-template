@@ -1,18 +1,12 @@
 #!/usr/bin/env python3
-"""
-validate_rules.py - rules/, guides/, skills/, subagents/ 원본 및 dist/ 배포 아티팩트의 정적 무결성을 검증하는 도구.
-(rule-validator 스킬 전용 헬퍼 스크립트)
-"""
+"""배포 원본과 생성된 bundle의 무결성을 검사합니다."""
 
 import argparse
 import contextlib
-from functools import cache
-import importlib.util
 import io
-import json
 import re
-import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 # 프로젝트 루트 디렉터리 설정 (.agents/skills/rule-validator/scripts/ -> 프로젝트 루트)
@@ -23,7 +17,8 @@ GUIDES_DIR = ROOT_DIR / "guides"
 SKILLS_DIR = ROOT_DIR / "skills"
 SUBAGENTS_DIR = ROOT_DIR / "subagents"
 BUNDLE_DIR = ROOT_DIR / "agent_rules_template" / "bundle"
-from agent_rules_template.scripts.sync import validate_bundle  # noqa: E402
+from agent_rules_template.scripts.sync import load_json, validate_bundle  # noqa: E402
+from scripts import build_dist  # noqa: E402
 
 # 금지된 출력 생략 표현 패턴
 FORBIDDEN_PATTERNS = [
@@ -44,7 +39,7 @@ def check_yaml_frontmatter(file_path: Path) -> list:
     )
     if file_path.name == "SKILL.md" or is_public_subagent:
         try:
-            load_build_module().read_frontmatter(file_path)
+            build_dist.read_frontmatter(file_path)
         except (OSError, RuntimeError, ValueError) as error:
             errors.append(str(error))
     return errors
@@ -108,22 +103,10 @@ def check_markdown_links(file_path: Path) -> list:
                 )
     return errors
 
-@cache
-def load_build_module():
-    """배포 build 모듈을 단일 경로에서 로드합니다."""
-    build_script = ROOT_DIR / "scripts" / "build_dist.py"
-    spec = importlib.util.spec_from_file_location("rule_validator_build_dist", build_script)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"배포 빌드 스크립트를 불러올 수 없습니다: {build_script}")
-    build_module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(build_module)
-    return build_module
-
-
 def check_source_layout() -> list:
     """필수 Core 및 rule 카테고리의 build 포함 여부를 검사합니다."""
     try:
-        load_build_module().validate_source_layout()
+        build_dist.validate_source_layout()
     except (OSError, RuntimeError, ValueError) as error:
         return [f"[source layout] {error}"]
     return []
@@ -139,12 +122,7 @@ def check_version_coherence(
     """배포 버전 원본과 동기화 대상의 일치 여부를 검사합니다."""
     errors = []
     try:
-        agents_text = (root_dir / "AGENTS.md").read_text(encoding="utf-8")
-        agents_match = re.search(r"\*\*Version\*\*:\s*([^|\n]+)", agents_text)
-        if agents_match is None:
-            return ["[version] AGENTS.md에서 Version을 찾을 수 없습니다."]
-        expected = agents_match.group(1).strip()
-
+        expected = build_dist.template_version(root_dir)
         declared = {}
         if include_source:
             pyproject_text = (root_dir / "pyproject.toml").read_text(encoding="utf-8")
@@ -160,9 +138,7 @@ def check_version_coherence(
                 "README.md": readme_match.group(1).strip() if readme_match else None,
             })
         if include_bundle:
-            metadata = json.loads(
-                (bundle_dir / "metadata.json").read_text(encoding="utf-8")
-            )
+            metadata = load_json(bundle_dir / "metadata.json")
             declared["bundle/metadata.json"] = metadata.get("template_version")
         for source, value in declared.items():
             if value != expected:
@@ -173,47 +149,32 @@ def check_version_coherence(
             rf"(?m)^## \[{re.escape(expected)}\](?:\s|$)", changelog_text
         ):
             errors.append(f"[version] CHANGELOG.md에 [{expected}] 버전 구획이 없습니다.")
-    except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
+    except (OSError, ValueError) as error:
         errors.append(f"[version] 버전 정합성 검사 실패: {error}")
     return errors
 
 
-def check_dist_freshness() -> list:
-    """임시 경로에 생성한 bundle과 committed bundle의 최신성을 비교합니다."""
-    errors = []
-    try:
-        build_module = load_build_module()
-    except (OSError, RuntimeError) as error:
-        return [f"[dist freshness] {error}"]
+def _bundle_files(directory: Path) -> set[Path]:
+    return {p.relative_to(directory) for p in directory.rglob("*") if p.is_file()}
 
-    # Windows sandbox에서도 접근 가능한 프로젝트 전용 작업 경로를 사용합니다.
-    work_dir = ROOT_DIR / ".rule-validator-build"
-    if work_dir.exists():
-        shutil.rmtree(work_dir)
+
+def check_dist_freshness() -> list[str]:
+    """실행별 임시 bundle과 현재 배포본의 파일 목록 및 바이트를 대조합니다."""
     try:
-        generated_dir = work_dir / "bundle"
-        with contextlib.redirect_stdout(io.StringIO()):
-            try:
-                build_module.build_dist(generated_dir)
-            except (OSError, RuntimeError, ValueError) as error:
-                return [f"[dist freshness] {error}"]
-        generated_files = {
-            path.relative_to(generated_dir)
-            for path in generated_dir.rglob("*") if path.is_file()
-        }
-        committed_files = {
-            path.relative_to(BUNDLE_DIR)
-            for path in BUNDLE_DIR.rglob("*") if path.is_file()
-        } if BUNDLE_DIR.exists() else set()
-        missing = sorted(generated_files - committed_files)
-        unexpected = sorted(committed_files - generated_files)
-        stale = sorted(
-            relative for relative in generated_files & committed_files
-            if (generated_dir / relative).read_bytes() != (BUNDLE_DIR / relative).read_bytes()
-        )
-    finally:
-        if work_dir.exists():
-            shutil.rmtree(work_dir)
+        with tempfile.TemporaryDirectory(dir=ROOT_DIR, prefix=".rule-validator-build-") as work:
+            generated = Path(work) / "bundle"
+            with contextlib.redirect_stdout(io.StringIO()):
+                build_dist.build_dist(generated)
+            expected = _bundle_files(generated)
+            actual = _bundle_files(BUNDLE_DIR)
+            missing = sorted(expected - actual)
+            unexpected = sorted(actual - expected)
+            stale = sorted(
+                path for path in expected & actual
+                if (generated / path).read_bytes() != (BUNDLE_DIR / path).read_bytes()
+            )
+    except (OSError, RuntimeError, ValueError) as error:
+        return [f"[dist freshness] {error}"]
 
     differences = []
     if missing:
@@ -223,9 +184,10 @@ def check_dist_freshness() -> list:
     if stale:
         differences.append("내용 불일치: " + ", ".join(str(path) for path in stale))
     if differences:
-        errors.append("bundle 배포 아티팩트가 현재 원본과 일치하지 않습니다 (" + "; ".join(differences) + "). 'python scripts/build_dist.py'를 실행하여 최신화하십시오.")
-
-    return errors
+        details = "; ".join(differences)
+        return [f"[dist freshness] bundle이 원본과 일치하지 않습니다 ({details}). "
+                "'python scripts/build_dist.py'를 실행하십시오."]
+    return []
 
 
 def check_dist_metadata() -> list:
@@ -288,32 +250,29 @@ def main(argv=None):
     run_bundle = not args.pre_build
     all_errors = []
 
-    print("🔍 [rule-validator] 배포 계약 검증을 시작합니다.")
-
     if run_source:
         source_files = collect_source_markdown()
-        print(f"- Source preflight: Markdown {len(source_files)}개")
+        print(f"원본 Markdown {len(source_files)}개 검사")
         all_errors.extend(check_source_layout())
         all_errors.extend(check_markdown_files(source_files))
         all_errors.extend(check_version_coherence(include_bundle=False))
 
     if run_bundle:
         bundle_files = collect_bundle_markdown()
-        print(f"- Artifact verification: Markdown {len(bundle_files)}개")
+        print(f"Bundle Markdown {len(bundle_files)}개 검사")
         all_errors.extend(check_markdown_files(bundle_files))
         all_errors.extend(check_dist_metadata())
         all_errors.extend(check_version_coherence(include_source=False))
         all_errors.extend(check_dist_freshness())
 
-    print("\n" + "=" * 50)
     if all_errors:
-        print(f"❌ 검증 실패: 총 {len(all_errors)}개의 에러가 발견되었습니다.")
-        for err in all_errors:
-            print(f"  - {err}")
+        print(f"검증 실패 ({len(all_errors)}건)", file=sys.stderr)
+        for error in all_errors:
+            print(f"  - {error}", file=sys.stderr)
         sys.exit(1)
-    else:
-        print("✅ 요청한 배포 계약 검증을 통과하였습니다.")
-        sys.exit(0)
+    print("검증 통과")
+    sys.exit(0)
+
 
 if __name__ == "__main__":
     main()

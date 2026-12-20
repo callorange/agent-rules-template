@@ -327,6 +327,7 @@ cython_debug/
 #.idea/
 
 .rule-validator-build/
+.rule-validator-build-*/
 .sync-test-work/
 .pip-temp/
 .wheel-check/

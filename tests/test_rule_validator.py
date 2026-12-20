@@ -20,7 +20,7 @@ SPEC.loader.exec_module(VALIDATOR)
 
 class RuleValidatorTests(unittest.TestCase):
     def test_skill_catalog_and_validator_share_frontmatter_checks(self):
-        build = VALIDATOR.load_build_module()
+        build = VALIDATOR.build_dist
         with tempfile.TemporaryDirectory(dir=ROOT) as raw:
             skill = Path(raw) / "SKILL.md"
             skill.write_text(
@@ -108,6 +108,33 @@ class RuleValidatorTests(unittest.TestCase):
             )
 
         self.assertEqual(errors, [])
+
+    def test_invalid_version_and_non_object_metadata_are_reported(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as raw:
+            root = Path(raw)
+            for version, message in (("invalid", "SemVer"), ("3.0.0", "metadata")):
+                with self.subTest(version=version):
+                    (root / "AGENTS.md").write_text(f"**Version**: {version}", encoding="utf-8")
+                    (root / "metadata.json").write_text("[]", encoding="utf-8")
+                    errors = VALIDATOR.check_version_coherence(root, root, include_source=False)
+                    self.assertEqual(len(errors), 1)
+                    self.assertIn(message, errors[0])
+
+    def test_freshness_failure_cleans_only_its_own_workspace(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as raw:
+            root = Path(raw)
+            existing = root / ".rule-validator-build"
+            existing.mkdir()
+            marker = existing / "keep"
+            marker.write_bytes(b"keep")
+            with (
+                patch.object(VALIDATOR, "ROOT_DIR", root),
+                patch.object(VALIDATOR.build_dist, "build_dist", side_effect=OSError("failed")),
+            ):
+                errors = VALIDATOR.check_dist_freshness()
+            self.assertEqual(errors, ["[dist freshness] failed"])
+            self.assertEqual(marker.read_bytes(), b"keep")
+            self.assertEqual(list(root.iterdir()), [existing])
 
     def test_stale_bundle_is_a_validation_error(self):
         with tempfile.TemporaryDirectory() as raw:
