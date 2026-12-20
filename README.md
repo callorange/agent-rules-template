@@ -1,6 +1,6 @@
 # Shared AGENTS.md Standard & Generator
 
-프로젝트 초기 설정에 사용할 AI 에이전트 공통 규칙을 설치하고 업데이트하는 템플릿입니다. `AGENTS.md`에는 핵심 거버넌스를 제공하며, 기술별 규칙과 스킬은 관련 작업에만 적용합니다. 현재 버전은 **3.0.0**입니다.
+프로젝트 초기 설정에 사용할 AI 에이전트 공통 규칙을 설치하고 업데이트하는 템플릿입니다. `AGENTS.md`에는 핵심 거버넌스를 제공하며, 기술별 규칙과 스킬은 관련 작업에만 적용합니다. 현재 버전은 **3.0.1**입니다.
 
 ---
 
@@ -33,7 +33,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 | `.agents/skills/`, `.agents/agents/` | 공용 스킬과 서브에이전트 |
 | `.agent-rules-template.json` | 다음 업데이트에서 로컬 변경을 판별하는 설치 기준 정보 |
 
-기존 `AGENTS.md`에 관리 marker가 없으면 기존 내용은 `Project Rules` 아래에 보존됩니다. 이 영역에는 프로젝트의 기술 스택, 규칙 활성화 조건, 검증 명령 등 프로젝트 고유 규칙을 직접 작성하거나, 이를 정의한 공유 문서의 위치와 적용 조건을 연결할 수 있습니다. 문서 역할·원본·배치 및 편집 시 정보 보존 기준은 [Core 문서 유지보수 지침](rules/core/05-docs-maintenance.md#-2-프로젝트-거버넌스-문서)을 따릅니다. [활성화 템플릿과 체크리스트](#activation-template)를 참고하세요.
+기존 `AGENTS.md`에 관리 marker가 없으면 기존 내용은 `Project Rules` 아래에 보존됩니다. 이 영역에는 프로젝트의 기술 스택, 규칙 활성화 조건, 검증 명령 등 프로젝트 고유 규칙을 직접 작성하거나, 이를 정의한 공유 문서의 위치와 적용 조건을 연결할 수 있습니다. 문서 역할·원본·배치 및 편집 시 정보 보존 기준은 설치된 `AGENTS.md`의 「프로젝트 거버넌스 문서」 절을 따릅니다. [활성화 템플릿과 체크리스트](#activation-template)를 참고하세요.
 
 ### 3. 이후 업데이트
 
@@ -227,9 +227,9 @@ agents-template/
 
 ## 🧩 모듈 적용 방식
 
-- **Core**: 모든 대상 프로젝트에 적용하는 안전, 권한, 컨텍스트 수집, 검증의 공통 운영 헌장입니다. 작업은 관련 정보만 단계적으로 수집하고, Check-First 루프 대신 formatter/safe auto-fix 등 기계적 수렴을 우선합니다. 검증은 논리 단위가 안정화된 시점에 수행하며, 문서 동기화는 micro-loop를 피하고 논리 단위 안정화 후 동일 변경 내에서 수술적으로 처리합니다.
-- **Styles**: 작업 언어에 맞는 모듈이 있으면 Core와 함께 적용합니다. 프로젝트의 formatter·linter 설정과 기존 관례를 우선하며 해당 모듈이 없어도 작업을 진행합니다.
-- **Frameworks / Architecture**: 사용하는 framework 규칙은 언어 style에 누적하고, architecture 규칙은 실제 작업의 책임과 기술이 일치할 때만 추가합니다. 웹 프론트엔드는 특정 미적 취향을 강제하지 않고 명확한 디자인 우선순위를 따릅니다. 외부 패키지 도입 시 사용자가 직접 지시한 경우 Task-level Authorization으로 즉시 진행하고, 에이전트 자율 판단 시에는 위험 비례 건전성 검토 후 미해결 우려가 있을 때만 Decision Gate로 에스컬레이션합니다. 관련 모듈이 여러 개면 하나만 고르지 않습니다.
+- **공통 지침**: 원본 `rules/core/`의 내용을 배포용 `AGENTS.md`에 통합합니다. 별도의 기본 규칙 파일을 찾을 필요가 없습니다. 작업은 관련 정보만 단계적으로 수집하고, Check-First 루프 대신 formatter/safe auto-fix 등 기계적 수렴을 우선합니다. 검증은 논리 단위가 안정화된 시점에 수행하며, 문서 동기화는 micro-loop를 피하고 논리 단위 안정화 후 동일 변경 내에서 수술적으로 처리합니다.
+- **Styles**: 작업 언어에 맞는 모듈이 있으면 `AGENTS.md`의 공통 지침과 함께 적용합니다. 프로젝트의 formatter·linter 설정과 기존 관례를 우선하며 해당 모듈이 없어도 작업을 진행합니다.
+- **Frameworks / Architecture**: 사용하는 framework 규칙은 언어 style에 누적하고, architecture 규칙은 실제 작업의 책임과 기술이 일치할 때만 추가합니다. 웹 프론트엔드는 특정 미적 취향을 강제하지 않고 명확한 디자인 우선순위를 따릅니다. 외부 패키지 도입 시 사용자가 직접 지시한 경우 Task-level Authorization으로 즉시 진행하고, 에이전트 자율 판단 시에는 위험 비례 건전성 검토 후 미해결 우려가 있을 때만 사용자에게 판단을 요청합니다. 관련 모듈이 여러 개면 하나만 고르지 않습니다.
 - **언어 정책**: 소통·문서화·커밋 언어는 각각 결정하며 사용자의 명시적 지시를 우선합니다. 기존 문서는 번역 요청이 없으면 언어를 보존하고, 새 문서·주석과 커밋은 프로젝트별 설정과 해당 규칙을 따릅니다. Conventional Commit 타입(`feat`, `fix`, `docs`, `refactor` 등)은 영어로 유지합니다.
 - **Packaging**: Docker, Nginx, Python 애플리케이션 서버처럼 해당 기술을 직접 운영할 때만 적용합니다. PaaS, 서버리스, 관리형 ingress 등은 플랫폼의 공식 운영 가이드를 우선합니다.
 - **Skills / Subagents**: 특정 전문성, 장기 인계, 독립 감사가 필요한 경우에만 선택적으로 사용합니다. 설치나 서브에이전트 호출은 기본 동작이 아닙니다.
@@ -257,12 +257,12 @@ agents-template/
 
 | 작업 대상 또는 경로 | 누적 적용할 규칙 | 프로젝트에서 확정할 조건 |
 | :--- | :--- | :--- |
-| Python 파일 (`<python-paths>`) | Core + `styles/python.md` + 해당 framework | framework 사용 여부와 public 범위 |
-| Django 코드 (`<django-paths>`) | 위 규칙 + `frameworks/django.md` + 필요 시 `architecture/backend-api.md`, `architecture/database-orm.md` | API·ORM·migration을 실제로 다루는지 |
-| TypeScript 파일 (`<typescript-paths>`) | Core + `styles/typescript.md` + 해당 시 React, Next 또는 Vue 규칙 | 파일별 framework 및 렌더링 환경 |
-| DB schema·migration (`<migration-paths>`) | 해당 언어 style + framework + `architecture/database-orm.md` | 사용하는 DB와 migration 도구 |
-| Packaging 설정 (`<package-paths>`) | 해당 언어 style + `packaging/package-<ecosystem>.md` | 배포 패키지를 실제로 생성하는지 |
-| 배포 설정 (`<deployment-paths>`) | 해당 언어 style + 실제 기술의 `packaging/deployment-*.md` 또는 `packaging/docker.md` | 직접 운영하는 배포 기술과 관리형 플랫폼 경계 |
+| Python 파일 (`<python-paths>`) | `AGENTS.md` + `rules/styles/python.md` + 해당 framework | framework 사용 여부와 public 범위 |
+| Django 코드 (`<django-paths>`) | 위 규칙 + `rules/frameworks/django.md` + 필요 시 `rules/architecture/backend-api.md`, `rules/architecture/database-orm.md` | API·ORM·migration을 실제로 다루는지 |
+| TypeScript 파일 (`<typescript-paths>`) | `AGENTS.md` + `rules/styles/typescript.md` + 해당 시 React, Next 또는 Vue 규칙 | 파일별 framework 및 렌더링 환경 |
+| DB schema·migration (`<migration-paths>`) | 해당 언어 style + framework + `rules/architecture/database-orm.md` | 사용하는 DB와 migration 도구 |
+| Packaging 설정 (`<package-paths>`) | 해당 언어 style + `rules/packaging/package-<ecosystem>.md` | 배포 패키지를 실제로 생성하는지 |
+| 배포 설정 (`<deployment-paths>`) | 해당 언어 style + 실제 기술의 `rules/packaging/deployment-*.md` 또는 `rules/packaging/docker.md` | 직접 운영하는 배포 기술과 관리형 플랫폼 경계 |
 
 ### 소비 프로젝트 설정 체크리스트
 
@@ -276,7 +276,7 @@ agents-template/
 
 ### 소비 프로젝트의 버전 정책
 
-Core는 프로젝트가 채택한 버전 정책을 따르며, SemVer는 채택한 프로젝트에만 적용합니다.
+공통 지침은 프로젝트가 채택한 버전 정책을 따르며, SemVer는 채택한 프로젝트에만 적용합니다.
 CHANGELOG를 갱신하는 것과 실제 버전을 변경하는 것은 별도로 판단합니다.
 기록 대상 버전은 사용자 지시를 우선하고, 별도 지시가 없으면 루트 설정의 프로젝트 자체 버전을 확인합니다.
 하위 패키지 버전은 사용자 지시 또는 프로젝트 규칙이 지정한 경우에만 참조합니다.

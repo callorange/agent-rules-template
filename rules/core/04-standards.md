@@ -24,7 +24,7 @@
 
 ### 책임과 계약
 
-- 문서화는 양이 아니라 유지할 계약과 의사결정을 보존합니다. 정확한 문서화 범위와 형식은 소비 프로젝트의 언어·framework·packaging 규칙, 설정과 기존 관례로 확정합니다.
+- 문서화는 양이 아니라 유지할 계약과 의사결정을 보존합니다. 정확한 문서화 범위와 형식은 현재 프로젝트의 언어·framework·packaging 규칙, 설정과 기존 관례로 확정합니다.
 - public/private 여부만으로 필요성을 판단하지 않습니다. 코드만으로 분명하지 않은 책임, 입력·반환 계약, 중요 side effect·오류·불변조건·호환성 요구를 문서화합니다. business logic, 변환·mapping, 외부 I/O, validation·fallback 정책이나 비자명한 의도가 있는 private 코드도 포함합니다.
 - 계약이 없는 getter/setter, 자명한 helper, 한 줄 위임·wrapper와 구현상 반복은 생략할 수 있습니다. 이름과 타입을 반복하지 않습니다.
 

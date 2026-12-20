@@ -44,5 +44,5 @@ FastAPI (Python 비동기 백엔드 프레임워크) 기반 프로젝트에 적�
   - 구체적인 `status_code`와 프로젝트·클라이언트 계약에 맞는 일관된 오류 응답을 사용합니다.
     FastAPI 기본 처리와 custom exception handler 중 적합한 방식을 선택합니다.
 - **OpenAPI / Swagger 정보 내실화**:
-  - 외부 소비자가 의존하는 endpoint 계약은 Core 기준에 따라 문서화하고, 자동 생성 OpenAPI에 필요한 `summary`, `description`, `responses`를 실제 계약과 동기화하십시오.
-    Docstring과 metadata의 중복 범위는 소비 프로젝트 설정으로 정합니다.
+  - 외부 소비자가 의존하는 endpoint 계약은 `AGENTS.md`의 「코드 문서화와 주석」 기준에 따라 문서화하고, 자동 생성 OpenAPI에 필요한 `summary`, `description`, `responses`를 실제 계약과 동기화하십시오.
+    Docstring과 metadata의 중복 범위는 현재 프로젝트 설정으로 정합니다.

@@ -155,7 +155,7 @@ def build_dist(output_dir: Path | None = None):
         "",
         "# AGENTS.md - Unified Agent Execution Rules & Governance",
         "",
-        "이 문서는 `scripts/build_dist.py`가 공용 규칙을 조립해 생성합니다.",
+        "이 `AGENTS.md`에 공통 지침이 포함되어 있습니다. 작업에 필요한 기술별 규칙만 아래 경로에서 추가로 읽습니다.",
         "아래 지침 우선순위에 따라 프로젝트의 구체적인 설정과 `Project Rules`를 공용 기본값보다 우선합니다.",
         "",
         "---",
@@ -182,7 +182,7 @@ def build_dist(output_dir: Path | None = None):
     # 4. On-Demand 기술 스택 링킹 섹션 동적 생성
     agents_md_content.append("## 📚 기술 스택별 특화 및 온디맨드 규칙 모듈 (Read-on-Demand)")
     agents_md_content.append("")
-    agents_md_content.append("위 Core 활성화 계약에 따라 현재 작업의 언어와 기술에 맞는 모듈만 해당 카테고리에서 찾아 누적 적용하십시오. 파일명으로 대상을 판단할 수 없으면 카테고리 안의 관련 후보만 확인합니다.")
+    agents_md_content.append("이 문서의 「온디맨드 규칙 활성화 계약」에 따라 아래 경로에서 관련 규칙을 찾습니다. 파일명만으로 판단하기 어려우면 해당 디렉터리의 관련 후보만 확인합니다.")
     agents_md_content.append("")
 
     for cat_name, (cat_title_kr, _) in CATEGORY_METADATA.items():
@@ -224,11 +224,11 @@ def build_dist(output_dir: Path | None = None):
         "",
         "## Template Managed Content",
         "",
-        "- 이 Managed Block은 직접 수정하지 마십시오.",
-        "- Template이 managed로 설치한 파일을 직접 수정하거나 formatter, fixer, code action으로 자동 변경하지 마십시오.",
-        "- 프로젝트별 규칙·예외는 Managed Block 밖의 `Project Rules` 또는 Project-owned rule 파일에 작성하십시오.",
-        "- Template과 다른 동작은 managed 규칙을 바꾸지 말고 더 구체적인 Project Rule로 override하십시오.",
-        "- 실제 managed 파일 ownership은 이 문서의 목록이 아니라 설치 metadata를 기준으로 합니다.",
+        "- 이 문서에서 `agent-rules-template:managed:start`와 `agent-rules-template:managed:end` 주석 사이가 공통 지침 관리 영역입니다.",
+        "- 관리 영역과 설치 도구가 관리하는 파일은 직접 편집하거나 formatter, fixer, code action으로 변경하지 마십시오.",
+        "- 프로젝트별 규칙과 예외는 관리 영역 밖의 `Project Rules` 또는 프로젝트에서 직접 관리하는 규칙 파일에 작성합니다.",
+        "- 공통 지침과 다른 동작이 필요하면 해당 범위에 더 구체적인 프로젝트 규칙을 적용합니다.",
+        "- 파일별 관리 여부는 설치 디렉터리의 `.agent-rules-template.json`에 기록된 `managed_files`로 확인합니다.",
         "",
         END_MARKER,
     ])

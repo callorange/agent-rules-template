@@ -8,7 +8,7 @@ Google Python Style Guide 및 현대 파이썬 코딩 베스트 프랙티스 기
 ## 🐍 1. 언어 활용 규칙 (Language Rules)
 
 - **형식 검사 및 린팅 (Linting & Formatting)**:
-  프로젝트가 채택한 formatter 및 linter(`ruff`, `black`, `flake8`, `pylint` 등)를 사용합니다. 검증 실행 시점, 안전한 자동 교정 우선 적용, 대상 범위 및 재검증 정책은 Core의 정량적 기계 검증(Mechanical Validation) 규칙을 따릅니다.
+  프로젝트가 채택한 formatter 및 linter(`ruff`, `black`, `flake8`, `pylint` 등)를 사용합니다. 검증 실행 시점, 안전한 자동 교정 우선 적용, 대상 범위 및 재검증 정책은 `AGENTS.md`의 「검증과 문제 해결」 기준을 따릅니다.
 - **순환 복잡도 통제 (McCabe Complexity Limit)**:
   프로젝트의 복잡도 검사 설정을 따르고, 임계값을 초과하면 책임 분리와 테스트 가능성을 검토하십시오.
 - **모듈 임포트 규칙 (Imports)**:
@@ -34,23 +34,23 @@ Google Python Style Guide 및 현대 파이썬 코딩 베스트 프랙티스 기
 - **문자열 포맷팅 (Strings)**:
   - 동적 문자열 구성 시 `f-string`을 우선적으로 사용합니다.
 - **Docstring 형식**:
-  - 문서화 대상과 설명 내용은 Core의 코드 문서화 및 주석 기준을 따르고, Python에서는 Google-style docstring과 `"""triple double quotes"""`를 사용합니다.
+  - 문서화 대상과 설명 내용은 `AGENTS.md`의 「코드 문서화와 주석」 기준을 따르고, Python에서는 Google-style docstring과 `"""triple double quotes"""`를 사용합니다.
   - 첫 줄에 간결한 요약을 작성하고, 필요한 경우 빈 줄 뒤에 상세 설명을 이어서 작성합니다.
   - `Args:`, `Returns:`, `Raises:`, `Yields:` 구획은 실제로 설명할 내용이 있을 때만 작성하며 빈 구획을 만들지 않습니다.
   - 타입 힌트와 식별자 이름을 그대로 반복하는 설명을 작성하지 않습니다.
 - **공개 범위와 문서화 판단**:
   - Python에서 선행 밑줄이 없는 모듈·클래스·함수·메서드는 public, `_name`은 internal/private이라는 명명 관례를 따릅니다.
-    이 visibility 관례는 Docstring 필요성을 결정하지 않으며, 실제 범위는 package export, framework 규칙 및 소비 프로젝트 설정으로 확정합니다.
+    이 visibility 관례는 Docstring 필요성을 결정하지 않으며, 실제 범위는 package export, framework 규칙 및 현재 프로젝트 설정으로 확정합니다.
 
     예를 들어 `_build_url`이 URL 정책을 조합하거나 외부 요청 형식을 결정하면 문서화하고, `_parse_item`이 입력을 변환·매핑하거나 `_parse_date`가 허용 형식·오류 정책을 적용하면 문서화합니다.
     반면 `_get_name`처럼 이름과 타입만으로 동작과 계약이 자명한 단순 getter는 생략할 수 있습니다.
 - **Docstring 및 주석 언어**:
-  - Core의 사용자 소통 및 문서화 언어 규칙을 따릅니다.
+  - `AGENTS.md`의 「형식과 언어」 기준을 따릅니다.
   - `Args`, `Returns`, `Raises`와 같은 표준 섹션명 및 기술 고유명사는 영어를 사용할 수 있습니다.
 - **검사 및 예외**:
-  - 문서화 필요성, Why 주석, 처리 문맥 전환 및 구조 개선 우선순위는 Core 기준을 따릅니다.
-  - framework override의 문서화 예외는 해당 framework 규칙 또는 소비 프로젝트 설정에서 결정하며, 기존 프로젝트의 설정과 일관된 관례를 범용 기본값보다 우선합니다.
-  - Ruff를 사용하는 프로젝트에서는 pydocstyle `D` 규칙과 `lint.pydocstyle.convention` 설정을 검토하되, 활성화할 규칙은 소비 프로젝트가 정합니다.
+  - 문서화 필요성, Why 주석, 처리 문맥 전환 및 구조 개선 우선순위는 `AGENTS.md`의 「코드 문서화와 주석」 기준을 따릅니다.
+  - framework override의 문서화 예외는 해당 framework 규칙 또는 현재 프로젝트 설정에서 결정하며, 기존 프로젝트의 설정과 일관된 관례를 범용 기본값보다 우선합니다.
+  - Ruff를 사용하는 프로젝트에서는 pydocstyle `D` 규칙과 `lint.pydocstyle.convention` 설정을 검토하되, 활성화할 규칙은 현재 프로젝트가 정합니다.
   - 해결이 필요한 작업에는 프로젝트가 채택한 TODO 형식을 사용합니다. 별도 관례가 없으면 `TODO(username): 설명` 형식을 사용할 수 있습니다.
 
 ---

@@ -34,7 +34,7 @@ Google HTML/CSS Style Guide 및 modern web 베스트 프랙티스 기반의 스�
 - **축약 속성 (Shorthand)**: 가능한 경우 축약 속성(`padding`, `margin`, `font` 등)을 활용하십시오.
 - **`!important` 사용 금지**: css 특이도(Specificity) 구조를 깨뜨리는 `!important` 구문 사용을 지양하십시오.
 - **일관된 색상 체계 및 Semantic State Color**:
-  소비 프로젝트의 기존 디자인 토큰 및 컬러 시스템을 우선합니다.
+  현재 프로젝트의 기존 디자인 토큰 및 컬러 시스템을 우선합니다.
   브랜드 정체성을 나타내는 강조 색상(Accent Color)과 톤앤매너(회색조 일관성 등)를 일관되게 유지하되, 상태를 전달하는 시맨틱 색상(`success`, `warning`, `error/destructive`, `info`, `progress/status` 등)은 정보 전달과 사용성을 위해 명확하게 구분하여 사용합니다.
   단일 accent 제한을 이유로 시맨틱 상태 색상을 억제하거나 자의적인 채도 수치(예: 채도 80% 미만)를 불필요한 강제 규칙으로 적용하지 마십시오.
 - **AI 진부함 방지 (Anti-Default Aesthetics)**: 무의미하고 상투적인 AI 보라색/네온 그라데이션 남발을 지양하고, 브랜드와 목적에 맞는 조화로운 컬러 팔레트를 사용하십시오.

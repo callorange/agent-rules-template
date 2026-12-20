@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -42,6 +43,23 @@ class SyncTests(unittest.TestCase):
         sync(self.project, self.bundle)
         self.assertIn("Keep", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
         self.assertTrue((self.project / LOCAL_METADATA).exists())
+
+    def test_installed_rules_resolve_common_sections(self) -> None:
+        """프로젝트에 설치된 문서만으로 공통 지침과 참조 절을 찾을 수 있어야 한다."""
+        sync(self.project, self.bundle)
+        agents = self.project / "AGENTS.md"
+        headings = [
+            line for line in agents.read_text(encoding="utf-8").splitlines()
+            if line.startswith("#")
+        ]
+        for path in [agents, *(self.project / "rules").rglob("*.md")]:
+            with self.subTest(path=path.relative_to(self.project)):
+                text = path.read_text(encoding="utf-8")
+                self.assertNotIn("rules/core/", text)
+                self.assertNotIn("scripts/build_dist.py", text)
+                self.assertNotRegex(text, r"(?<!\w)Core(?:와|의|를|는| 기준| 활성화)")
+                for title in re.findall(r"(?:이 문서|`AGENTS\.md`)의 「([^」]+)」", text):
+                    self.assertTrue(any(title in h for h in headings), title)
 
     def test_new_managed_path_collision_is_never_overwritten(self) -> None:
         raw = next(iter(self.metadata()["managed_files"]))

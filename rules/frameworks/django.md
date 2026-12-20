@@ -68,5 +68,5 @@ Django 및 Django REST Framework (DRF) / Django Ninja 기반 프로젝트에 적
 ## 💬 6. Framework Override 문서화 범위
 
 - Django CBV의 `get()`, `post()` 및 lifecycle hook처럼 framework convention만 따르는 override는 이름과 상위 계약만으로 책임이 명확하면 기계적으로 docstring을 반복하지 않습니다.
-- override가 상위 계약과 다른 권한, transaction, side effect, 오류 조건 또는 domain policy를 추가하면 Core 기준에 따라 그 차이를 문서화합니다.
-  구체적인 docstring 형식은 Python style 규칙을 따릅니다.
+- override가 상위 계약과 다른 권한, transaction, side effect, 오류 조건 또는 domain policy를 추가하면 `AGENTS.md`의 「코드 문서화와 주석」 기준에 따라 그 차이를 문서화합니다.
+  구체적인 docstring 형식은 `rules/styles/python.md`의 문서화 기준을 따릅니다.

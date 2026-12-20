@@ -51,6 +51,6 @@ Effective Go 및 Google Go Style Guide 기반의 관용적(Idiomatic) Go 코딩 
 
 ## 💬 6. 주석 및 문서화 (Documentation)
 
-- 문서화 대상과 설명 내용은 Core의 코드 문서화 및 주석 기준을 따릅니다.
+- 문서화 대상과 설명 내용은 `AGENTS.md`의 「코드 문서화와 주석」 기준을 따릅니다.
 - exported package, type, function, method, variable 및 constant의 documentation comment는 해당 식별자 이름으로 시작하는 완전한 문장으로 작성합니다.
-- `gofmt`, `go vet` 및 소비 프로젝트가 채택한 linter가 검사하는 comment 형식은 해당 설정에 연결합니다.
+- `gofmt`, `go vet` 및 현재 프로젝트가 채택한 linter가 검사하는 comment 형식은 해당 설정에 연결합니다.

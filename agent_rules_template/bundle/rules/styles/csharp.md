@@ -33,6 +33,6 @@ Google C# Style Guide 기반의 관용적 .NET 코딩 규격입니다.
 
 ## 💬 4. 주석 및 문서화 (Documentation)
 
-- 문서화 대상과 설명 내용은 Core의 코드 문서화 및 주석 기준을 따릅니다.
+- 문서화 대상과 설명 내용은 `AGENTS.md`의 「코드 문서화와 주석」 기준을 따릅니다.
 - public 계약에는 프로젝트가 채택한 C# XML documentation comment의 `///` 형식을 사용합니다.
-- `<summary>`, `<param>`, `<returns>`, `<exception>` 요소는 실제로 설명할 계약이 있을 때만 작성하며, compiler warning과 analyzer 적용 범위는 소비 프로젝트 설정으로 확정합니다.
+- `<summary>`, `<param>`, `<returns>`, `<exception>` 요소는 실제로 설명할 계약이 있을 때만 작성하며, compiler warning과 analyzer 적용 범위는 현재 프로젝트 설정으로 확정합니다.

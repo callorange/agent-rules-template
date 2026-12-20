@@ -403,6 +403,6 @@ Validation:
 
 - [Superpowers `writing-skills`](https://github.com/obra/superpowers)
 - [codex-downshift task capsule template](https://github.com/callorange/codex-downshift/blob/main/skills/codex-downshift/references/task-capsule-template.md)
-- agent-rules-template의 Core 및 rule-validator 설계
+- `agent-rules-template`의 공통 지침과 배포 규칙 검증 방식
 
-이 문서가 이 주제에 대한 `agent-rules-template`의 독립적인 SSOT다. 외부 자료와 자동 동기화하지 않는다.
+이 가이드는 설계 참고 자료이며 외부 자료와 자동 동기화하지 않는다.

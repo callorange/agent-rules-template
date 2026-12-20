@@ -46,4 +46,4 @@ React.js (Single Page Application, Vite) 기반 프로젝트에 적용되는 아
 ## 💬 5. Framework Convention 문서화 범위
 
 - React component, hook 및 framework callback은 이름·Props/type·framework contract만으로 책임이 명확하면 설명을 기계적으로 반복하지 않습니다.
-- 비표준 lifecycle 제약, 의도적인 dependency 처리, 외부 호환성 또는 중요한 side effect가 있으면 Core 기준에 따라 차이를 문서화하고, 표현 형식은 JavaScript 또는 TypeScript style 규칙을 따릅니다.
+- 비표준 lifecycle 제약, 의도적인 dependency 처리, 외부 호환성 또는 중요한 side effect가 있으면 `AGENTS.md`의 「코드 문서화와 주석」 기준에 따라 차이를 문서화하고, 표현 형식은 `rules/styles/javascript.md` 또는 `rules/styles/typescript.md`의 문서화 기준을 따릅니다.
