@@ -48,7 +48,7 @@ class RegressionTests(unittest.TestCase):
             f"{START_MARKER}\n{version}\n{END_MARKER}", encoding="utf-8"
         )
         BUILD.build_metadata(self.bundle)
-        metadata = json.loads((self.bundle / "metadata.json").read_text())
+        metadata = json.loads((self.bundle / "metadata.json").read_text(encoding="utf-8"))
         metadata["template_version"] = version
         write_json(self.bundle / "metadata.json", metadata)
 
@@ -66,7 +66,7 @@ class RegressionTests(unittest.TestCase):
         self.assertEqual(content.count(PROJECT_RULES_GUIDANCE), 1)
         self.assertLess(content.index("# Project Rules"), content.index(PROJECT_RULES_GUIDANCE))
         self.assertTrue(
-            json.loads((self.project / LOCAL_METADATA).read_text())["project_rules_guidance_added"]
+            json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))["project_rules_guidance_added"]
         )
 
     def test_markerless_migration_adds_guidance_and_preserves_existing_content(self):
@@ -86,7 +86,7 @@ class RegressionTests(unittest.TestCase):
         agents = self.project / "AGENTS.md"
         agents.write_bytes(agents.read_bytes().replace(b"\n", b"\r\n"))
         local_path = self.project / LOCAL_METADATA
-        local = json.loads(local_path.read_text())
+        local = json.loads(local_path.read_text(encoding="utf-8"))
         local.pop("project_rules_guidance_added")
         write_json(local_path, local)
 
@@ -123,7 +123,7 @@ class RegressionTests(unittest.TestCase):
         agents = self.project / "AGENTS.md"
         agents.write_bytes(agents.read_bytes().replace(b"1.0", b"USER"))
         local = self.project / LOCAL_METADATA
-        original = json.loads(local.read_text())
+        original = json.loads(local.read_text(encoding="utf-8"))
         variants = [
             {},
             {**original, "managed_files": []},
@@ -143,7 +143,7 @@ class RegressionTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         sync(self.project, self.bundle, force=force)
                     self.assertEqual(before, self.snapshot())
-        local.write_text("{broken")
+        local.write_text("{broken", encoding="utf-8")
         with self.assertRaises(ValueError):
             sync(self.project, self.bundle)
         local.unlink()
@@ -189,7 +189,7 @@ class RegressionTests(unittest.TestCase):
         sync(self.project, self.bundle)
         self.assertFalse((self.project / "rules/a.md").exists())
         self.assertEqual(
-            json.loads((self.project / LOCAL_METADATA).read_text())[
+            json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))[
                 "installed_version"
             ],
             "2.0",
@@ -261,14 +261,14 @@ class RegressionTests(unittest.TestCase):
 
     def test_nfd_bundle_rejected_and_nested_names_included(self):
         for name in ("AGENTS.md", "metadata.json", "é.md"):
-            (self.bundle / "rules" / name).write_text("nested")
+            (self.bundle / "rules" / name).write_text("nested", encoding="utf-8")
         BUILD.build_metadata(self.bundle)
         metadata = validate_bundle(self.bundle)
         self.assertTrue(
             {"rules/AGENTS.md", "rules/metadata.json", "rules/é.md"}
             <= metadata["managed_files"].keys()
         )
-        (self.bundle / "rules/e\u0301.md").write_text("NFD")
+        (self.bundle / "rules/e\u0301.md").write_text("NFD", encoding="utf-8")
         with self.assertRaises(ValueError):
             BUILD.build_metadata(self.bundle)
         with self.assertRaises(ValueError):
@@ -289,7 +289,7 @@ class RegressionTests(unittest.TestCase):
         self.assertEqual(managed_paths, sorted(managed_paths))
 
     def test_nfd_consumer_lookup_and_collision(self):
-        (self.bundle / "rules/é.md").write_text("upstream")
+        (self.bundle / "rules/é.md").write_text("upstream", encoding="utf-8")
         self.update_bundle("1.0")
         sync(self.project, self.bundle)
         nfc = self.project / "rules/é.md"
@@ -299,7 +299,7 @@ class RegressionTests(unittest.TestCase):
         sync(self.project, self.bundle)
         self.assertTrue(nfd.exists())
         self.assertFalse(nfc.exists())
-        nfc.write_text("owned")
+        nfc.write_text("owned", encoding="utf-8")
         before = self.snapshot()
         for force in (False, True):
             with self.assertRaisesRegex(ValueError, "collision"):
@@ -309,7 +309,7 @@ class RegressionTests(unittest.TestCase):
     def test_nfd_source_fails_before_replacing_bundle(self):
         source = self.base / "source"
         source.mkdir()
-        (source / "e\u0301.md").write_text("NFD")
+        (source / "e\u0301.md").write_text("NFD", encoding="utf-8")
         before = (self.bundle / "AGENTS.md").read_bytes()
         with patch.object(BUILD, "RULES_DIR", source):
             with self.assertRaises(ValueError):
@@ -348,11 +348,11 @@ class RegressionTests(unittest.TestCase):
     def test_replace_repairs_markers_but_not_file_modifications(self):
         sync(self.project, self.bundle)
         agents = self.project / "AGENTS.md"
-        agents.write_text(END_MARKER)
+        agents.write_text(END_MARKER, encoding="utf-8")
         sync(self.project, self.bundle, replace=True)
         self.assertIn(START_MARKER, agents.read_text(encoding="utf-8"))
-        agents.write_text(END_MARKER)
-        (self.project / "rules/a.md").write_text("changed")
+        agents.write_text(END_MARKER, encoding="utf-8")
+        (self.project / "rules/a.md").write_text("changed", encoding="utf-8")
         before = self.snapshot()
         with self.assertRaises(ValueError):
             sync(self.project, self.bundle, replace=True)
@@ -363,12 +363,12 @@ class RegressionTests(unittest.TestCase):
     def test_all_options_preserve_unowned_files(self):
         target = self.project / "rules/a.md"
         target.parent.mkdir(parents=True)
-        target.write_text("owned")
+        target.write_text("owned", encoding="utf-8")
         for force in (False, True):
             for replace in (False, True):
                 with self.assertRaises(ValueError):
                     sync(self.project, self.bundle, force, replace)
-                self.assertEqual(target.read_text(), "owned")
+                self.assertEqual(target.read_text(encoding="utf-8"), "owned")
 
     def test_identical_legacy_files_are_adopted_without_force(self):
         target = self.project / "rules/a.md"
@@ -377,10 +377,10 @@ class RegressionTests(unittest.TestCase):
 
         sync(self.project, self.bundle)
 
-        local = json.loads((self.project / LOCAL_METADATA).read_text())
+        local = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertEqual(
             local["managed_files"]["rules/a.md"],
-            json.loads((self.bundle / "metadata.json").read_text())["managed_files"][
+            json.loads((self.bundle / "metadata.json").read_text(encoding="utf-8"))["managed_files"][
                 "rules/a.md"
             ],
         )
@@ -388,17 +388,17 @@ class RegressionTests(unittest.TestCase):
     def test_multiple_identical_legacy_files_are_adopted(self):
         (self.bundle / "rules/b.md").write_bytes(b"second\n")
         self.update_bundle("1.0")
-        for raw in json.loads((self.bundle / "metadata.json").read_text())["managed_files"]:
+        for raw in json.loads((self.bundle / "metadata.json").read_text(encoding="utf-8"))["managed_files"]:
             target = self.project / raw
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((self.bundle / raw).read_bytes())
 
         sync(self.project, self.bundle)
 
-        local = json.loads((self.project / LOCAL_METADATA).read_text())
+        local = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertEqual(
             set(local["managed_files"]),
-            set(json.loads((self.bundle / "metadata.json").read_text())["managed_files"]),
+            set(json.loads((self.bundle / "metadata.json").read_text(encoding="utf-8"))["managed_files"]),
         )
 
     def test_adopted_file_detects_changes_and_force_restores_it(self):
@@ -406,7 +406,7 @@ class RegressionTests(unittest.TestCase):
         target.parent.mkdir(parents=True)
         target.write_bytes((self.bundle / "rules/a.md").read_bytes())
         sync(self.project, self.bundle)
-        target.write_text("local change")
+        target.write_text("local change", encoding="utf-8")
 
         with self.assertRaisesRegex(ValueError, "Local modifications"):
             sync(self.project, self.bundle)
@@ -421,7 +421,7 @@ class RegressionTests(unittest.TestCase):
         adopted.parent.mkdir(parents=True)
         adopted.write_bytes((self.bundle / "rules/a.md").read_bytes())
         conflict = self.project / "rules/b.md"
-        conflict.write_text("project-owned")
+        conflict.write_text("project-owned", encoding="utf-8")
         before = self.snapshot()
 
         with self.assertRaisesRegex(ValueError, "rules/b.md"):
@@ -432,12 +432,12 @@ class RegressionTests(unittest.TestCase):
 
     def test_all_project_owned_conflicts_are_sorted_and_reported(self):
         for name in ("b.md", "c.md"):
-            (self.bundle / "rules" / name).write_text(name)
+            (self.bundle / "rules" / name).write_text(name, encoding="utf-8")
         self.update_bundle("1.0")
         for raw in ("rules/c.md", "rules/a.md", "rules/b.md"):
             target = self.project / raw
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text("project-owned")
+            target.write_text("project-owned", encoding="utf-8")
 
         with self.assertRaises(ValueError) as context:
             sync(self.project, self.bundle, force=True, replace=True)
@@ -466,7 +466,7 @@ class RegressionTests(unittest.TestCase):
                 target.unlink()
 
     def test_cross_platform_unsafe_paths_and_schema_are_rejected(self):
-        original = json.loads((self.bundle / "metadata.json").read_text())
+        original = json.loads((self.bundle / "metadata.json").read_text(encoding="utf-8"))
         for raw in (
             "../victim",
             "/absolute",
@@ -503,7 +503,7 @@ class RegressionTests(unittest.TestCase):
             sync(self.project, self.bundle)
 
         self.assertFalse((self.project / ".agents/skills/handoff").exists())
-        metadata = json.loads((self.project / LOCAL_METADATA).read_text())
+        metadata = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertEqual(metadata["installed_version"], "3.0")
         self.assertNotIn(".agents/skills/handoff/SKILL.md", metadata["managed_files"])
 
@@ -524,7 +524,7 @@ class RegressionTests(unittest.TestCase):
 
         # File and directory must remain intact
         self.assertTrue((self.project / ".agents/skills/handoff/SKILL.md").is_file())
-        metadata = json.loads((self.project / LOCAL_METADATA).read_text())
+        metadata = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertEqual(metadata["installed_version"], "3.0")
         # Must no longer be in managed_files
         self.assertNotIn(".agents/skills/handoff/SKILL.md", metadata["managed_files"])
@@ -633,7 +633,7 @@ class RegressionTests(unittest.TestCase):
 
         self.assertEqual(before, self.snapshot())
         self.assertTrue((self.project / ".agents/skills/handoff/SKILL.md").is_file())
-        metadata = json.loads((self.project / LOCAL_METADATA).read_text())
+        metadata = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertEqual(metadata["installed_version"], "2.0")
         self.assertIn(".agents/skills/handoff/SKILL.md", metadata["managed_files"])
 
@@ -644,7 +644,7 @@ class RegressionTests(unittest.TestCase):
         # 실패 주입 해제 후 다음 sync에서 정상 감지 및 삭제됨
         sync(self.project, self.bundle, clean_orphans=True)
         self.assertFalse((self.project / ".agents/skills/handoff").exists())
-        after_metadata = json.loads((self.project / LOCAL_METADATA).read_text())
+        after_metadata = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertEqual(after_metadata["installed_version"], "3.0")
         self.assertEqual((self.project / "rules/a.md").read_bytes(), b"updated rule\n")
 
@@ -681,7 +681,7 @@ class RegressionTests(unittest.TestCase):
                 self.assertEqual(code, 0)
 
             self.assertFalse((subproject / ".agents/skills/handoff").exists())
-            metadata = json.loads((subproject / LOCAL_METADATA).read_text())
+            metadata = json.loads((subproject / LOCAL_METADATA).read_text(encoding="utf-8"))
             self.assertEqual(metadata["installed_version"], "3.0")
 
         # keep 방식들: prompt_n, flag_keep, non_tty
@@ -712,7 +712,7 @@ class RegressionTests(unittest.TestCase):
                     sync(subproject, self.bundle)
 
             self.assertTrue((subproject / ".agents/skills/handoff/SKILL.md").is_file())
-            metadata = json.loads((subproject / LOCAL_METADATA).read_text())
+            metadata = json.loads((subproject / LOCAL_METADATA).read_text(encoding="utf-8"))
             self.assertEqual(metadata["installed_version"], "3.0")
             self.assertNotIn(".agents/skills/handoff/SKILL.md", metadata["managed_files"])
 
@@ -752,7 +752,7 @@ class RegressionTests(unittest.TestCase):
         sync(subproject, self.bundle, clean_orphans=False)
         self.assertTrue((subproject / ".agents/skills/handoff/SKILL.md").is_file())
         self.assertTrue((subproject / ".agents/skills/handoff/user_note.txt").is_file())
-        metadata = json.loads((subproject / LOCAL_METADATA).read_text())
+        metadata = json.loads((subproject / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertNotIn(".agents/skills/handoff/SKILL.md", metadata["managed_files"])
 
     def test_unrelated_modifications_protected_during_orphan_clean(self):
@@ -812,7 +812,7 @@ class RegressionTests(unittest.TestCase):
 
         # 1. 원래 경로는 제거되었고 sync 결과는 정상 커밋됨
         self.assertFalse((self.project / ".agents/skills/handoff").exists())
-        metadata = json.loads((self.project / LOCAL_METADATA).read_text())
+        metadata = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertEqual(metadata["installed_version"], "3.0")
         self.assertEqual((self.project / "rules/a.md").read_bytes(), b"updated rule\n")
 
@@ -847,7 +847,7 @@ class RegressionTests(unittest.TestCase):
                 sync(self.project, self.bundle, clean_orphans=True)
 
         self.assertFalse((self.project / ".agents/skills/handoff").exists())
-        metadata = json.loads((self.project / LOCAL_METADATA).read_text())
+        metadata = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertEqual(metadata["installed_version"], "3.0")
         self.assertEqual((self.project / "rules/a.md").read_bytes(), b"updated rule\n")
         staged_residues = list((self.project / ".agents/skills").glob(".agent-rules-orphan-*"))
@@ -888,7 +888,7 @@ class RegressionTests(unittest.TestCase):
 
         # 원래 경로는 재생성되지 않음 (broken state 원위치 롤백 없음)
         self.assertFalse((self.project / ".agents/skills/handoff").exists())
-        metadata = json.loads((self.project / LOCAL_METADATA).read_text())
+        metadata = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertEqual(metadata["installed_version"], "3.0")
 
         # staged 임시 디렉터리에 first.txt는 없고 second.txt, third.txt 잔여
@@ -932,7 +932,7 @@ class RegressionTests(unittest.TestCase):
         # 둘 다 원래 경로는 제거됨
         self.assertFalse((self.project / ".agents/skills/orphan_a").exists())
         self.assertFalse((self.project / ".agents/skills/orphan_b").exists())
-        metadata = json.loads((self.project / LOCAL_METADATA).read_text())
+        metadata = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertEqual(metadata["installed_version"], "3.0")
 
         # orphan_a residue는 없고 orphan_b residue만 남음
@@ -975,7 +975,7 @@ class RegressionTests(unittest.TestCase):
         # 일반 sync가 잔여물 때문에 conflict 또는 orphan 오인 없이 정상 성공해야 함
         sync(self.project, self.bundle)
 
-        metadata = json.loads((self.project / LOCAL_METADATA).read_text())
+        metadata = json.loads((self.project / LOCAL_METADATA).read_text(encoding="utf-8"))
         self.assertEqual(metadata["installed_version"], "4.0")
         self.assertTrue((self.project / "rules/new_rule.md").is_file())
         self.assertNotIn(str(residues[0]), metadata["managed_files"])

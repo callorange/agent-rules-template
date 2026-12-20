@@ -65,11 +65,11 @@ class SyncTests(unittest.TestCase):
         raw = next(iter(self.metadata()["managed_files"]))
         target = self.project / raw
         target.parent.mkdir(parents=True)
-        target.write_text("owned\n")
+        target.write_text("owned\n", encoding="utf-8")
         for force in (False, True):
             with self.assertRaisesRegex(ValueError, "Project-owned"):
                 sync(self.project, self.bundle, force=force)
-        self.assertEqual(target.read_text(), "owned\n")
+        self.assertEqual(target.read_text(encoding="utf-8"), "owned\n")
 
     def test_traversal_and_absolute_paths_are_rejected(self) -> None:
         metadata = self.metadata()
@@ -90,11 +90,11 @@ class SyncTests(unittest.TestCase):
 
     def test_parent_file_conflict_has_no_partial_apply(self) -> None:
         self.project.mkdir()
-        (self.project / "AGENTS.md").write_text("project\n")
-        (self.project / "rules").write_text("file")
+        (self.project / "AGENTS.md").write_text("project\n", encoding="utf-8")
+        (self.project / "rules").write_text("file", encoding="utf-8")
         with self.assertRaises(ValueError):
             sync(self.project, self.bundle)
-        self.assertEqual((self.project / "AGENTS.md").read_text(), "project\n")
+        self.assertEqual((self.project / "AGENTS.md").read_text(encoding="utf-8"), "project\n")
 
     def test_update_force_replace_and_owned_files(self) -> None:
         sync(self.project, self.bundle)
@@ -106,14 +106,14 @@ class SyncTests(unittest.TestCase):
         )
         raw = next(iter(self.metadata()["managed_files"]))
         target = self.project / raw
-        target.write_text("changed\n")
+        target.write_text("changed\n", encoding="utf-8")
         owned = self.project / "rules" / "project.md"
-        owned.write_text("owned")
+        owned.write_text("owned", encoding="utf-8")
         with self.assertRaises(ValueError):
             sync(self.project, self.bundle, replace=True)
         sync(self.project, self.bundle, force=True)
         self.assertIn(b"Project rule\r\n", agents.read_bytes())
-        self.assertEqual(owned.read_text(), "owned")
+        self.assertEqual(owned.read_text(encoding="utf-8"), "owned")
         sync(self.project, self.bundle, force=True, replace=True)
         self.assertNotIn("Project rule", agents.read_text(encoding="utf-8"))
 
@@ -128,7 +128,7 @@ class SyncTests(unittest.TestCase):
 
     def test_nested_names_are_managed(self) -> None:
         nested = self.bundle / "rules" / "AGENTS.md"
-        nested.write_text("nested")
+        nested.write_text("nested", encoding="utf-8")
         metadata = self.metadata()
         metadata["managed_files"]["rules/AGENTS.md"] = file_record(nested)
         write_json(self.bundle / "metadata.json", metadata)
@@ -140,7 +140,7 @@ class SyncTests(unittest.TestCase):
 class WheelTests(unittest.TestCase):
     def test_bundle_includes_agents_and_metadata_files(self) -> None:
         bundle = ROOT / "agent_rules_template" / "bundle"
-        metadata = json.loads((bundle / "metadata.json").read_text())
+        metadata = json.loads((bundle / "metadata.json").read_text(encoding="utf-8"))
         self.assertTrue((bundle / ".agents").is_dir())
         self.assertTrue(
             all((bundle / raw).is_file() for raw in metadata["managed_files"])
@@ -164,7 +164,7 @@ class WheelTests(unittest.TestCase):
                 self.fail(result.stderr)
             wheel = next(output.glob("*.whl"))
             metadata = json.loads(
-                (ROOT / "agent_rules_template" / "bundle" / "metadata.json").read_text()
+                (ROOT / "agent_rules_template" / "bundle" / "metadata.json").read_text(encoding="utf-8")
             )
             with zipfile.ZipFile(wheel) as archive:
                 names = set(archive.namelist())
