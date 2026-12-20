@@ -28,80 +28,56 @@ FORBIDDEN_PATTERNS = [
     (re.compile(r"\(이전\s*코드는\s*위와\s*같음\)"), "(이전 코드는 위와 같음)"),
 ]
 
-def check_yaml_frontmatter(file_path: Path) -> list:
-    """스킬 및 서브에이전트 파일의 YAML Frontmatter (name, description) 존재 여부를 검사합니다."""
+LINK_PATTERN = re.compile(r"\[[^\]]+\]\(\s*(<[^>]+>|[^\s)]+)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
+CODE_BLOCK = re.compile(r"```.*?```", re.DOTALL)
+INLINE_CODE = re.compile(r"`[^`\n]+`")
+
+
+def check_markdown_files(files: list[Path]) -> list[str]:
+    """파일별로 한 번 읽고 원본 줄 번호를 유지하며 예시 코드를 제외합니다."""
     errors = []
-    # 모든 SKILL.md와 공개 subagents 원본·배포본만 대상입니다.
-    relative = file_path.relative_to(ROOT_DIR)
-    is_public_subagent = (
-        relative.parts[:1] == ("subagents",)
-        or relative.parts[:4] == ("agent_rules_template", "bundle", ".agents", "agents")
-    )
-    if file_path.name == "SKILL.md" or is_public_subagent:
+    for path in files:
+        relative = path.relative_to(ROOT_DIR)
         try:
-            build_dist.read_frontmatter(file_path)
-        except (OSError, RuntimeError, ValueError) as error:
-            errors.append(str(error))
+            content = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as error:
+            errors.append(f"[{relative}] UTF-8 인코딩 오류: {error}")
+            continue
+        except OSError as error:
+            errors.append(f"[{relative}] 파일 읽기 실패: {error}")
+            continue
+
+        if (
+            path.name == "SKILL.md"
+            or path.is_relative_to(SUBAGENTS_DIR)
+            or path.is_relative_to(BUNDLE_DIR / ".agents/agents")
+        ):
+            try:
+                build_dist.read_frontmatter(path, content=content)
+            except ValueError as error:
+                errors.append(str(error))
+
+        visible = CODE_BLOCK.sub(lambda match: "\n" * match[0].count("\n"), content)
+        for number, line in enumerate(visible.splitlines(), 1):
+            line = INLINE_CODE.sub(" ", line)
+            for pattern, label in FORBIDDEN_PATTERNS:
+                if pattern.search(line):
+                    errors.append(f"[{relative}:{number}] 금지된 생략 표현 발견: '{label}'")
+            for match in LINK_PATTERN.finditer(line):
+                target = match[1].strip().strip("<>")
+                if target.startswith(("http://", "https://", "mailto:", "#", "file:")):
+                    continue
+                location = target.partition("#")[0]
+                if not location:
+                    continue
+                try:
+                    destination = (path.parent / location).resolve()
+                    if not destination.exists():
+                        errors.append(f"[{relative}:{number}] 깨진 링크: {target} ({destination})")
+                except (OSError, RuntimeError, ValueError) as error:
+                    errors.append(f"[{relative}:{number}] 링크 확인 실패: {target} ({error})")
     return errors
 
-def check_encoding_and_content(file_path: Path) -> list:
-    """파일의 UTF-8 인코딩 및 금지 표현을 검사합니다."""
-    errors = []
-    try:
-        content = file_path.read_text(encoding="utf-8")
-    except UnicodeDecodeError as e:
-        errors.append(f"[{file_path.relative_to(ROOT_DIR)}] 인코딩 오류 (UTF-8 아님): {e}")
-        return errors
-    except Exception as e:
-        errors.append(f"[{file_path.relative_to(ROOT_DIR)}] 파일 읽기 실패: {e}")
-        return errors
-
-    # 코드 블록(```...```) 및 인라인 백틱(`...`) 내부의 안내용 예시 구문은 검사 대상에서 제외
-    content_clean = re.sub(r"```[\s\S]*?```", "", content)
-    content_clean = re.sub(r"`[^`\n]+`", "", content_clean)
-
-    # 금지 표현 검사
-    lines = content_clean.splitlines()
-    for idx, line in enumerate(lines, 1):
-        for pattern, label in FORBIDDEN_PATTERNS:
-            if pattern.search(line):
-                errors.append(
-                    f"[{file_path.relative_to(ROOT_DIR)}:{idx}] 금지된 생략 표현 발견: '{label}'"
-                )
-    return errors
-
-def check_markdown_links(file_path: Path) -> list:
-    """Markdown 파일 내 상대 경로 링크의 실존 여부를 검사합니다."""
-    errors = []
-    try:
-        content = file_path.read_text(encoding="utf-8")
-    except Exception:
-        return errors  # 인코딩 검사에서 이미 포착됨
-
-    # 코드 블록 및 인라인 백틱 내부 예시 링크 제외
-    content_clean = re.sub(r"```[\s\S]*?```", "", content)
-    content_clean = re.sub(r"`[^`\n]+`", "", content_clean)
-
-    # 선택적 제목과 <angle target>을 지원하는 Markdown 링크를 검사합니다.
-    link_pattern = re.compile(r"\[[^\]]+\]\(\s*(<[^>]+>|[^\s)]+)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
-    for idx, line in enumerate(content_clean.splitlines(), 1):
-        for match in link_pattern.finditer(line):
-            target = match.group(1).strip().strip("<>")
-            # 외부 URL, 앵커 링크 및 file: 스키마 제외
-            if target.startswith(("http://", "https://", "mailto:", "#", "file:")):
-                continue
-            
-            # 앵커 부분 제거 (예: path/file.md#section -> path/file.md)
-            clean_target = target.split("#")[0]
-            if not clean_target:
-                continue
-
-            target_path = (file_path.parent / clean_target).resolve()
-            if not target_path.exists():
-                errors.append(
-                    f"[{file_path.relative_to(ROOT_DIR)}:{idx}] 깨진 링크 발견: '{target}' -> 경로에 파일 없음 ({target_path})"
-                )
-    return errors
 
 def check_source_layout() -> list:
     """필수 Core 및 rule 카테고리의 build 포함 여부를 검사합니다."""
@@ -203,10 +179,9 @@ def check_dist_metadata() -> list:
 
 def collect_source_markdown() -> list[Path]:
     """배포 원본과 루트 헌법의 Markdown 파일을 수집합니다."""
-    files = list(RULES_DIR.glob("**/*.md"))
-    for directory in (GUIDES_DIR, SKILLS_DIR, SUBAGENTS_DIR):
-        if directory.exists():
-            files.extend(directory.glob("**/*.md"))
+    files = []
+    for directory in (RULES_DIR, GUIDES_DIR, SKILLS_DIR, SUBAGENTS_DIR):
+        files.extend(directory.rglob("*.md"))
     root_agents = ROOT_DIR / "AGENTS.md"
     if root_agents.exists():
         files.append(root_agents)
@@ -215,17 +190,7 @@ def collect_source_markdown() -> list[Path]:
 
 def collect_bundle_markdown() -> list[Path]:
     """생성된 bundle의 Markdown 파일을 수집합니다."""
-    return list(BUNDLE_DIR.glob("**/*.md")) if BUNDLE_DIR.exists() else []
-
-
-def check_markdown_files(files: list[Path]) -> list:
-    """Markdown 파일의 frontmatter, 내용과 상대 링크를 검사합니다."""
-    errors = []
-    for file_path in files:
-        errors.extend(check_yaml_frontmatter(file_path))
-        errors.extend(check_encoding_and_content(file_path))
-        errors.extend(check_markdown_links(file_path))
-    return errors
+    return list(BUNDLE_DIR.rglob("*.md"))
 
 
 def parse_args(argv=None):

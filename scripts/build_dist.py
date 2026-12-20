@@ -119,9 +119,11 @@ def build_metadata(bundle_dir: Path) -> None:
         "managed_files": managed_files,
     })
 
-def read_frontmatter(path: Path) -> dict[str, str]:
+def read_frontmatter(path: Path, *, content: str | None = None) -> dict[str, str]:
     """배포 카탈로그에서 사용하는 한 줄짜리 필수 필드를 읽습니다."""
-    lines = path.read_text(encoding="utf-8").splitlines()
+    if content is None:
+        content = path.read_text(encoding="utf-8")
+    lines = content.splitlines()
     if not lines or lines[0] != "---":
         raise ValueError(f"{path}: YAML Frontmatter 시작 구분자가 없습니다.")
     fields = {}

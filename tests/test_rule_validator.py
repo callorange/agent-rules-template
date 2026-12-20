@@ -27,7 +27,7 @@ class RuleValidatorTests(unittest.TestCase):
                 '---\nname: sample\ndescription: "A --- B: C"\n---\n', encoding="utf-8"
             )
             self.assertEqual(build.read_frontmatter(skill)["description"], "A --- B: C")
-            self.assertEqual(VALIDATOR.check_yaml_frontmatter(skill), [])
+            self.assertEqual(VALIDATOR.check_markdown_files([skill]), [])
             for source in (
                 "name: sample\ndescription: text\n---",
                 "---\nname: sample\ndescription: text",
@@ -40,7 +40,32 @@ class RuleValidatorTests(unittest.TestCase):
                     skill.write_text(source, encoding="utf-8")
                     with self.assertRaisesRegex(ValueError, "SKILL.md") as error:
                         build.read_frontmatter(skill)
-                    self.assertEqual(VALIDATOR.check_yaml_frontmatter(skill), [str(error.exception)])
+                    self.assertEqual(VALIDATOR.check_markdown_files([skill]), [str(error.exception)])
+
+    def test_markdown_checks_share_one_read_and_keep_source_line_numbers(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as raw:
+            skill = Path(raw) / "SKILL.md"
+            skill.write_text(
+                "---\nname: example\ndescription: sample\n---\n"
+                "```md\n[ignored](missing.md)\n... (중략) ...\n```\n"
+                "`[ignored](missing.md)`\n[broken](missing.md)\n... (중략) ...\n",
+                encoding="utf-8",
+            )
+            with patch.object(Path, "read_text", wraps=skill.read_text) as read:
+                errors = VALIDATOR.check_markdown_files([skill])
+            read.assert_called_once_with(encoding="utf-8")
+            self.assertEqual(len(errors), 2)
+            self.assertIn("SKILL.md:10]", errors[0])
+            self.assertIn("SKILL.md:11]", errors[1])
+
+    def test_markdown_read_errors_are_reported_once_per_file(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as raw:
+            skill = Path(raw) / "SKILL.md"
+            skill.write_bytes(b"\xff")
+            errors = VALIDATOR.check_markdown_files([skill, Path(raw) / "missing.md"])
+            self.assertEqual(len(errors), 2)
+            self.assertIn("UTF-8", errors[0])
+            self.assertIn("missing.md", errors[1])
 
     def test_version_coherence_reports_each_mismatched_source(self):
         with tempfile.TemporaryDirectory(prefix=".validator-version-", dir=ROOT) as raw:
