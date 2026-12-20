@@ -11,7 +11,7 @@ BUNDLE = ROOT / "agent_rules_template" / "bundle"
 
 
 class RuntimeCompatibilityTests(unittest.TestCase):
-    """버전 matrix에서 실행할 최소 runtime 호환성 사례입니다."""
+    """최소 지원 Python 버전에서 CLI 실행 호환성을 확인합니다."""
 
     def test_existing_agents_migration_preserves_crlf(self) -> None:
         """기존 AGENTS.md를 읽고 유지할 때 지원 API와 줄바꿈을 확인합니다."""
