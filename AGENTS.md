@@ -69,7 +69,7 @@ agents-template/
 ├── guides/                  # 📚 선택형 비규범적 설계 참고 자료 (prompt/context/task contract/harness)
 ├── skills/                  # 🚀 배포용 공용 스킬 (gitignore-generator, plan-refiner)
 ├── subagents/               # 🚀 배포용 공용 서브에이전트 (auditor.md)
-├── .agents/                 # 🔒 이 프로젝트 전용 메타 자산 (rule-validator, auditor.md)
+├── .agents/                 # 🔒 이 프로젝트 전용 메타 자산 (rule-validator)
 ├── scripts/                 # 🛠️ 자동 빌드 스크립트 (build_dist.py)
 └── agent_rules_template/bundle/ # 📦 자동 조립 배포 아티팩트
 ```
