@@ -239,9 +239,9 @@ def validate_bundle(bundle: Path) -> dict[str, Any]:
 
 
 def local_modifications(
-    targets: dict[str, Path], local: dict[str, Any], replace: bool, orphan_files: set[str]
+    targets: dict[str, Path], local: dict[str, Any], replace: bool, retained: set[str]
 ) -> list[str]:
-    """관리 블록과 디렉터리 단위로 처리하지 않는 파일의 변경을 확인합니다."""
+    """새 배포본으로 덮어쓸 관리 영역의 변경을 확인합니다."""
     changes: list[str] = []
     agents = targets["AGENTS.md"]
     if not replace and (
@@ -250,7 +250,7 @@ def local_modifications(
     ):
         changes.append("AGENTS.md managed block")
     for raw, expected in local["managed_files"].items():
-        if raw in orphan_files:
+        if raw not in retained:
             continue
         target = targets[raw]
         if not target.is_file() or file_record(target)["sha256"] != expected["sha256"]:
@@ -356,7 +356,6 @@ def preflight(
     local: dict[str, Any],
     force: bool,
     replace: bool,
-    orphan_files: set[str],
 ) -> dict[str, Path]:
     """검증된 두 metadata의 대상 경로와 파일 소유권을 쓰기 전에 확인합니다."""
     old = local.get("managed_files", {})
@@ -370,7 +369,7 @@ def preflight(
     for target in targets.values():
         if target.exists() and not target.is_file():
             raise ValueError(f"대상 경로가 file이 아닙니다: {target}")
-    changes = local_modifications(targets, local, replace, orphan_files) if local else []
+    changes = local_modifications(targets, local, replace, set(new)) if local else []
     if changes and not force:
         raise ValueError(
             "Local modifications detected; no files changed:\n- " + "\n- ".join(changes)
@@ -392,7 +391,7 @@ def sync(
     bundle: Path,
     force: bool = False,
     replace: bool = False,
-    clean_orphans: bool = False,
+    clean_orphans: bool | None = None,
 ) -> None:
     """검증된 bundle을 적용하고 성공한 결과만 새 baseline으로 기록합니다."""
     metadata = validate_bundle(bundle)
@@ -411,8 +410,11 @@ def sync(
                 raise ValueError("기존 managed 설치의 local metadata가 없습니다")
 
     old, new = set(local.get("managed_files", {})), set(metadata["managed_files"])
-    orphan_dirs, orphan_files = _orphan_targets(project, old, new)
-    targets = preflight(project, metadata, local, force, replace, orphan_files)
+    targets = preflight(project, metadata, local, force, replace)
+    # None은 파일별 자동 정리, 명시적인 True/False는 기존 디렉터리 삭제/보존 옵션입니다.
+    orphan_dirs, orphan_files = (
+        ([], set()) if clean_orphans is None else _orphan_targets(project, old, new)
+    )
     agents = targets["AGENTS.md"]
     if replace and agents.exists():
         print(
@@ -427,7 +429,17 @@ def sync(
     )
     writes = {agents: rendered.encode("utf-8")}
     writes.update({targets[raw]: inside(bundle, raw).read_bytes() for raw in new})
-    deletes = [targets[raw] for raw in old - new - orphan_files]
+    deletes = []
+    preserved = []
+    removed = sorted(old - new - orphan_files)
+    for raw in removed:
+        path = targets[raw]
+        if not path.exists():
+            continue
+        if file_record(path) == local["managed_files"][raw]:
+            deletes.append(path)
+        else:
+            preserved.append(path)
     baseline = {
         "schema_version": SCHEMA_VERSION,
         "installed_version": metadata["template_version"],
@@ -442,6 +454,27 @@ def sync(
     apply_changes(
         project, writes, deletes, metadata, dir_deletes=orphan_dirs if clean_orphans else []
     )
+    for path in preserved:
+        print(f"배포에서 제외된 수정 파일을 보존했습니다: {path}")
+    _prune_empty_parents(project, [targets[raw] for raw in removed], PROTECTED_DIRS)
+
+
+def _prune_empty_parents(
+    project: Path, paths: list[Path], protected: frozenset[Path] = frozenset()
+) -> None:
+    """동기화 성공 후 관리 경로의 빈 상위 폴더만 아래에서부터 정리합니다."""
+    directories = set()
+    for path in paths:
+        for parent in path.parents:
+            if parent == project or parent.relative_to(project) in protected:
+                break
+            directories.add(parent)
+    for directory in sorted(directories, key=lambda p: len(p.parts), reverse=True):
+        try:
+            if directory.is_dir() and not any(directory.iterdir()):
+                directory.rmdir()
+        except OSError as error:
+            print(f"WARNING: 빈 폴더 정리 실패: {directory} ({error})", file=sys.stderr)
 
 
 def apply_changes(
@@ -577,11 +610,7 @@ def uninstall_project(project: Path, *, check_only: bool = False) -> None:
     if check_only:
         return
     apply_changes(project, writes, deletes, {})
-    directories = {parent for path in deletes for parent in path.parents
-                   if parent != project and project in parent.parents}
-    for directory in sorted(directories, key=lambda p: len(p.parts), reverse=True):
-        if directory.is_dir() and not any(directory.iterdir()):
-            directory.rmdir()
+    _prune_empty_parents(project, deletes)
     for path in preserved:
         print(f"수정된 파일을 보존했습니다: {path}")
     print(f"Template 설치를 제거했습니다: {project}. 사용자 추가 파일은 보존됩니다.")
@@ -627,14 +656,14 @@ def _run_cli(argv: list[str] | None) -> int:
         dest="clean_orphans",
         action="store_true",
         default=None,
-        help="업데이트에서 제외된 이전 디렉터리와 내부 사용자 파일 삭제 (기본: 보존)",
+        help="배포에서 제외된 디렉터리의 사용자 파일까지 삭제 (기본: 변경 없는 관리 파일만 정리)",
     )
     orphan_group.add_argument(
         "--keep-orphans",
         dest="clean_orphans",
         action="store_false",
         default=None,
-        help=argparse.SUPPRESS,
+        help="배포에서 제외된 관리 디렉터리 전체 보존",
     )
     parser.add_argument(
         "-y",
@@ -652,7 +681,9 @@ def _run_cli(argv: list[str] | None) -> int:
     ):
         parser.error("--uninstall에 복원·정리 옵션을 함께 사용할 수 없습니다")
     args.bundle = args.bundle or Path(__file__).resolve().parents[1] / "bundle"
-    clean_orphans = args.clean_orphans if args.clean_orphans is not None else args.yes
+    clean_orphans = args.clean_orphans
+    if clean_orphans is None and args.yes:
+        clean_orphans = True
     if args.yes:
         print("WARNING: --yes는 호환 옵션입니다. 삭제 의사는 --clean-orphans로 지정하십시오.",
               file=sys.stderr)

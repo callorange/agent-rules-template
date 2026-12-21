@@ -329,17 +329,18 @@ class GlobalInstallTests(unittest.TestCase):
     def test_short_options_and_default_orphan_policy(self):
         with patch("agent_rules_template.scripts.sync.sync") as install:
             self.assertEqual(main(["-p", str(self.home / "project"), "-f"]), 0)
-            self.assertEqual(install.call_args.kwargs["clean_orphans"], False)
+            self.assertIsNone(install.call_args.kwargs["clean_orphans"])
             self.assertTrue(install.call_args.kwargs["force"])
         with patch.object(global_rules, "install_global") as install:
             self.assertEqual(main(["-g", "-a", "codex"]), 0)
             self.assertEqual(install.call_args.args[1], ["codex"])
+            self.assertIsNone(install.call_args.kwargs["clean_orphans"])
         output = io.StringIO()
         with contextlib.redirect_stdout(output), self.assertRaises(SystemExit):
             main(["-h"])
         self.assertIn("--uninstall", output.getvalue())
         self.assertNotIn("--yes", output.getvalue())
-        self.assertNotIn("--keep-orphans", output.getvalue())
+        self.assertIn("--keep-orphans", output.getvalue())
 
     def test_global_uninstall_keeps_modified_bundle_files(self):
         self.run_global()

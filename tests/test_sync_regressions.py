@@ -551,8 +551,8 @@ class RegressionTests(unittest.TestCase):
                     else:
                         sync(self.project, self.bundle, clean_orphans=clean)
                 prompt.assert_not_called()
-                self.assert_orphan_result(installed, deleted=clean is True)
-                if not clean:
+                self.assert_orphan_result(installed, deleted=clean is not False)
+                if clean is False:
                     skill = installed / "SKILL.md"
                     skill.write_bytes(b"user custom content\n")
                     sync(self.project, self.bundle)
@@ -563,7 +563,7 @@ class RegressionTests(unittest.TestCase):
             main(["--clean-orphans", "--keep-orphans"])
 
         for option, deleted in (
-            ("", False), ("--keep-orphans", False), ("--clean-orphans", True),
+            ("", True), ("--keep-orphans", False), ("--clean-orphans", True),
             ("-y", True), ("--yes", True),
         ):
             with self.subTest(option=option):
@@ -576,6 +576,50 @@ class RegressionTests(unittest.TestCase):
                     self.assertEqual(main(args), 0)
                 self.assertEqual("WARNING:" in stderr.getvalue(), option in ("-y", "--yes"))
                 self.assert_orphan_result(installed, deleted=deleted)
+
+    def test_auto_cleanup_preserves_edits_and_untracked_files(self):
+        skill = self.bundle / ".agents/skills/retired"
+        (skill / "resources").mkdir(parents=True)
+        (skill / "resources/example.txt").write_bytes(b"sample\n")
+        (skill / "SKILL.md").write_bytes(b"skill\n")
+        self.update_bundle("2.0")
+        sync(self.project, self.bundle)
+        installed = self.project / ".agents/skills/retired"
+        (installed / "notes.md").write_bytes(b"notes")
+        (installed / "SKILL.md").write_bytes(b"custom")
+        (self.project / "rules/a.md").write_bytes(b"edited")
+        shutil.rmtree(skill)
+        (self.bundle / "rules/a.md").rename(self.bundle / "rules/b.md")
+        self.update_bundle("3.0")
+        with patch("sys.stdout", new_callable=io.StringIO) as output:
+            sync(self.project, self.bundle)
+        self.assertIn("SKILL.md", output.getvalue())
+        self.assertIn("a.md", output.getvalue())
+        self.assertFalse((installed / "resources").exists())
+        sync(self.project, self.bundle, clean_orphans=True)
+        self.assertEqual((installed / "notes.md").read_bytes(), b"notes")
+        self.assertEqual((installed / "SKILL.md").read_bytes(), b"custom")
+        self.assertEqual((self.project / "rules/a.md").read_bytes(), b"edited")
+
+    def test_auto_cleanup_removes_only_managed_files_and_rolls_back(self):
+        installed = self.prepare_orphan(update_rule=True)
+        note = installed / "local.txt"
+        note.write_bytes(b"keep")
+        before = self.snapshot()
+
+        def fail_after_delete(path):
+            if not (installed / "SKILL.md").exists():
+                raise RuntimeError("검증 실패")
+            return managed_block_hash(path)
+
+        with patch("agent_rules_template.scripts.sync.managed_block_hash", fail_after_delete):
+            with self.assertRaisesRegex(RuntimeError, "검증 실패"):
+                sync(self.project, self.bundle)
+        self.assertEqual(before, self.snapshot())
+        sync(self.project, self.bundle, force=True)
+        self.assertFalse((installed / "SKILL.md").exists())
+        self.assertEqual(note.read_bytes(), b"keep")
+        self.assertTrue(installed.parent.is_dir())
 
     def test_orphan_transaction_failure_before_commit_rolls_back(self):
         """Test A: 트랜잭션 커밋 전 실패 시 orphan 디렉터리가 100% 온전하게 원위치로 롤백되고 이전 baseline이 유지되어야 합니다."""
