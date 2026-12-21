@@ -67,22 +67,14 @@ CLI, 동기화, 마이그레이션, 소유권, 메타데이터, 설치·업데�
 
 - 작업별 기술 규칙의 선택·누적 적용·우선순위는 [온디맨드 규칙 활성화 계약](rules/core/01-base.md#온디맨드-규칙-활성화-계약)을 따릅니다.
 - 이 저장소의 기존 계획을 심화·보완해 달라는 요청에는 [plan-refiner 원본](skills/plan-refiner/SKILL.md)을 직접 읽어 사용합니다. 내부 사본을 만들거나 모든 계획에 적용하지 않습니다.
+- 이 저장소의 거버넌스 검토·정비를 요청받으면 [project-governance 원본](skills/project-governance/SKILL.md)을 직접 읽어 사용합니다.
 - 논리적 변경이 안정되면 관련 문서를 함께 갱신하고 변경 범위에 맞는 검사부터 실행합니다. 편집할 때마다 전체 검증을 반복하지 않습니다.
 - 서식·단순 구문 오류는 프로젝트 도구의 안전한 자동 수정을 우선합니다. 원인이 불분명하면 로그와 재현 결과로 원인을 확인합니다. 수정 후에는 영향받는 검증만 다시 실행합니다.
 - 검증 결과는 실제 관찰한 근거로 보고합니다. 실패하거나 실행하지 못한 검증은 원인과 미확인 범위를 밝힙니다.
 
 ### 배포 원본과 생성 결과 검증
 
-규칙·가이드·스킬·서브에이전트 원본이나 배포본이 변경되면 [rule-validator](.agents/skills/rule-validator/SKILL.md)에 따라 아래 순서로 진행합니다.
-각 단계가 통과한 뒤 다음 단계로 넘어갑니다. 검사 대상 원본이 다시 바뀐 경우에만 처음부터 반복합니다.
-
-```bash
-python .agents/skills/rule-validator/scripts/validate_rules.py --pre-build
-python scripts/build_dist.py
-python .agents/skills/rule-validator/scripts/validate_rules.py --post-build
-```
-
-의미 검토는 사용자가 요청했거나 권한·우선순위·적용 범위·필수 규칙 변경의 핵심 위험을 기계 검사로 판단하기 어려울 때만 원본 변경이 안정된 후 빌드 전에 수행합니다. 빌드 후 반복하지 않습니다.
+규칙·가이드·스킬·서브에이전트 원본이나 배포본이 변경되면 [rule-validator 실행 흐름](.agents/skills/rule-validator/SKILL.md#실행-흐름)에 따라 검증합니다.
 코드·동기화·패키징 동작을 변경하면 관련 테스트와 빌드를 실행합니다. 전체 테스트 명령은 `python -m unittest discover -s tests -v`입니다.
 
 ## 7. 소통·문서화·커밋 정책

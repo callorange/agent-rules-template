@@ -11,6 +11,8 @@ description: agent-rules-template의 배포 원본을 build 전에 검사하고,
 
 ## 실행 흐름
 
+저장소 루트에서 실행합니다. 각 필수 검사가 통과한 뒤 다음 단계로 진행합니다.
+
 1. 원본 변경이 안정되면 필요한 경우에만 build 전 의미 진단을 수행합니다.
 2. source preflight를 실행합니다.
 3. preflight가 통과하면 bundle을 build합니다.

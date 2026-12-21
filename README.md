@@ -211,16 +211,8 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 
 이 저장소에 기여할 때는 [AGENTS.md](AGENTS.md)의 버전 정책과 [변경 이력](CHANGELOG.md)을 확인하세요.
 개발·빌드는 UTF-8을 기본으로 하며 Python에서 텍스트 파일을 읽고 쓸 때는 인코딩을 명시합니다.
-배포본을 직접 수정하지 말고 원본을 변경한 뒤 저장소 루트에서 다음 순서로 검증하세요.
-
-```bash
-python .agents/skills/rule-validator/scripts/validate_rules.py --pre-build
-python scripts/build_dist.py
-python .agents/skills/rule-validator/scripts/validate_rules.py --post-build
-python -m unittest discover -s tests -v
-```
-
-세부 검사 기준은 [rule-validator](.agents/skills/rule-validator/SKILL.md)를 참고하세요.
+배포본은 원본을 수정한 뒤 [rule-validator 실행 흐름](.agents/skills/rule-validator/SKILL.md#실행-흐름)에 따라 생성하고 검증하세요.
+전체 테스트 명령은 [AGENTS.md의 검증 지침](AGENTS.md#배포-원본과-생성-결과-검증)을 참고하세요.
 
 <a id="license"></a>
 
