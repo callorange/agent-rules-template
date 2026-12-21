@@ -52,6 +52,9 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 기존 문서나 설정 파일에 이미 정의된 규칙은 해당 경로와 적용 조건을 적으면 됩니다.
 프로젝트의 구체적인 설정과 지침이 공용 기본값보다 우선합니다.
 
+기존 문서 구조를 우선하세요. 필요하면 사용 안내는 `docs/guides/`, 개발·운영 규약은 `docs/governance/`로 구분할 수 있습니다.
+공유 규약은 한 곳에서 관리하고 `Project Rules`에는 경로와 적용 조건을 적으세요. 예를 들어 “배포 설정을 변경할 때는 `docs/governance/deployment.md`를 확인한다”처럼 연결합니다.
+
 ### 작성 예시
 
 아래는 Django API 프로젝트의 예시입니다. 실제 경로와 검증 명령에 맞춰 바꾸세요.
@@ -170,7 +173,8 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 | 설치 기록 누락·손상 | 마지막 정상 설치의 `.agent-rules-template.json`을 복구합니다. 전역 연결 기록은 `.global-connections.json`입니다. |
 | 프로젝트 관리 표시 손상 | 고유 지침을 먼저 백업한 뒤 `--replace`로 재생성합니다. 전역 설치에는 사용할 수 없습니다. |
 
-동기화 중에는 대상 파일을 동시에 수정하지 마세요.
+동기화 중에는 대상 파일을 동시에 수정하지 마세요. 적용 중 예외가 발생하면 도구가 변경 파일 복구를 시도합니다.
+강제 종료·전원 장애·동시 편집 시에는 복구가 보장되지 않습니다. 재실행 전에 변경 내역과 설치 기록을 마지막 정상 상태와 비교하세요.
 전역 연결에 실패해도 공용 규칙은 이미 갱신됐을 수 있습니다. 오류에 표시된 경로와 설정을 확인한 뒤 다시 실행하세요.
 
 ### 제거 시 보존되는 내용
