@@ -359,7 +359,7 @@ class RegressionTests(unittest.TestCase):
         core.mkdir(parents=True)
         for name in BUILD.REQUIRED_CORE_FILES - {"03-integrity.md"}:
             (core / name).write_text(name, encoding="utf-8")
-        for name in BUILD.CATEGORY_METADATA:
+        for name in BUILD.RULE_CATEGORIES:
             (source / name).mkdir()
 
         with self.assertRaisesRegex(ValueError, "03-integrity.md"):

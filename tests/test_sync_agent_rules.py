@@ -46,6 +46,13 @@ class SyncTests(unittest.TestCase):
         guide = "guides/prompt-context-engineering.md"
         self.assertIn(guide, instructions)
         self.assertTrue((self.project / guide).is_file())
+        links = set(re.findall(r"\]\(([^)]+)\)", instructions))
+        for category in (self.project / "rules").iterdir():
+            if category.is_dir():
+                self.assertIn(f"rules/{category.name}/", links)
+        self.assertIn("rules/architecture/library-package.md", links)
+        self.assertIn("#코드-문서화와-주석", links)
+        self.assertIn("## 코드 문서화와 주석", headings)
         for path in [agents, *(self.project / "rules").rglob("*.md")]:
             with self.subTest(path=path.relative_to(self.project)):
                 text = path.read_text(encoding="utf-8")

@@ -30,12 +30,7 @@ SUBAGENTS_DIR = PROJECT_ROOT / "subagents"
 
 BUNDLE_DIR = PROJECT_ROOT / "agent_rules_template" / "bundle"
 
-CATEGORY_METADATA = {
-    "architecture": "🏛️ 도메인 및 아키텍처 규칙",
-    "frameworks": "🛠️ 프레임워크 특화 규칙",
-    "packaging": "📦 패키징 및 배포 생태계 규칙",
-    "styles": "🎨 언어별 코딩 스타일 가이드 (Google Style Guides)",
-}
+RULE_CATEGORIES = ("architecture", "frameworks", "packaging", "styles")
 REQUIRED_CORE_FILES = {
     "01-base.md",
     "02-workflow.md",
@@ -76,7 +71,7 @@ def validate_source_layout(rules_dir: Path | None = None) -> None:
         path.name for path in source_rules.iterdir()
         if path.is_dir() and path.name != "core" and not path.name.startswith(".")
     }
-    configured_categories = set(CATEGORY_METADATA)
+    configured_categories = set(RULE_CATEGORIES)
     missing_categories = sorted(configured_categories - actual_categories)
     unknown_categories = sorted(actual_categories - configured_categories)
     problems = []
@@ -156,13 +151,12 @@ def render_agents() -> str:
     lines = [
         START_MARKER,
         "",
-        "# AGENTS.md - Unified Agent Execution Rules & Governance",
+        "# AGENTS.md — Template Managed Content",
         "",
-        "이 `AGENTS.md`에 공통 지침이 포함되어 있습니다. 작업에 필요한 기술별 규칙만 아래 경로에서 추가로 읽습니다.",
-        "아래 지침 우선순위에 따라 프로젝트의 구체적인 설정과 `Project Rules`를 공용 기본값보다 우선합니다.",
+        "공통 지침은 `agent-rules-template:managed:start`와 `agent-rules-template:managed:end` 주석 사이에 있습니다.",
+        "이 영역과 설치 디렉터리의 `.agent-rules-template.json`에서 `managed_files`로 지정한 파일은 직접 편집하거나 자동 수정하지 마세요.",
+        "프로젝트별 규칙과 예외는 관리 영역 밖의 `Project Rules` 또는 프로젝트가 직접 관리하는 규칙 파일에 작성합니다.",
         "",
-        "---",
-        ""
     ]
 
     core_files = sorted((RULES_DIR / "core").glob("*.md"))
@@ -171,19 +165,15 @@ def render_agents() -> str:
         # 병합된 형제 문서의 절 링크는 같은 문서 안의 앵커로 바꿉니다.
         for sibling in core_files:
             text = text.replace(f"({sibling.name}#", "(#")
-        lines.extend([text, "\n---\n"])
-
-    lines.append("## 📚 기술 스택별 특화 및 온디맨드 규칙 모듈 (Read-on-Demand)")
-    lines.append("")
-    lines.append("이 문서의 「온디맨드 규칙 활성화 계약」에 따라 아래 경로에서 관련 규칙을 찾습니다. 파일명만으로 판단하기 어려우면 해당 디렉터리의 관련 후보만 확인합니다.")
-    lines.append("")
-
-    for category, title in CATEGORY_METADATA.items():
-        lines.append(f"- [{title}](rules/{category}/)")
+        # 원본에서 형제 카테고리로 연결한 링크를 설치 디렉터리 기준으로 변환합니다.
+        for category in RULE_CATEGORIES:
+            text = text.replace(f"](../{category}/", f"](rules/{category}/")
+        lines.extend([text, ""])
 
     lines.extend([
-        "", "", "## 선택형 공용 스킬 카탈로그", "",
-        "사용 조건이 현재 요청과 일치할 때만 해당 SKILL.md를 읽습니다. "
+        "## 선택형 공용 스킬 카탈로그",
+        "",
+        "현재 요청이 사용 조건에 맞을 때만 해당 `SKILL.md`를 읽습니다. "
         "이 목록은 프로그램의 네이티브 스킬 또는 서브에이전트 등록을 의미하지 않습니다.",
         "",
     ])
@@ -196,26 +186,13 @@ def render_agents() -> str:
             f"{fields['description']}"
         )
 
-    lines.extend([
-        "",
-        "---",
-        "",
-        "## Template Managed Content",
-        "",
-        "- 이 문서에서 `agent-rules-template:managed:start`와 `agent-rules-template:managed:end` 주석 사이가 공통 지침 관리 영역입니다.",
-        "- 관리 영역과 설치 도구가 관리하는 파일은 직접 편집하거나 formatter, fixer, code action으로 변경하지 마십시오.",
-        "- 프로젝트별 규칙과 예외는 관리 영역 밖의 `Project Rules` 또는 프로젝트에서 직접 관리하는 규칙 파일에 작성합니다.",
-        "- 공통 지침과 다른 동작이 필요하면 해당 범위에 더 구체적인 프로젝트 규칙을 적용합니다.",
-        "- 파일별 관리 여부는 설치 디렉터리의 `.agent-rules-template.json`에 기록된 `managed_files`로 확인합니다.",
-        "",
-        END_MARKER,
-    ])
+    lines.extend(["", END_MARKER])
     return "\n".join(lines) + "\n"
 
 
 def copy_assets(bundle: Path) -> None:
     """공개 원본만 복사하고 저장소 내부의 .agents는 배포 대상에서 격리합니다."""
-    for category in CATEGORY_METADATA:
+    for category in RULE_CATEGORIES:
         shutil.copytree(RULES_DIR / category, bundle / "rules" / category)
     if GUIDES_DIR.exists():
         shutil.copytree(GUIDES_DIR, bundle / "guides")

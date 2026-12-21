@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "4.0.0",
+  "template_version": "4.0.1",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "b7e196cf14c25c29cac02ba65cad86658debb96474b15e2e32506774aa671c74"
+    "sha256": "2ed1013f170831bc21ecb65f4e50ff8959af918f766cfe0e9706e642ae19143f"
   },
   "managed_files": {
     ".agents/skills/gitignore-generator/SKILL.md": {
