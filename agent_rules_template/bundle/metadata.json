@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "4.2.0",
+  "template_version": "4.3.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -38,27 +38,27 @@
     },
     "rules/architecture/ai-llm-rag.md": {
       "type": "text",
-      "sha256": "ec1efe87087b89661bfe2e8276d03c8a10e16cdcf5dae6747ab5d4d6507af12c"
+      "sha256": "12675027952101ff8b1c5abbd8d663b48e30ae82af39cd12811a41cb6f0e4a8f"
     },
     "rules/architecture/backend-api.md": {
       "type": "text",
-      "sha256": "ff38a540ac42d1d484e87d8ffea31bbb8f29875911a6d49abeee33e6c53d97f3"
+      "sha256": "f64ba807d8aae8402780175edb1b6a95150134c31223f6152ec68bf097db1b05"
     },
     "rules/architecture/database-orm.md": {
       "type": "text",
-      "sha256": "cb8da86b235ef4fdaf65c73fec64c70be23c0f2235de524582868b2a4ba3b754"
+      "sha256": "5c51941c03dd07da517f44d3114a34e1ebb34795d375f37b872de5a72a7d955d"
     },
     "rules/architecture/library-package.md": {
       "type": "text",
-      "sha256": "31795400b7e4d1eec1ff49f5fee297679378f08d72dddae02748843a98054b98"
+      "sha256": "fe707cf52c52689b403b602a0c70479a6daecc702d5d52eb35162e21a49bcc61"
     },
     "rules/architecture/monorepo.md": {
       "type": "text",
-      "sha256": "70034fe98c0f95e9af07e08338d722e0bb4c64ed1aa77b896a14c9946eca3d5e"
+      "sha256": "f4f18a5486f1029652f061ea78b08002f53e80c5ed3fe2d65f1d204c01519587"
     },
     "rules/architecture/web-frontend.md": {
       "type": "text",
-      "sha256": "6726dfbf035cdc3461a78d9ddac29ea497e5dc4c038e5f3a86ca29ddebbff213"
+      "sha256": "2fd4321475f0191216214c9317183e7286d4cf92035f884b80b0a03aa1da7eed"
     },
     "rules/frameworks/django.md": {
       "type": "text",
