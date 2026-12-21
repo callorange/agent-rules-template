@@ -157,6 +157,10 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 `--force`만으로 해당 디렉터리를 삭제하지 않으며, `--clean-orphans`만으로 다른 관리 파일의 변경을 덮어쓰지 않습니다.
 기존 `--keep-orphans`는 보존 옵션입니다. `-y`와 `--yes`는 삭제 승인으로 동작하므로 주의하세요.
 
+2.x에서 기본 업데이트한 경우 `.agents/skills/python-ecosystem-kb/`가 프로젝트 소유로 남을 수 있습니다.
+사용하지 않으면 기존 지침의 호출·참조를 정리하고 직접 추가하거나 수정한 내용을 백업한 뒤 해당 폴더만 제거하세요.
+계속 사용하려면 프로젝트에서 직접 관리하세요. 이후 템플릿 업데이트에는 포함되지 않습니다.
+
 ### 업데이트가 중단되면
 
 | 원인 | 해결 방법 |
