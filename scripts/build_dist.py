@@ -153,9 +153,9 @@ def render_agents() -> str:
         "",
         "# AGENTS.md — Template Managed Content",
         "",
-        "공통 지침은 `agent-rules-template:managed:start`와 `agent-rules-template:managed:end` 주석 사이에 있습니다.",
+        "템플릿이 자동으로 관리하는 공통 지침은 `agent-rules-template:managed:start`와 `agent-rules-template:managed:end` 주석 사이에 있습니다.",
         "이 영역과 설치 디렉터리의 `.agent-rules-template.json`에서 `managed_files`로 지정한 파일은 직접 편집하거나 자동 수정하지 마세요.",
-        "프로젝트별 규칙과 예외는 관리 영역 밖의 `Project Rules` 또는 프로젝트가 직접 관리하는 규칙 파일에 작성합니다.",
+        "프로젝트별 규칙과 예외는 `Project Rules` 영역 또는 프로젝트가 직접 관리하는 별도 규칙 파일에 작성합니다.",
         "",
     ]
 

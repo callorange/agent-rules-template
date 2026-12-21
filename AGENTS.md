@@ -65,7 +65,7 @@ CLI, 동기화, 마이그레이션, 소유권, 메타데이터, 설치·업데�
 
 ## 6. 검증 및 스킬 활용
 
-- 작업별 기술 규칙의 선택·누적 적용·우선순위는 [온디맨드 규칙 활성화 계약](rules/core/01-base.md#온디맨드-규칙-활성화-계약)을 따릅니다.
+- 작업별 기술 규칙의 선택·누적 적용·우선순위는 [작업별 규칙 선택 및 적용 기준](rules/core/01-base.md#작업별-규칙-선택-및-적용-기준)을 따릅니다.
 - 이 저장소의 기존 계획을 심화·보완해 달라는 요청에는 [plan-refiner 원본](skills/plan-refiner/SKILL.md)을 직접 읽어 사용합니다. 내부 사본을 만들거나 모든 계획에 적용하지 않습니다.
 - 이 저장소의 거버넌스 검토·정비를 요청받으면 [project-governance 원본](skills/project-governance/SKILL.md)을 직접 읽어 사용합니다.
 - 논리적 변경이 안정되면 관련 문서를 함께 갱신하고 변경 범위에 맞는 검사부터 실행합니다. 편집할 때마다 전체 검증을 반복하지 않습니다.
@@ -87,4 +87,4 @@ CLI, 동기화, 마이그레이션, 소유권, 메타데이터, 설치·업데�
 
 ---
 
-**Version**: 5.1.0 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness
+**Version**: 5.2.0 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness

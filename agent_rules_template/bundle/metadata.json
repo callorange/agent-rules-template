@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.1.0",
+  "template_version": "5.2.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "2a23e2026188a6d21be8bcf70745394c6b1ab5a274a5c1481724b90accc7b823"
+    "sha256": "9785e96dfd12ff122439fa7753a9625eaa4d94b44a8ce350ac87b542f28556fd"
   },
   "managed_files": {
     ".agents/skills/gitignore-generator/SKILL.md": {
@@ -30,7 +30,7 @@
     },
     ".agents/skills/project-governance/SKILL.md": {
       "type": "text",
-      "sha256": "f86279c01327f8ffd042fdaa1843dabd32a33f242c22a1ad7d846e3b9942d0d2"
+      "sha256": "8f24f4d32bf40a56a20df77406dbec193b0ccb93aa79feb59370ac6cd3f131e2"
     },
     "guides/README.md": {
       "type": "text",
@@ -38,7 +38,7 @@
     },
     "guides/prompt-context-engineering.md": {
       "type": "text",
-      "sha256": "801f6cdde5d05f58653d48b7d0f76796de674fae397d34db66a1a6a4f65f44a3"
+      "sha256": "1db73d066d58f1f8be7d388d6533e2c7dc2d5d46ea1232c5662fe47b9ec3a8ed"
     },
     "rules/architecture/ai-llm-rag.md": {
       "type": "text",

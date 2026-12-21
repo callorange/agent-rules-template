@@ -169,52 +169,37 @@ package 안의 문서화 언어 정책 위반 docstring 전체를 다룬다면 P
 적용 범위(`Apply`)와 위임된 구현 재량(`Delegated authority`)은 함께 지정할 수 있다.
 예를 들어 `Apply: All matches within scope`와 `Delegated authority: 기존 패턴과 최소 구현 원칙 안에서 내부 구현 선택 가능`은 같은 문제의 모든 match를 처리하면서 각 위치의 구현 수단은 기존 코드에 맞게 고를 수 있음을 뜻한다.
 
-### Completion sets for multi-output work
+### 작업 완료에 필요한 전체 대상
 
-여러 파일, 문서, 산출물 또는 독립 요구사항이 하나의 작업에 포함될 때는 완료 대상을 하나의 **completion set**(완료 여부를 확인할 대상들의 집합)으로 관리한다.
-이는 작성자가 이미 알고 있는 필수 대상을 일부 빠뜨리는 일과, 작업 중 발견되는 추가 영향을 놓치는 일을 함께 줄이기 위한 패턴이며 모든 작업에 강제되는 절차는 아니다.
+여러 파일이나 문서, 독립적인 요구사항을 함께 다룰 때는 **작업 완료에 필요한 전체 대상**을 목록으로 관리할 수 있다.
+처음부터 알고 있던 항목과 작업 중 새로 발견한 항목을 빠뜨리지 않기 위한 방법이다. 모든 작업에 목록을 만들 필요는 없다.
 
-초기 completion set에는 사용자 요구사항, 프로젝트 계약, 현재 context에서 이미 알려진 완료 대상(`Known targets`)을 명시한다.
-사전에 모든 영향 대상을 알 수 없다면 파일 목록을 추측해서 고정하지 않는다.
-대신 재현 가능한 탐색 범위(`search scope`)와 검색 결과의 관련성을 판정할 기준(`match rule`)을 정의해 추가 대상(`Discovered targets`)을 찾는다.
-이처럼 정해진 범위 안에서 수행하는 탐색을 bounded search라고 하며, 새로 발견한 관련 대상은 completion set에 추가한다.
+1. 사용자 요구사항, 프로젝트에서 지켜야 할 조건과 현재 파악한 정보를 바탕으로 이미 확인한 대상을 적는다.
+2. 사전에 모든 대상을 알 수 없다면 파일 목록을 추측해 고정하지 않는다. 다른 사람도 같은 검색을 재현할 수 있도록 탐색 범위와 관련 여부를 판단할 기준을 정한다.
+3. 정해진 범위 안에서 탐색해 새로 발견한 관련 대상을 목록에 추가한다.
+4. 각 항목을 수정했는지 확인한다. 수정하지 않은 항목은 그 이유를 남긴다.
+5. 가능하면 수정 후 같은 범위와 기준으로 다시 검색하거나 동등한 검사를 수행해 누락된 대상이나 의도치 않게 남은 항목을 확인한다.
 
-```text
-Known targets
-  + Discovered targets from bounded search
-  → Final completion set
-  → Resolve every item
-  → Re-run discovery check when practical
-```
+지정된 대상만 처리할 때는 `Exact`를, 정해진 범위 안에서 기준에 맞는 대상을 모두 찾아 처리할 때는 `All matches within scope`를 사용한다.
+어느 쪽이든 완료 여부를 판단할 때는 다음 두 질문을 구분한다.
 
-completion set의 각 항목은 작업 완료 전에 수정함(`modified`) 또는 근거가 있는 수정하지 않음(`not modified`)으로 처리 결과를 확정한다.
-이 문서에서 항목을 닫는다는 것은 이처럼 처리 결과를 확정한다는 뜻이다.
-발견한 항목을 모두 처리했다는 사실만으로 discovery가 충분했다고 가정하지 않는다.
-가능하면 수정 후 같은 search scope와 match rule, 또는 동등한 검색을 다시 수행해 의도하지 않은 잔여 match와 누락 가능성을 확인한다.
+- **대상 확인** — 작업 범위에 해당하는 대상을 빠짐없이 찾았는가?
+- **처리 결과 확인** — 각 대상을 수정했거나 수정하지 않은 이유를 확인했는가?
 
-이 패턴은 두 층의 completeness를 구분한다.
-
-- **Discovery completeness**: 정의한 탐색으로 관련 대상을 충분히 발견했는가?
-- **Execution completeness**: 지정·발견한 각 대상을 모두 처리하거나 근거와 함께 처리하지 않기로 닫았는가?
-
-`Exact`는 Known targets가 곧 completion set의 경계인 경우에 적합하다.
-`All matches within scope`는 bounded search로 Discovered targets를 completion set에 추가하고 처리해야 하는 경우에 적합하다.
-두 패턴 모두 completion set의 모든 항목을 닫아야 완료로 판단한다.
-
-예를 들어 설명을 변경하는 작업은 다음처럼 표현할 수 있다. 이는 고정 문법이 아니라 개념을 보이는 예시다.
+예를 들어 여러 문서에서 같은 설명을 변경할 때는 다음처럼 정리할 수 있다.
 
 ```text
-Known targets:
+이미 확인한 대상
 - SKILL.md
 - README.md
 
-Search:
-- 저장소 전체에서 변경되는 동작명, 옵션명 또는 기존 설명을 참조하는 위치
+탐색 범위와 기준
+- 저장소 전체에서 변경할 동작명, 옵션명 또는 기존 설명을 참조하는 위치를 찾는다.
 
-Completion:
-- known targets와 검색으로 발견된 관련 대상 모두 처리
-- 각 항목은 modified 또는 not modified: <reason>
-- 재검색 결과 의도하지 않은 잔여 match 없음
+완료 조건
+- 처음 지정한 대상과 검색으로 발견한 관련 대상의 처리 결과를 모두 확인한다.
+- 수정하지 않은 항목에는 이유가 있다.
+- 다시 검색했을 때 의도치 않게 남은 기존 설명이 없다.
 ```
 
 ## Context Selection
@@ -237,7 +222,7 @@ Global invariant
 ## Completion and Verification
 
 모델의 자기평가 대신 외부 증거를 사용한다.
-여러 산출물이 있는 작업이라면 먼저 [completion set](#completion-sets-for-multi-output-work)으로 discovery와 execution의 완료 범위를 닫고,
+여러 산출물이 있으면 먼저 [작업 완료에 필요한 전체 대상](#작업-완료에-필요한-전체-대상)을 빠짐없이 확인하고 각 대상의 처리 결과를 점검한다.
 Acceptance criteria는 무엇이 참이어야 하는지, Validation은 그것을 어떤 명령이나 관찰 가능한 검사로 확인하는지 각각 설명한다.
 
 ```text
@@ -280,7 +265,7 @@ Validation:
 
 ## Harness and Delegation ROI
 
-planning, TDD, auditor, subagent, skill, 반복 review를 모든 작업에 일률적으로 추가할 필요는 없다. 다음 요소에 비례해 하네스 강도를 높인다.
+계획 수립, 테스트 주도 개발, 독립 검토, 서브에이전트나 스킬 사용, 반복 검토를 모든 작업에 일률적으로 요구할 필요는 없다. 다음 요소를 고려해 위험이 클수록 작업 통제와 검증 수준을 높인다.
 
 - 비가역성 또는 rollback 난이도
 - external side effect
@@ -289,7 +274,7 @@ planning, TDD, auditor, subagent, skill, 반복 review를 모든 작업에 일�
 - 미해결 trade-off
 - 검증 난이도
 
-단순하고 가역적이며 기계적으로 검증 가능한 작업에는 최소 충분한 하네스가 적합하다.
+단순하고 되돌리기 쉬우며 자동으로 검사할 수 있는 작업에는 필요한 최소한의 절차만 적용한다.
 delegation도 독립적인 결과물, 명확한 authority, 확인 가능한 return state가 있을 때 특히 유용하다.
 협업 조율 비용이 작업 자체보다 크면 직접 처리하거나 더 작은 작업 계약을 쓰는 편이 낫다.
 
@@ -297,7 +282,7 @@ delegation도 독립적인 결과물, 명확한 authority, 확인 가능한 retu
 
 Task Contract는 복잡도·위험·모호성이 있는 작업에서 목표, scope, authority, 검증을 정렬하는 재사용 가능한 형식이다.
 절차적 의무가 아니다.
-단순한 작업에는 Goal, Scope, Acceptance, Validation만으로 충분할 수 있으며, contract 작성 비용이 직접 처리 비용보다 크다면 상세 형식은 과도한 하네스일 수 있다.
+단순한 작업에는 Goal, Scope, Acceptance, Validation만으로 충분할 수 있으며, 작업 지시서를 작성하는 비용이 직접 처리하는 비용보다 크다면 상세한 양식은 생략할 수 있다.
 
 ```text
 TASK CONTRACT
@@ -325,8 +310,8 @@ Must not decide:
 Apply:
 [Exact | All matches within scope]
 
-Completion set:
-[optional; Known targets, bounded search의 scope와 match rule, 각 항목의 close 상태]
+작업 완료에 필요한 전체 대상
+[선택 사항 — 이미 확인한 대상, 탐색 범위와 판단 기준, 각 항목의 처리 결과]
 
 Examples:
 [optional; exhaustive인지 illustrative인지 명시]
@@ -357,7 +342,7 @@ Failure / escalation:
 - 예외가 기본 동작을 무력화하지 않는가?
 - 프로젝트 설정과 기존 convention의 우선순위가 분명한가?
 - 수정 scope와 semantic scope가 구분되는가?
-- 여러 산출물이 있으면 Known targets와 bounded search 결과를 completion set으로 닫는가?
+- 여러 산출물이 있으면 지정한 대상과 정해진 범위 안에서 발견한 관련 대상을 빠짐없이 확인하고 각각의 처리 결과를 점검하는가?
 - 이미 결정된 것과 에이전트가 결정할 수 있는 것이 구분되는가?
 - acceptance와 validation이 분리되어 있는가?
 - 검증 실패 시 완료를 주장할 여지가 없는가?
@@ -403,6 +388,6 @@ Validation:
 
 - [Superpowers `writing-skills`](https://github.com/obra/superpowers)
 - [codex-downshift task capsule template](https://github.com/callorange/codex-downshift/blob/main/skills/codex-downshift/references/task-capsule-template.md)
-- `agent-rules-template`의 공통 지침과 배포 규칙 검증 방식
+- `agent-rules-template`의 공통 지침과 배포 대상 규칙 파일의 검증 방식
 
 이 가이드는 설계 참고 자료이며 외부 자료와 자동 동기화하지 않는다.
