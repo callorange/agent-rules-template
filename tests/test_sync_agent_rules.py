@@ -49,7 +49,12 @@ class SyncTests(unittest.TestCase):
         links = set(re.findall(r"\]\(([^)]+)\)", instructions))
         for category in (self.project / "rules").iterdir():
             if category.is_dir():
-                self.assertIn(f"rules/{category.name}/", links)
+                prefix = f"rules/{category.name}/"
+                self.assertIn(prefix, links)
+                examples = [link for link in links if link.startswith(prefix) and link.endswith(".md")]
+                self.assertTrue(examples, prefix)
+                for link in examples:
+                    self.assertTrue((self.project / link).is_file(), link)
         self.assertIn("rules/architecture/library-package.md", links)
         self.assertIn("#코드-문서화와-주석", links)
         self.assertIn("## 코드 문서화와 주석", headings)

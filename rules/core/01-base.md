@@ -13,14 +13,15 @@
 공용 자산(`rules/`, `guides/`, `.agents/`)은 이 지침이 담긴 `AGENTS.md`의 디렉터리를 기준으로 찾습니다.
 작업 파일·프로젝트 문서·검증 명령은 현재 작업 프로젝트를 기준으로 합니다.
 
-작업 전에 수정·검토 대상에 해당하는 규칙만 읽습니다. 여러 규칙이 관련되면 함께 적용하고, 파일명이 모호하면 관련 후보만 확인합니다.
+작업 전에 아래 디렉터리에서 대상 파일의 언어, 실제 사용 기술과 변경할 동작에 맞는 Markdown 파일만 골라 함께 읽습니다.
+프로젝트에 기술이 설치되어 있다는 이유만으로 관련 규칙을 모두 읽지 않습니다.
 
 | 적용 조건 | 확인할 규칙 |
 | --- | --- |
-| 작업 언어에 해당하는 규칙이 있을 때 | [언어별 스타일](../styles/) |
-| 해당 프레임워크를 사용할 때 | [프레임워크](../frameworks/) |
-| 작업 책임과 기술이 해당 영역에 속할 때 | [아키텍처](../architecture/) |
-| 해당 패키징·배포 기술을 직접 다룰 때 | [패키징과 배포](../packaging/) |
+| 파일의 언어와 형식 | [언어별 스타일](../styles/)에서 언어명으로 선택합니다. [C++](../styles/cpp.md) · [C#](../styles/csharp.md) · [HTML/CSS](../styles/html-css.md) |
+| 프레임워크 기능 | [프레임워크](../frameworks/)에서 해당 기술을 선택합니다. [Next.js](../frameworks/next.md)에서 Hook을 변경하면 [React](../frameworks/react.md)도 적용합니다. |
+| 기능의 책임 | [아키텍처](../architecture/)에서 [API 계약](../architecture/backend-api.md), [DB 조회·스키마](../architecture/database-orm.md) 등 해당 영역을 선택합니다. |
+| 패키지 구성 또는 배포 | [패키징과 배포](../packaging/)에서 [Python 패키지](../packaging/package-python.md)와 [Python 서버 운영](../packaging/deployment-python-server.md)처럼 같은 언어라도 작업별로 구분합니다. |
 | 외부 패키지를 추천하거나 도입할 때 | [외부 패키지 선정 기준](../architecture/library-package.md) |
 
 같은 우선순위에서는 프레임워크·아키텍처·패키징 규칙이 일반 스타일보다 우선합니다.

@@ -93,4 +93,4 @@ python .agents/skills/rule-validator/scripts/validate_rules.py --post-build
 
 ---
 
-**Version**: 4.4.0 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness
+**Version**: 4.5.0 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness
