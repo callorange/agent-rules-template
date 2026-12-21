@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "4.0.1",
+  "template_version": "4.1.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -110,35 +110,35 @@
     },
     "rules/styles/cpp.md": {
       "type": "text",
-      "sha256": "dc15299f826eecdd876fac9bf6f1e1a0d7d2ab6c7c39cb3b0ea73a5d5f4ac575"
+      "sha256": "f9ad77b69ce1672d414a1e10500dd2921548d37ec7bd4a8518215bb863ec4c62"
     },
     "rules/styles/csharp.md": {
       "type": "text",
-      "sha256": "0170ae18cbdd91ca8f402e98f5339021e3cac9bad291c88f673d3a0de548dbdc"
+      "sha256": "9dbbfd90e777336f5264b926a6336e2e5b9baa116b5a6b4f005f2e19919541be"
     },
     "rules/styles/dart.md": {
       "type": "text",
-      "sha256": "56f08871bfacd0d3a08b6bb6ecd0eb786c70feef900edffd9ee42cc8fbaf599f"
+      "sha256": "b36e266f1795b2cd849006ccf53548a0035b2407e4328663a19a1a15a89fa9d0"
     },
     "rules/styles/go.md": {
       "type": "text",
-      "sha256": "2d2d4ffd494fe263dca60e9c487d39e59bfb4b8addad9990c0b4275e97313789"
+      "sha256": "cd24c8306d478a866f8341084ca29578fc1832e9799e7cf550d593ee93197012"
     },
     "rules/styles/html-css.md": {
       "type": "text",
-      "sha256": "05d2128609dab5f93767ea0b0d5a07ce27b7d738faeb6c924df37ce426f58217"
+      "sha256": "0a4beaa6bdccf8d94171fb35839bd489624d6ac6227282ea0bb81a64477d2955"
     },
     "rules/styles/javascript.md": {
       "type": "text",
-      "sha256": "04886b744becff45e89df8a7b33fd1694ef63f1fbcb42861423635ee2ed4aa19"
+      "sha256": "b894dcf2b60618133041bd8fc2e3398138a760a13f078dea51b4622a193ca73b"
     },
     "rules/styles/python.md": {
       "type": "text",
-      "sha256": "2bd2a8228ceb6184850952cbc33f15b0b26316076d874391562e6af9ab6a6c1d"
+      "sha256": "fb4754100606970d82f33a68560d937052e5a43442ca4286410a943fd1632d8b"
     },
     "rules/styles/typescript.md": {
       "type": "text",
-      "sha256": "7f46d4d7d86b21a9f8a313bb2650400fc414975b27d64947726afe6544caa50f"
+      "sha256": "64c7bfb21527ea55ffc76d94683db6c826c242cb9f55afb222b40f0a2393eca6"
     }
   }
 }
