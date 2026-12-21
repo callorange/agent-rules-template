@@ -2,7 +2,7 @@
 
 <a id="project-purpose"></a>
 
-새 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.0.0**입니다.
+새 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.1.0**입니다.
 
 `AGENTS.md`에 작업 권한, 사용자 파일 보호, 검증과 보고의 기본 원칙을 담습니다.
 언어·프레임워크별 규칙은 관련 작업에만 적용하고, 프로젝트 고유 설정은 `Project Rules`에 작성합니다.
@@ -54,6 +54,10 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 
 기존 문서 구조를 우선하세요. 필요하면 사용 안내는 `docs/guides/`, 개발·운영 규약은 `docs/governance/`로 구분할 수 있습니다.
 공유 규약은 한 곳에서 관리하고 `Project Rules`에는 경로와 적용 조건을 적으세요. 예를 들어 “배포 설정을 변경할 때는 `docs/governance/deployment.md`를 확인한다”처럼 연결합니다.
+
+초기 설정이나 정비가 필요하면 에이전트에게 다음처럼 요청하세요. [project-governance](skills/project-governance/SKILL.md)는 일반 개발 작업에는 자동 적용되지 않습니다.
+
+> project-governance로 기존 문서와 설정을 검토하고, 문서 구조를 유지하면서 Project Rules에 핵심 지침과 작업별 참조 조건을 정리해 줘.
 
 ### 작성 예시
 

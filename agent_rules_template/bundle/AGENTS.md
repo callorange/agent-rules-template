@@ -192,5 +192,6 @@ AI 에이전트의 규칙·프롬프트·작업 계약·실행 하네스를 설�
 
 - [gitignore-generator](.agents/skills/gitignore-generator/SKILL.md): gitignore.io API를 이용해 프로젝트의 언어, 프레임워크, IDE, OS에 최적화된 .gitignore 내용 생성, 템플릿 검색 및 기존 파일 안전 병합 기능을 파이썬 의존성 없이 OS 네이티브 쉘 스크립트로 제공합니다.
 - [plan-refiner](.agents/skills/plan-refiner/SKILL.md): 기존 작업 계획을 전문가의 접근, 원자료, 구체적인 방법·도구, 외부 검증 관점에서 심화합니다. 계획의 근거와 실행·검증 방법을 보완해 달라는 요청에 사용하며, 일반적인 계획 작성이나 구현에는 자동 적용하지 않습니다.
+- [project-governance](.agents/skills/project-governance/SKILL.md): 프로젝트의 목적, 코드, 설정과 문서를 분석하여 프로젝트 거버넌스를 구축하거나 정비합니다. 프로젝트 고유 지침, 문서의 권위와 원본, 참조 관계 및 관리 수준을 검토합니다. 사용자가 거버넌스 초기 설정, 분석, 검토, 개선 또는 재구성을 요청할 때 사용하며 일반 개발 작업에는 자동 적용하지 않습니다.
 
 <!-- agent-rules-template:managed:end -->
