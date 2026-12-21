@@ -41,10 +41,11 @@ class SyncTests(unittest.TestCase):
         """프로젝트에 설치된 문서만으로 공통 지침과 참조 절을 찾을 수 있어야 한다."""
         sync(self.project, self.bundle)
         agents = self.project / "AGENTS.md"
-        headings = [
-            line for line in agents.read_text(encoding="utf-8").splitlines()
-            if line.startswith("#")
-        ]
+        instructions = agents.read_text(encoding="utf-8")
+        headings = [line for line in instructions.splitlines() if line.startswith("#")]
+        guide = "guides/prompt-context-engineering.md"
+        self.assertIn(guide, instructions)
+        self.assertTrue((self.project / guide).is_file())
         for path in [agents, *(self.project / "rules").rglob("*.md")]:
             with self.subTest(path=path.relative_to(self.project)):
                 text = path.read_text(encoding="utf-8")

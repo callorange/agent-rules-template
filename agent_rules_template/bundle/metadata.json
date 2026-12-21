@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "3.0.3",
+  "template_version": "4.0.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,13 +9,9 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "363516c29ffca0794e87f942730ef1f89e671dd684507c0cb5afbec884dd74e4"
+    "sha256": "b7e196cf14c25c29cac02ba65cad86658debb96474b15e2e32506774aa671c74"
   },
   "managed_files": {
-    ".agents/agents/auditor.md": {
-      "type": "text",
-      "sha256": "707a632bd206a6e917e68a21fc299b697327d6dd1137c8519fe476786f4cc959"
-    },
     ".agents/skills/gitignore-generator/SKILL.md": {
       "type": "text",
       "sha256": "d01c31f8d57ee69a43d1a4fe3ad613306d317a1a3a2c83d3df7d3ff4c0f8e690"

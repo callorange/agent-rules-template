@@ -2,7 +2,7 @@
 
 <a id="project-purpose"></a>
 
-새 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **3.0.3**입니다.
+새 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **4.0.0**입니다.
 
 `AGENTS.md`에 작업 권한, 사용자 파일 보호, 검증과 보고의 기본 원칙을 담습니다.
 언어·프레임워크별 규칙은 관련 작업에만 적용하고, 프로젝트 고유 설정은 `Project Rules`에 작성합니다.
@@ -38,7 +38,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 | `AGENTS.md` | 공통 규칙과 프로젝트 고유 지침 |
 | `rules/` | 언어, 프레임워크, 아키텍처, 패키징별 규칙 |
 | `guides/` | 규칙과 작업 지침을 설계할 때 선택적으로 읽는 자료 |
-| `.agents/skills/`, `.agents/agents/` | 공용 스킬과 서브에이전트 |
+| `.agents/skills/` | 공용 스킬 |
 | `.agent-rules-template.json` | 다음 업데이트와 제거에 쓰는 설치 기록 |
 
 기존 `AGENTS.md`에 템플릿 관리 표시가 없으면 기존 내용을 `# Project Rules` 아래에 보존합니다.
@@ -185,7 +185,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 | [rules/core/](rules/core/) | 공통 지침을 하나의 `AGENTS.md`로 병합 |
 | [rules/](rules/)의 기술별 디렉터리 | `rules/`에 배치하고 작업에 따라 선택 |
 | [guides/](guides/) | `guides/`에 배치하는 선택형 설계 참고 자료 |
-| [skills/](skills/) · [subagents/](subagents/) | 각각 `.agents/skills/`와 `.agents/agents/`에 배치 |
+| [skills/](skills/) | `.agents/skills/`에 배치하는 공용 스킬 |
 
 이 저장소의 루트 `.agents/`는 유지보수 전용입니다. 설치 도구는 [빌드 스크립트](scripts/build_dist.py)가 조립한 [배포본](agent_rules_template/bundle/)을 사용합니다.
 
