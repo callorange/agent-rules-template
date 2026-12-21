@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "4.3.0",
+  "template_version": "4.4.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -90,23 +90,23 @@
     },
     "rules/packaging/deployment-nginx.md": {
       "type": "text",
-      "sha256": "c707fd5b4e889a59f493123f9e63b9ea1eb56431c1a84f66c69a081013048f57"
+      "sha256": "1bbdb9dcfca782bc20d3e25ec97e3ac504efeb6e1e92264083a2c44710ccde03"
     },
     "rules/packaging/deployment-python-server.md": {
       "type": "text",
-      "sha256": "eea8b95e0a0908bbe53aaa2cec1876d0137e7e75cb23b9b980bcdff59f74afa7"
+      "sha256": "85c056553dd793ee1412c51b23da2d79526a0f1153baa15dd38dedc54c3572e0"
     },
     "rules/packaging/docker.md": {
       "type": "text",
-      "sha256": "83424d64897b038b06f62a8dc320855ef606c064aacfea59742878b71257d186"
+      "sha256": "48f502e90094fe4bd723c9cf8ad6a022cca5a0bcb9a7fa196e9cca83366c0e40"
     },
     "rules/packaging/package-npm.md": {
       "type": "text",
-      "sha256": "b31b99b182993e326deae60b13801d2edff9aa72a29c1e7481d49ca303ad02fa"
+      "sha256": "8194204015a09fd8d0d7e27722317370c6ac86f74fd0c9e1103be2c747f7cbc2"
     },
     "rules/packaging/package-python.md": {
       "type": "text",
-      "sha256": "3cc27635d8ccde87e8413dd5c936e15d32504e8a3680f2bbba41475ca6779978"
+      "sha256": "54e0191491988c12422b7d5f5a5057d9189c1c1985f9d49bbdd24248d85c22f7"
     },
     "rules/styles/cpp.md": {
       "type": "text",
