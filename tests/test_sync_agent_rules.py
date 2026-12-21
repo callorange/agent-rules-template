@@ -56,6 +56,8 @@ class SyncTests(unittest.TestCase):
                 for link in examples:
                     self.assertTrue((self.project / link).is_file(), link)
         self.assertIn("rules/architecture/library-package.md", links)
+        self.assertIn("rules/architecture/external-integration.md", links)
+        self.assertIn("rules/packaging/ci-cd.md", links)
         self.assertIn("#코드-문서화와-주석", links)
         self.assertIn("## 코드 문서화와 주석", headings)
         for path in [agents, *(self.project / "rules").rglob("*.md")]:

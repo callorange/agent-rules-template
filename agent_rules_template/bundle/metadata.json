@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "1fef5ec1f8da801bc951cc0748d8a3033e1e87145aafa600e1ffafc9d103e287"
+    "sha256": "2a23e2026188a6d21be8bcf70745394c6b1ab5a274a5c1481724b90accc7b823"
   },
   "managed_files": {
     ".agents/skills/gitignore-generator/SKILL.md": {
@@ -46,11 +46,15 @@
     },
     "rules/architecture/backend-api.md": {
       "type": "text",
-      "sha256": "f64ba807d8aae8402780175edb1b6a95150134c31223f6152ec68bf097db1b05"
+      "sha256": "ee9daa9423fa57db53e19b0c74c6fea0efb352e3c50ce994a7b53b4c934ad7cb"
     },
     "rules/architecture/database-orm.md": {
       "type": "text",
-      "sha256": "5c51941c03dd07da517f44d3114a34e1ebb34795d375f37b872de5a72a7d955d"
+      "sha256": "017224c57dc6a819d040e03b2369db970293357c2c1ab73d95fe1dbee81b79e1"
+    },
+    "rules/architecture/external-integration.md": {
+      "type": "text",
+      "sha256": "6de1f41eb14df7b65a1a1b14c7ad9ca2658a339251e57b7c15ef4a12382add54"
     },
     "rules/architecture/library-package.md": {
       "type": "text",
@@ -91,6 +95,10 @@
     "rules/frameworks/vue.md": {
       "type": "text",
       "sha256": "334df069c10fc91d7c77eb8a0713e8a0d29b655b7912c5df0ea277ba93b78a78"
+    },
+    "rules/packaging/ci-cd.md": {
+      "type": "text",
+      "sha256": "f79803f6f4286f4372eb8a928c35a7385b188a883efd7844c88311e40eac0b5d"
     },
     "rules/packaging/deployment-nginx.md": {
       "type": "text",
