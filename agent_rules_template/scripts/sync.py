@@ -241,7 +241,7 @@ def validate_bundle(bundle: Path) -> dict[str, Any]:
 def local_modifications(
     targets: dict[str, Path], local: dict[str, Any], replace: bool, retained: set[str]
 ) -> list[str]:
-    """새 배포본으로 덮어쓸 관리 영역의 변경을 확인합니다."""
+    """새 배포본으로 덮어쓸 공통 지침과 파일의 변경을 확인합니다."""
     changes: list[str] = []
     agents = targets["AGENTS.md"]
     if not replace and (
@@ -645,7 +645,7 @@ def _run_cli(argv: list[str] | None) -> int:
     basic.add_argument("--uninstall", action="store_true",
                        help="선택 범위의 설치 제거. -g -a 지정 시 해당 연결만 해제")
     basic.add_argument("-f", "--force", action="store_true",
-                       help="설치·업데이트 시 수정된 관리 영역 복원")
+                       help="설치·업데이트 시 템플릿이 계속 관리하는 공통 지침과 파일을 배포본으로 복원")
     advanced = parser.add_argument_group("고급 옵션")
     advanced.add_argument("--bundle", type=Path, help="설치 원본 bundle 경로")
     advanced.add_argument("--replace", action="store_true",

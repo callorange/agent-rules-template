@@ -157,8 +157,8 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 
 | 옵션 | 적용 결과 |
 | --- | --- |
-| 생략 | 계속 배포되는 관리 영역에 로컬 변경이 있으면 중단합니다. |
-| `-f`, `--force` | 계속 배포되는 관리 영역을 배포본으로 복원합니다. `Project Rules`는 보존합니다. |
+| 생략 | 템플릿이 계속 관리하는 공통 지침이나 파일에 로컬 변경이 있으면 중단합니다. |
+| `-f`, `--force` | 템플릿이 계속 관리하는 공통 지침과 파일을 배포본으로 복원합니다. `Project Rules`는 보존합니다. |
 | `--replace` | 프로젝트 `AGENTS.md` 전체를 재생성합니다. **기존 `Project Rules`도 삭제합니다.** 다른 관리 파일의 변경은 보호합니다. |
 | `--replace --force` | `AGENTS.md` 전체를 재생성하고 계속 배포되는 다른 관리 파일의 변경도 덮어씁니다. |
 | `--keep-orphans` | 배포에서 통째로 빠진 이전 관리 디렉터리를 그대로 보존합니다. |
@@ -176,7 +176,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 
 | 원인 | 해결 방법 |
 | --- | --- |
-| 관리 영역을 직접 수정함 | 필요한 변경을 `Project Rules` 등에 옮긴 뒤 `--force`로 복원합니다. |
+| 템플릿이 관리하는 공통 지침이나 파일을 직접 수정함 | 필요한 변경을 `Project Rules` 등에 옮긴 뒤 `--force`로 복원합니다. |
 | 프로젝트 파일과 설치 경로가 겹침 | 파일을 백업하고 경로를 정리합니다. `--force`로도 사용자 소유 파일을 덮어쓸 수 없습니다. |
 | 설치 기록 누락·손상 | 마지막 정상 설치의 `.agent-rules-template.json`을 복구합니다. 전역 연결 기록은 `.global-connections.json`입니다. |
 | 프로젝트 관리 표시 손상 | 고유 지침을 먼저 백업한 뒤 `--replace`로 재생성합니다. 전역 설치에는 사용할 수 없습니다. |
