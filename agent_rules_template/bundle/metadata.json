@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "4.1.0",
+  "template_version": "4.2.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -62,31 +62,31 @@
     },
     "rules/frameworks/django.md": {
       "type": "text",
-      "sha256": "9c0384b3a9411de9cffa88e07bc814377e9318fc57a5a2e4546a433f82487980"
+      "sha256": "03a4cc13a27d491a7be04bad5dd889d6b163a9c770e50619ab5aa1692ca47bd4"
     },
     "rules/frameworks/fastapi.md": {
       "type": "text",
-      "sha256": "15d54736658773bfe753a7500ccbe4e0daec5bbd9011dfa2473aca15af2920c3"
+      "sha256": "45aaa114b8b0559f1589669338b70868fc45a2c319a0158ab6eaf0d9f76065ac"
     },
     "rules/frameworks/litestar.md": {
       "type": "text",
-      "sha256": "1ec3e0c98475d40e5d628a786410201cec0b41e2ec357ef072402c26643c171c"
+      "sha256": "dcc55f3b2f0bba04862d26e3d53e40b18d5d15c5b59950b13aa176d533c96fa9"
     },
     "rules/frameworks/next.md": {
       "type": "text",
-      "sha256": "009caf6709e119cb42d8d95e20ed84890fb80495f94f7d50a4f25d8a77884f69"
+      "sha256": "4eff0d8c4ef6bc904f834c52f64079f20b122c85d324ef70b2e972157a7f810a"
     },
     "rules/frameworks/nuxt.md": {
       "type": "text",
-      "sha256": "1dfe446f5d252724a948441fa4a8537d8e2388ff248c049f1737a26af795a727"
+      "sha256": "dc9064ffddb5350ca4666287938b4f1c98412407995795d45ea890e534fcb702"
     },
     "rules/frameworks/react.md": {
       "type": "text",
-      "sha256": "9290fda8d648c3b33e466f84524f38028f10996a04d4726e5bafcbf11cb7216f"
+      "sha256": "4f22dd25291a9e7b2312d09dcadfd2e770f618b7cdea36e1346c6f330567c6df"
     },
     "rules/frameworks/vue.md": {
       "type": "text",
-      "sha256": "b70a0f9dad79191eb193684a35769c1f3d2af6df2262abaee4b3099089e00758"
+      "sha256": "334df069c10fc91d7c77eb8a0713e8a0d29b655b7912c5df0ea277ba93b78a78"
     },
     "rules/packaging/deployment-nginx.md": {
       "type": "text",
