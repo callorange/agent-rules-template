@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "caaf8ffbd518a4d47fb45690aab7d269e4e0de72dc7c47fa3ce56ab470ab98b6"
+    "sha256": "3f25fbb8fbca4a89050445c111cdd60dc1d787ad7a20c4ca8299ceddf79fbe52"
   },
   "managed_files": {
     ".agents/skills/gitignore-generator/SKILL.md": {
