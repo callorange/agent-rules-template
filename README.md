@@ -2,7 +2,7 @@
 
 <a id="project-purpose"></a>
 
-새 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.2.0**입니다.
+새 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.3.0**입니다.
 
 `AGENTS.md`에 작업 권한, 사용자 파일 보호, 검증과 보고의 기본 원칙을 담습니다.
 언어·프레임워크별 규칙은 관련 작업에만 적용하고, 프로젝트 고유 설정은 `Project Rules`에 작성합니다.
@@ -49,10 +49,10 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 ## 프로젝트별 초기 설정
 
 설치한 `AGENTS.md`에서는 **`# Project Rules` 아래에만** 프로젝트 지침을 작성하세요.
-기존 문서나 설정 파일에 이미 정의된 규칙은 해당 경로와 적용 조건을 적으면 됩니다.
+문서, 설정 파일이나 이슈 관리 도구에서 관리하는 규칙은 원본 위치와 적용 조건을 적으면 됩니다.
 프로젝트의 구체적인 설정과 지침이 공용 기본값보다 우선합니다.
 
-기존 문서 구조를 우선하세요. 필요하면 사용 안내는 `docs/guides/`, 개발·운영 규약은 `docs/governance/`로 구분할 수 있습니다.
+기존 문서 구조를 우선하세요. 자료가 흩어져 있다면 작업별로 먼저 확인할 자료와 수정할 원본을 안내하세요. 필요하면 사용 안내는 `docs/guides/`, 개발·운영 규약은 `docs/governance/`로 구분할 수 있습니다.
 공유 규약은 한 곳에서 관리하고 `Project Rules`에는 경로와 적용 조건을 적으세요. 예를 들어 “배포 설정을 변경할 때는 `docs/governance/deployment.md`를 확인한다”처럼 연결합니다.
 
 초기 설정이나 정비가 필요하면 에이전트에게 다음처럼 요청하세요. [project-governance](skills/project-governance/SKILL.md)는 일반 개발 작업에는 자동 적용되지 않습니다.
@@ -93,6 +93,17 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 
 위 예시에서는 `AGENTS.md`와 함께 `rules/styles/python.md`, `rules/frameworks/django.md`,
 `rules/architecture/backend-api.md`가 관련됩니다. ORM도 변경한다면 `rules/architecture/database-orm.md`를 추가로 확인합니다.
+
+### 검증 범위 조정
+
+이번 작업에서 검증을 전부 또는 일부 생략하거나, 이미 확인한 문제를 그대로 두고 진행하려면 에이전트에게 범위를 명시하세요.
+
+| 요청 예시 | 에이전트의 동작 |
+| --- | --- |
+| “이번에는 전체 테스트를 생략하고 주문 테스트만 실행해 줘.” | 주문 테스트를 실행하고 나머지 테스트는 생략했다고 보고합니다. |
+| “Windows 한글 경로 출력 오류는 확인했어. 이 문제는 그대로 두고 나머지 작업을 진행해 줘.” | 해당 오류의 추가 수정과 재검증을 멈추고, 기존 실패는 결과에 남깁니다. |
+
+실패하거나 생략한 검사는 통과로 보고하지 않습니다. 플랫폼이 강제하는 검사와 권한 제한은 그대로 적용됩니다.
 
 <a id="global-install"></a>
 

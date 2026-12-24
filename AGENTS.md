@@ -70,7 +70,7 @@ CLI, 동기화, 마이그레이션, 소유권, 메타데이터, 설치·업데�
 - 이 저장소의 거버넌스 검토·정비를 요청받으면 [project-governance 원본](skills/project-governance/SKILL.md)을 직접 읽어 사용합니다.
 - 논리적 변경이 안정되면 관련 문서를 함께 갱신하고 변경 범위에 맞는 검사부터 실행합니다. 편집할 때마다 전체 검증을 반복하지 않습니다.
 - 서식·단순 구문 오류는 프로젝트 도구의 안전한 자동 수정을 우선합니다. 원인이 불분명하면 로그와 재현 결과로 원인을 확인합니다. 수정 후에는 영향받는 검증만 다시 실행합니다.
-- 검증 결과는 실제 관찰한 근거로 보고합니다. 실패하거나 실행하지 못한 검증은 원인과 미확인 범위를 밝힙니다.
+- 검증의 충분성, 사용자 지시에 따른 검증 생략·재검증 중단과 결과 보고는 [검증과 문제 해결](rules/core/01-base.md#검증과-문제-해결)을 따릅니다.
 
 ### 배포 원본과 생성 결과 검증
 
@@ -87,4 +87,4 @@ CLI, 동기화, 마이그레이션, 소유권, 메타데이터, 설치·업데�
 
 ---
 
-**Version**: 5.2.0 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness
+**Version**: 5.3.0 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness
