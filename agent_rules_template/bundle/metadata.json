@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.10.0",
+  "template_version": "5.11.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,9 +9,13 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "f9cea0af66670e37d9aa51b271ce69187a5b84a2f99d77c759206d8843283ea4"
+    "sha256": "76e662f7b823681556fcc50cd0a093d784b0e963d266441a77e5f451d699e3c0"
   },
   "managed_files": {
+    ".agents/skills/agent-rules-feedback/SKILL.md": {
+      "type": "text",
+      "sha256": "a61b2a8db06c2d5df930a3cc730b21a69d7bf1dc0449a99bf0e1dfb9f84e1d79"
+    },
     ".agents/skills/dependency-update-advisor/SKILL.md": {
       "type": "text",
       "sha256": "1a554abd4f4dffdcd4176b8a7178462f9232381883cd8aca1dbe55d183142444"
