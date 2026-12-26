@@ -163,14 +163,17 @@
 - **[plan-refiner](../skills/plan-refiner/SKILL.md)**에 기존 계획을 제시하고 근거와 검증 방법을 보완해 달라고 요청하세요. 계획 보완만 요청하면 구현을 시작하지 않습니다.
 - **[dependency-update-advisor](../skills/dependency-update-advisor/SKILL.md)**로 [업데이트 필요성을 읽기 전용으로 검토](#dependencies)할 수 있습니다. 실제 변경이 필요하면 적용할 범위를 지정해 요청하세요.
 
-### .gitignore 템플릿 검색과 생성
+### .gitignore 템플릿 검색과 생성·갱신
 
 [gitignore-generator](../skills/gitignore-generator/SKILL.md)에 필요한 기술과 원하는 결과를 알려 주세요.
 
 - “gitignore.io에서 Python과 Django용 .gitignore 내용만 보여 줘.”
 - “gitignore.io로 이 프로젝트 루트에 .gitignore를 만들어 줘. 기존 규칙은 유지해.”
+- “gitignore.io로 기존 .gitignore의 관리 구역만 갱신해 줘.”
 
-목록 조회에는 프로젝트 정보를 보내지 않습니다. 생성할 때는 선택한 공개 템플릿 이름만 gitignore.io에 한 번에 전송합니다. 파일 작성만 요청했다면 전송 전에 대상과 이름을 확인받거나 로컬에서 작성합니다. 이 API나 스킬로 생성을 요청했거나 같은 범위의 전송을 승인했다면 다시 묻지 않습니다.
+내용만 요청하면 마커 없이 본문만 제공합니다. gitignore.io로 파일을 생성·갱신할 때는 사용자 규칙 앞에 관리 구역을 만들거나 기존 마커 한 쌍 사이만 갱신합니다. **구역 안에 직접 쓴 내용도 교체되므로 유지할 규칙은 구역 밖에 두세요.** 관리 규칙에 대한 예외는 종료 마커 뒤에 두세요.
+
+목록 조회에는 프로젝트 정보를 보내지 않습니다. 생성·갱신 시 공개 템플릿 이름만 gitignore.io에 한 번에 전송합니다. 이 서비스나 스킬 사용을 요청했거나 같은 범위의 전송을 승인했다면 다시 묻지 않습니다. 그 외에는 내용만 요청해도 전송 전에 대상과 이름을 확인받거나 로컬에서 작성합니다. 로컬에서 작성할 때는 관리 구역을 만들거나 수정하지 않습니다.
 
 <a id="feedback"></a>
 
