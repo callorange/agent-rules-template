@@ -83,6 +83,9 @@ class SyncTests(unittest.TestCase):
         ):
             with self.subTest(heading=heading, name=name):
                 section = instructions.split(heading + "\n", 1)[1].split("\n## ", 1)[0]
+                if heading == "## 커밋과 버전 관리":
+                    # 브랜치 관리의 Git 링크가 커밋 절차의 진입점 누락을 가리지 않도록 한다.
+                    section = section.split("\n### ", 1)[0]
                 relative = f"rules/workflows/{name}.md"
                 self.assertIn(f"]({relative})", section)
                 self.assertIn(relative, managed)

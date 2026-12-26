@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.5.0",
+  "template_version": "5.6.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "c2791885e1b0a6d3d40b5a851245603f508486c177982c3d2d57851b476bfbe7"
+    "sha256": "a9078573a14336c720e4461f90c06dcfe8a8a1171846e8fa7032baa76c39bfca"
   },
   "managed_files": {
     ".agents/skills/gitignore-generator/SKILL.md": {
@@ -158,7 +158,7 @@
     },
     "rules/workflows/git.md": {
       "type": "text",
-      "sha256": "31165c6caff14563a8d69bff7fca7fc74249c55afd0b659b08b0cfb4bcc46e0c"
+      "sha256": "608ffdf51ed107e752a972b3a97808e20e89dcbc013928f1248bcb065c4f30ca"
     },
     "rules/workflows/governance.md": {
       "type": "text",
