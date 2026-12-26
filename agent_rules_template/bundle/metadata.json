@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.9.0",
+  "template_version": "5.10.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "5029f826989390a4014a669c63b5f04503efe36a4bd8f2be2bc1bd4bcef3f706"
+    "sha256": "f9cea0af66670e37d9aa51b271ce69187a5b84a2f99d77c759206d8843283ea4"
   },
   "managed_files": {
     ".agents/skills/dependency-update-advisor/SKILL.md": {
@@ -70,7 +70,7 @@
     },
     "rules/architecture/library-package.md": {
       "type": "text",
-      "sha256": "e9f0b22c0d7999225d4fef1fe0ae7f1b3d4cbf5e1b68f6afc04de00c1b892b0c"
+      "sha256": "287d799ef3c161d3cfd4a0d307f84aa0cef2b55143e804e1fc9a38f660cf1898"
     },
     "rules/architecture/monorepo.md": {
       "type": "text",
@@ -166,7 +166,7 @@
     },
     "rules/workflows/git.md": {
       "type": "text",
-      "sha256": "608ffdf51ed107e752a972b3a97808e20e89dcbc013928f1248bcb065c4f30ca"
+      "sha256": "101c408fa04d5d122eb9aea735bef4c36f1234410eac43f9d3d30e7d59c11b41"
     },
     "rules/workflows/governance.md": {
       "type": "text",
@@ -182,7 +182,7 @@
     },
     "rules/workflows/release.md": {
       "type": "text",
-      "sha256": "a0083190ecd28f82934806b727cd5e148fd3fdec019e4f53e3d5010f84ccb34a"
+      "sha256": "266237dc070b7fbb36dbcfe5619487a59af05be0c3e9334410a76026e7de8ce3"
     }
   }
 }
