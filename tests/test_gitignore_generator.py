@@ -23,10 +23,11 @@ date() {
 curl() {
     printf '%s' "${!#}" > request
     if [[ -f edit ]]; then cat edit > .gitignore; fi
-    if [[ ${!#} == */list ]]; then cat response; return; fi
     while [[ $# -gt 0 && $1 != --output ]]; do shift; done
+    if [[ $# == 0 ]]; then cat response; return; fi
     cat response > "$2"
     printf '%s' "$HTTP_CODE"
+    if [[ "$*" == *"%{content_type}"* ]]; then printf ':%s' "$MEDIA_TYPE"; fi
     return "$STATUS"
 }
 source "$GENERATOR" "$@"
@@ -43,7 +44,7 @@ function Invoke-WebRequest {
     if (Test-Path edit) { [IO.File]::Copy('edit', '.gitignore', $true) }
     if ($env:STATUS -eq '1') { throw 'Transfer failed' }
     $bytes = [IO.File]::ReadAllBytes('response')
-    $headers = @{}
+    $headers = @{ "Content-Type" = $env:MEDIA_TYPE }
     if ($env:STATUS -eq '18') { $headers['Content-Length'] = $bytes.Length + 1 }
     return @{
         RawContentStream = [IO.MemoryStream]::new($bytes)
@@ -53,6 +54,7 @@ function Invoke-WebRequest {
 }
 $params = @{}
 if ($env:KEYS) { $params.Targets = $env:KEYS } else { $params.List = $true }
+if ($env:EXACT_KEYS) { $params.Exact = $true }
 if ($env:DEST) { $params.Output = $env:DEST }
 if ($env:SKIP_BACKUP) { $params.NoBackup = $true }
 & $env:GENERATOR @params
@@ -71,11 +73,13 @@ class GeneratorContract:
 
     def generate(
         self, *, targets="py", output="", backup=True, response=b"*.pyc\r\n",
-        status=0, http_code=200, stamp="20261227_000000", success=True,
+        status=0, http_code=200, media_type="", exact=False, stamp="20261227_000000", success=True,
     ):
         (self.root / "response").write_bytes(response)
         self.request.unlink(missing_ok=True)
-        env = {**os.environ, "STATUS": str(status), "HTTP_CODE": str(http_code), "STAMP": stamp}
+        env = dict(
+            os.environ, STATUS=str(status), HTTP_CODE=str(http_code), MEDIA_TYPE=media_type, STAMP=stamp,
+        )
         if self.engine == "bash":
             bash = "bash"
             if WINDOWS:
@@ -83,13 +87,17 @@ class GeneratorContract:
             script = SCRIPTS / "gitignore.sh"
             cmd = [bash, "--noprofile", "--norc", "-c", BASH_STUB, "test"]
             cmd.extend(["-t", targets] if targets else ["-l"])
+            if exact:
+                cmd.append("-e")
             if output:
                 cmd.extend(["-o", output])
             if not backup:
                 cmd.append("-n")
         else:
             script = SCRIPTS / "gitignore.ps1"
-            env.update(KEYS=targets, DEST=output, SKIP_BACKUP="" if backup else "1")
+            env.update(
+                KEYS=targets, EXACT_KEYS="1" if exact else "", DEST=output, SKIP_BACKUP="" if backup else "1",
+            )
             cmd = [self.engine, "-NoProfile", "-NonInteractive", "-Command", PS_STUB]
         result = subprocess.run(
             cmd, cwd=self.root, capture_output=True, timeout=30,
@@ -116,6 +124,20 @@ class GeneratorContract:
         self.assertTrue(data.endswith(b"*.pyc\n" + END + b"\n"))
         self.assertNotIn(b"\r", data)
         self.assertEqual(self.backups(), [])
+
+    def test_exact_targets_and_reserved_names(self):
+        names = "react,jetbrains,c++,jetbrains+all,objective-c"
+        rules = b"[abc].log\n*.json\n!important.html\n"
+        self.generate(targets=names, exact=True, response=rules)
+        self.assertEqual(self.request.read_text(), API + names)
+        original = self.target.read_bytes()
+        self.assertIn(rules, original)
+        for keys in (" LIST ", "C#,windows", "list?format=json"):
+            with self.subTest(keys=keys):
+                self.generate(targets=keys, success=False)
+                self.assertFalse(self.request.exists())
+                self.assertEqual(self.target.read_bytes(), original)
+                self.assertEqual(self.backups(), [])
 
     def test_repeated_replacement_preserves_outside_bytes(self):
         for prefix, eol, suffix in [
@@ -189,13 +211,17 @@ class GeneratorContract:
         for response, status in [
             (b"partial", 18), (b"", 1), (b"", 0), (b" \r\n", 0), (b"#!! ERROR: unknown", 0),
             (b"*.log\n" + END, 0), (b"\xff", 0), (b"rule\x00", 0),
-            (BOM, 0), (b" <!DOCTYPE html>\n<html>", 0), (b"<html>error", 0),
+            (BOM, 0), (b" <!DOCTYPE html>\n<html>", 0), (b"<html>error", 0), (b"<html/>", 0),
+            (b"<!-- gateway -->\n<html>error</html>", 0), (b'{"error":"retry"}', 0),
         ]:
             with self.subTest(response=response):
                 self.generate(response=response, status=status, success=False)
                 self.assertEqual(self.request.read_text(), API + "python")
                 self.assertEqual(self.target.read_bytes(), original)
                 self.assertEqual(self.backups(), [])
+        self.generate(media_type="application/problem+json; charset=utf-8", success=False)
+        self.assertEqual(self.target.read_bytes(), original)
+        self.assertEqual(self.backups(), [])
         self.generate(http_code=206, success=False)
         self.assertEqual(self.target.read_bytes(), original)
         self.assertEqual(self.backups(), [])

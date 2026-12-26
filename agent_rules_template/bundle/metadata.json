@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.11.3",
+  "template_version": "5.12.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -22,15 +22,15 @@
     },
     ".agents/skills/gitignore-generator/SKILL.md": {
       "type": "text",
-      "sha256": "4178d2712dcf21fc0feaa7d5c4f89c9a78fe0d4f0932e9fb1a7a4bbbedebe51c"
+      "sha256": "5453778b3619e13a50a1ad0813c365aa023c61c544625abd832b46c85026a136"
     },
     ".agents/skills/gitignore-generator/scripts/gitignore.ps1": {
       "type": "text",
-      "sha256": "25509c4a8c8d2ece24f13c6ef7a74e7fc68517e8ecbcf5867c405d606fc886cf"
+      "sha256": "1dbf46697cb395873e2c0805658afdfedcd2f078020e2a9f2d255b9ba4dad148"
     },
     ".agents/skills/gitignore-generator/scripts/gitignore.sh": {
       "type": "text",
-      "sha256": "052d1009882f962e02b82ab2005d9531ed90d95c28d8dc4cddfab85929cc3e49"
+      "sha256": "5dfe329287ebf17dfa51fd67a261bd939b469c2f470bc9e9ecb18fb6f2bd6ab3"
     },
     ".agents/skills/plan-refiner/SKILL.md": {
       "type": "text",
