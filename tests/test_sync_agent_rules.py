@@ -221,10 +221,20 @@ class WheelTests(unittest.TestCase):
         output = Path(temporary.name)
         cache = output / "cache"
         try:
+            # 이전 빌드의 잔여물을 재현하되 개발자의 build/에는 손대지 않는다.
+            source = output / "source"
+            for directory in ("agent_rules_template", "scripts"):
+                shutil.copytree(ROOT / directory, source / directory)
+            for name in ("pyproject.toml", "LICENSE.md", "README.md"):
+                shutil.copy2(ROOT / name, source / name)
+            stale = source / "build/lib/agent_rules_template/bundle/retired-rule.md"
+            stale.parent.mkdir(parents=True)
+            stale.write_bytes(b"retired")
+
             environment = os.environ | {"UV_CACHE_DIR": str(cache)}
             result = subprocess.run(
                 ["uv", "build", "--wheel", "--out-dir", str(output)],
-                cwd=ROOT,
+                cwd=source,
                 env=environment,
                 capture_output=True,
                 text=True,
@@ -237,7 +247,9 @@ class WheelTests(unittest.TestCase):
                 (ROOT / "agent_rules_template" / "bundle" / "metadata.json").read_text(encoding="utf-8")
             )
             with zipfile.ZipFile(wheel) as archive:
-                names = set(archive.namelist())
+                names = {entry.filename for entry in archive.infolist() if not entry.is_dir()}
+                license_path = next(n for n in names if n.endswith(".dist-info/licenses/LICENSE.md"))
+                self.assertEqual(archive.read(license_path), (ROOT / "LICENSE.md").read_bytes())
                 bundle = ROOT / "agent_rules_template" / "bundle"
                 for path in bundle.rglob("*"):
                     if path.is_file():

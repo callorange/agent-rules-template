@@ -150,6 +150,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 - 규칙을 제안할 때는 반복된 사용자 개입이나 실제 누락 사례를 기존 규칙과 도구로 해결할 수 있는지 먼저 확인하세요. [규칙 설계 원칙](AGENTS.md#규칙-설계)에 따라 상시 원칙과 조건부 지침을 구분하고, 적용 사례와 예외에서 사용자 판단이 필요한 지점을 명시하세요.
 - 개발·빌드는 UTF-8을 기본으로 하며 Python에서 텍스트 파일을 읽고 쓸 때는 인코딩을 명시합니다.
 - 배포 원본을 수정했다면 [rule-validator 실행 흐름](.agents/skills/rule-validator/SKILL.md#실행-흐름)에 따라 [빌드 스크립트](scripts/build_dist.py)로 [설치용 배포본](agent_rules_template/bundle/)을 생성하고 검증하세요. 전체 테스트 명령은 [검증 지침](AGENTS.md#배포-원본과-생성-결과-검증)에 있습니다.
+- Python 패키지가 필요하면 저장소 루트에서 `uv build --wheel`을 실행하세요. CLI와 현재 배포본을 묶은 `.whl` 파일이 `dist/`에 생성됩니다. [로컬 wheel 사용법](docs/installation.md#local-wheel)을 참고하세요.
 
 <a id="license"></a>
 

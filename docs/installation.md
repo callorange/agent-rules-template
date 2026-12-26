@@ -13,7 +13,7 @@
 
 ## 설치 전 준비
 
-아래 `uvx` 명령에는 Python 3.10 이상, `uv`, Git이 필요합니다. 템플릿 저장소를 따로 복제하거나 빌드할 필요가 없습니다.
+`uvx`로 실행하려면 Python 3.10 이상과 `uv`가 필요합니다. Git 주소를 사용할 때는 Git도 필요합니다. 템플릿 저장소를 따로 복제하거나 빌드할 필요가 없습니다.
 패키지가 설치된 환경에서는 `agent-rules`를 직접 실행할 수 있습니다. 설치하지 않았다면 짧은 명령의 `agent-rules` 부분을 아래 프로젝트 설치 명령 전체로 바꾸고 뒤에 옵션을 붙이세요.
 
 <a id="quick-start"></a>
@@ -114,7 +114,13 @@ python -c "from importlib.metadata import version; print(version('agent-rules-te
 | 도움말 | `agent-rules -h` |
 
 `-p`(`--project`)와 `-g`(`--global`)는 함께 사용할 수 없습니다. `-a`(`--agent`)는 전역 전용입니다.
-별도로 빌드한 배포본을 적용할 때는 `--bundle` 뒤에 해당 디렉터리 경로를 지정합니다.
+
+<a id="local-wheel"></a>
+
+### 로컬 wheel 또는 별도 배포본 사용
+
+- **wheel에 포함된 CLI와 규칙**을 사용하려면 [프로젝트 설치](#quick-start) 또는 [전역 설치](#global-install) 명령에서 `uvx --from` 뒤의 Git 주소를 로컬 `.whl` 파일 경로로 바꾸세요. 설치 대상과 옵션은 그대로 유지합니다.
+- **같은 CLI로 별도 배포본**을 설치하려면 `agent-rules` 뒤에 `--bundle`과 배포본 디렉터리 경로를 지정하세요. 이 디렉터리에는 `AGENTS.md`, `metadata.json`과 메타데이터에 기록된 관리 파일이 있어야 합니다.
 
 <a id="synchronization"></a>
 
