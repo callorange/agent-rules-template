@@ -43,10 +43,9 @@ class SyncTests(unittest.TestCase):
         agents = self.project / "AGENTS.md"
         instructions = agents.read_text(encoding="utf-8")
         headings = [line for line in instructions.splitlines() if line.startswith("#")]
-        for guide in ("guides/prompt-context-engineering.md", "guides/branching-strategies.md"):
-            with self.subTest(guide=guide):
-                self.assertIn(guide, instructions)
-                self.assertTrue((self.project / guide).is_file())
+        guide = "guides/prompt-context-engineering.md"
+        self.assertIn(guide, instructions)
+        self.assertTrue((self.project / guide).is_file())
         links = set(re.findall(r"\]\(([^)]+)\)", instructions))
         for category in (self.project / "rules").iterdir():
             if category.is_dir():
@@ -69,6 +68,36 @@ class SyncTests(unittest.TestCase):
                 self.assertNotRegex(text, r"(?<!\w)Core(?:와|의|를|는| 기준| 활성화)")
                 for title in re.findall(r"(?:이 문서|`AGENTS\.md`)의 「([^」]+)」", text):
                     self.assertTrue(any(title in h for h in headings), title)
+
+    def test_installed_workflows_resolve_from_their_entry_points(self) -> None:
+        """공통 지침에서 절차별 규칙을 찾고 Git 규칙에서만 전략 가이드로 이어진다."""
+        sync(self.project, self.bundle)
+        instructions = (self.project / "AGENTS.md").read_text(encoding="utf-8")
+        managed = self.metadata()["managed_files"]
+        for heading, name in (
+            ("## 위험 기반 독립 검토", "independent-review"),
+            ("## 커밋과 버전 관리", "release"),
+            ("## 커밋과 버전 관리", "git"),
+            ("### 브랜치 관리", "git"),
+            ("## 프로젝트 거버넌스 문서", "governance"),
+        ):
+            with self.subTest(heading=heading, name=name):
+                section = instructions.split(heading + "\n", 1)[1].split("\n## ", 1)[0]
+                relative = f"rules/workflows/{name}.md"
+                self.assertIn(f"]({relative})", section)
+                self.assertIn(relative, managed)
+                self.assertTrue((self.project / relative).is_file())
+
+        self.assertNotIn("branching-strategies.md", instructions)
+        git = self.project / "rules/workflows/git.md"
+        targets = {
+            (git.parent / link).resolve()
+            for link in re.findall(r"\]\(([^)]+)\)", git.read_text(encoding="utf-8"))
+        }
+        for relative in ("guides/branching-strategies.md", "rules/workflows/governance.md"):
+            target = self.project / relative
+            self.assertIn(target.resolve(), targets)
+            self.assertTrue(target.is_file())
 
     def test_new_managed_path_collision_is_never_overwritten(self) -> None:
         raw = next(iter(self.metadata()["managed_files"]))

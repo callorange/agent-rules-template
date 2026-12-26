@@ -44,9 +44,15 @@ class GlobalInstallTests(unittest.TestCase):
         before = list(project.iterdir())
         self.run_global()
         self.run_global()
-        guide = "guides/branching-strategies.md"
-        self.assertIn(guide, (self.root / "AGENTS.md").read_text(encoding="utf-8"))
-        self.assertTrue((self.root / guide).is_file())
+        instructions = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        for name in ("git", "release", "independent-review", "governance"):
+            relative = f"rules/workflows/{name}.md"
+            self.assertIn(f"]({relative})", instructions)
+            self.assertTrue((self.root / relative).is_file())
+        git = self.root / "rules/workflows/git.md"
+        guide = "../../guides/branching-strategies.md"
+        self.assertIn(f"]({guide})", git.read_text(encoding="utf-8"))
+        self.assertTrue((git.parent / guide).is_file())
         for path in self.targets.values():
             data = path.read_bytes()
             self.assertEqual(data.count(global_rules.START.encode()), 1)

@@ -47,6 +47,7 @@ PROTECTED_DIRS = frozenset({
     Path("rules/frameworks"),
     Path("rules/packaging"),
     Path("rules/styles"),
+    Path("rules/workflows"),
     Path("guides"),
     Path(".agents"),
     Path(".agents/skills"),

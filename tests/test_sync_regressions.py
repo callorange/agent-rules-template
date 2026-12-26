@@ -540,6 +540,39 @@ class RegressionTests(unittest.TestCase):
         else:
             self.assertTrue((installed / "SKILL.md").is_file())
 
+    def test_workflow_updates_protect_project_rules_and_user_files(self):
+        sync(self.project, self.bundle)
+        agents = self.project / "AGENTS.md"
+        policy = "일반 작업은 develop에서 분기합니다.\r\n".encode()
+        with agents.open("ab") as stream:
+            stream.write(policy)
+        relative = Path("rules/workflows/git.md")
+        source = self.bundle / relative
+        source.parent.mkdir()
+        source.write_bytes(b"git workflow\n")
+        self.update_bundle("2.0")
+        installed = self.project / relative
+        installed.parent.mkdir()
+        installed.write_bytes(b"project policy\n")
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError, "Project-owned"):
+            sync(self.project, self.bundle, force=True)
+        self.assertEqual(self.snapshot(), before)
+
+        note = installed.with_name("local.md")
+        installed.rename(note)
+        sync(self.project, self.bundle)
+        self.assertEqual(installed.read_bytes(), source.read_bytes())
+        self.assertTrue(agents.read_bytes().endswith(policy))
+
+        # 마지막 배포 파일이 빠져도 카테고리 전체를 정리 대상으로 삼지 않는다.
+        source.unlink()
+        self.update_bundle("3.0")
+        sync(self.project, self.bundle, clean_orphans=True)
+        self.assertFalse(installed.exists())
+        self.assertEqual(note.read_bytes(), b"project policy\n")
+        self.assertTrue(agents.read_bytes().endswith(policy))
+
     def test_orphan_directory_without_prompt(self):
         for clean in (None, True, False):
             with self.subTest(clean_orphans=clean):

@@ -2,14 +2,14 @@
 
 <a id="project-purpose"></a>
 
-신규·기존 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.4.0**입니다.
+신규·기존 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.5.0**입니다.
 
 에이전트가 프로젝트에 맞게 전문 지식을 활용해 사용자가 매번 지시하거나 직접 처리하는 일을 줄이는 것이 목표입니다.
 예를 들어 변경에 필요한 검증은 프로젝트 설정에서 찾아 실행하고, 작업 브랜치가 불분명하면 기존 관례를 조사해 근거와 함께 선택지를 제시합니다.
 사용자가 프로젝트 정책으로 확정한 기준은 기록해 다음 작업에도 활용합니다.
 
 `AGENTS.md`에 작업 권한, 사용자 파일 보호, 검증과 보고의 기본 원칙을 담습니다.
-언어·프레임워크별 규칙은 관련 작업에만 적용하고, 프로젝트 고유 설정은 `Project Rules`에 작성합니다.
+작업별 절차와 기술별 규칙은 해당 조건을 충족할 때만 적용하고, 프로젝트 고유 설정은 `Project Rules`에 작성합니다.
 
 | 사용 목적 | 설치 방식 | 파일 위치 |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 | 생성·갱신되는 항목 | 용도 |
 | --- | --- |
 | `AGENTS.md` | 공통 규칙과 프로젝트 고유 지침 |
-| `rules/` | 언어, 프레임워크, 아키텍처, 패키징별 규칙 |
+| `rules/` | 작업별 절차와 언어, 프레임워크, 아키텍처, 패키징별 규칙 |
 | `guides/` | 작업 지침 설계와 브랜치 전략 추천에 필요한 선택형 자료 |
 | `.agents/skills/` | 공용 스킬 |
 | `.agent-rules-template.json` | 다음 업데이트와 제거에 쓰는 설치 기록 |
@@ -62,6 +62,17 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 초기 설정이나 정비가 필요하면 에이전트에게 다음처럼 요청하세요. [project-governance](skills/project-governance/SKILL.md)는 일반 개발 작업에는 자동 적용되지 않습니다.
 
 > project-governance로 기존 문서와 설정을 검토하고, 문서 구조를 유지하면서 Project Rules에 핵심 지침과 작업별 참조 조건을 정리해 줘.
+
+### 작업별 절차
+
+에이전트는 `AGENTS.md`의 적용 조건에 따라 필요한 절차만 읽습니다. 작업 도중 조건이 달라지면 관련 결정을 내리거나 실행하기 전에 추가로 확인합니다.
+
+| 작업 | 절차 |
+| --- | --- |
+| 브랜치·병합 대상 결정, 전략 추천·기록, 승인된 커밋 | [Git 작업](rules/workflows/git.md) |
+| 버전 판단, 변경 이력 관리, 릴리스 | [버전과 변경 이력 관리](rules/workflows/release.md) |
+| 독립 검토 조건 충족 | [독립 검토의 증거와 종료](rules/workflows/independent-review.md) |
+| 규약 탐색·등록·변경, 문서 구조 정비와 이관 등 | [거버넌스 문서 관리](rules/workflows/governance.md) |
 
 ### 브랜치 관리
 
@@ -222,6 +233,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 | 원본 | 설치되는 위치와 역할 |
 | --- | --- |
 | [rules/core/](rules/core/) | 공통 지침을 하나의 `AGENTS.md`로 병합 |
+| [rules/workflows/](rules/workflows/) | `rules/workflows/`에 배치하고 해당 작업의 판단과 실행에 적용 |
 | [rules/](rules/)의 기술별 디렉터리 | `rules/`에 배치하고 작업에 따라 선택 |
 | [guides/](guides/) | `guides/`에 배치하는 작업별 참고 자료 |
 | [skills/](skills/) | `.agents/skills/`에 배치하는 공용 스킬 |

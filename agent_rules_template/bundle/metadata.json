@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.4.0",
+  "template_version": "5.5.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "dfde83cf9b1100513ea8b07cc20c0f60737e820dbc2f430d13ef34f239128c21"
+    "sha256": "c2791885e1b0a6d3d40b5a851245603f508486c177982c3d2d57851b476bfbe7"
   },
   "managed_files": {
     ".agents/skills/gitignore-generator/SKILL.md": {
@@ -155,6 +155,22 @@
     "rules/styles/typescript.md": {
       "type": "text",
       "sha256": "0316ef54cfe9563e5b7ae5b7662e1fba973a0915e142c3fea9cc35204d50ebf3"
+    },
+    "rules/workflows/git.md": {
+      "type": "text",
+      "sha256": "31165c6caff14563a8d69bff7fca7fc74249c55afd0b659b08b0cfb4bcc46e0c"
+    },
+    "rules/workflows/governance.md": {
+      "type": "text",
+      "sha256": "9fa6c0297510f0b2df023a3219c63bd53c16d96f2101d61e475037d0e20d081a"
+    },
+    "rules/workflows/independent-review.md": {
+      "type": "text",
+      "sha256": "eefe9ba2267a525d177524ace9a72644b5cf2ff56d2855418e683dab9c059351"
+    },
+    "rules/workflows/release.md": {
+      "type": "text",
+      "sha256": "44ab00187daffdd91014a5a54bc100d5cdd770e2047d394ccc0afe79732fa6ea"
     }
   }
 }

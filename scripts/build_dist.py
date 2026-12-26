@@ -30,7 +30,7 @@ SUBAGENTS_DIR = PROJECT_ROOT / "subagents"
 
 BUNDLE_DIR = PROJECT_ROOT / "agent_rules_template" / "bundle"
 
-RULE_CATEGORIES = ("architecture", "frameworks", "packaging", "styles")
+RULE_CATEGORIES = ("architecture", "frameworks", "packaging", "styles", "workflows")
 REQUIRED_CORE_FILES = {
     "01-base.md",
     "02-workflow.md",
