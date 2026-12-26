@@ -2,7 +2,7 @@
 
 <a id="project-purpose"></a>
 
-신규·기존 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.10.0**입니다.
+신규·기존 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.11.0**입니다.
 
 에이전트가 프로젝트에 맞게 전문 지식을 활용해 사용자가 매번 지시하거나 직접 처리하는 일을 줄이는 것이 목표입니다.
 예를 들어 변경에 필요한 검증은 프로젝트 설정에서 찾아 실행하고, 작업 브랜치가 불분명하면 기존 관례를 조사해 근거와 함께 선택지를 제시합니다.
@@ -18,7 +18,7 @@
 
 프로젝트에 설치 기록(`.agent-rules-template.json`)과 템플릿이 관리하는 `AGENTS.md`가 함께 있으면 프로젝트 설치본을 우선하고 전역 규칙을 중복 적용하지 않습니다.
 
-[설치 버전 확인](#installed-version) · [규칙 적용 방식](#rule-selection) · [프로젝트별 초기 설정](#activation-template) · [작업 예시](#workflows) · [공용 스킬](#shared-skills) · [CLI 명령](#cli-reference) · [업데이트와 제거](#synchronization) · [템플릿 유지보수](#maintenance)
+[설치 버전 확인](#installed-version) · [규칙 적용 방식](#rule-selection) · [프로젝트별 초기 설정](#activation-template) · [작업 예시](#workflows) · [공용 스킬](#shared-skills) · [피드백과 보안 신고](#feedback) · [CLI 명령](#cli-reference) · [업데이트와 제거](#synchronization) · [템플릿 유지보수](#maintenance)
 
 <a id="quick-start"></a>
 
@@ -241,9 +241,26 @@ python -c "from importlib.metadata import version; print(version('agent-rules-te
 | [project-governance](skills/project-governance/SKILL.md) | “프로젝트 지침과 CI의 검증 명령이 다른 곳을 찾아서 알려 줘.” |
 | [plan-refiner](skills/plan-refiner/SKILL.md) | “지금 세운 마이그레이션 계획의 근거와 검증 방법을 보완해 줘.” |
 | [dependency-update-advisor](skills/dependency-update-advisor/SKILL.md) | “이번 보안 공지가 우리 배포 버전에 영향을 주는지 읽기 전용으로 점검해 줘.” |
+| [agent-rules-feedback](skills/agent-rules-feedback/SKILL.md) | “방금 겪은 템플릿 설치 오류를 원본 저장소의 버그 보고 양식에 맞춰 초안만 작성해 줘.” |
 | [gitignore-generator](skills/gitignore-generator/SKILL.md) | “gitignore.io에서 Python과 PyCharm에 쓸 수 있는 템플릿 이름만 찾아 줘.” |
 
 `gitignore-generator`로 생성할 때는 선택한 공개 템플릿 이름을 gitignore.io API에 전송합니다. 프로젝트명, 내부 경로, 파일 내용이나 비밀값은 보내지 않습니다.
+
+<a id="feedback"></a>
+
+### 개선 제안·버그 보고와 보안 신고
+
+**취약점이 의심되면** [보안 정책](SECURITY.md)을 확인하고 [GitHub 비공개 신고](https://github.com/callorange/agent-rules-template/security/advisories/new)를 이용하세요. 공개 이슈나 PR에 취약점 내용을 올리지 마세요.
+
+일반적인 문제는 [GitHub Issues](https://github.com/callorange/agent-rules-template/issues/new/choose)에서 버그 보고 또는 개선 제안을 선택하세요. 실제 프로젝트명이나 비공개 코드, 로그, 개인정보와 인증정보는 제외하세요.
+
+프로젝트·전역 설치 환경에서는 `agent-rules-feedback`에 초안 작성이나 등록을 요청할 수도 있습니다.
+
+> agent-rules-feedback으로 템플릿 사용 중 반복해서 지시해야 했던 내용을 개선 제안으로 정리해 줘. 아직 등록하지 마.
+
+> 검토한 개선안을 callorange/agent-rules-template에 공개 이슈로 등록해 줘.
+
+직접 등록할 수 없는 환경에서는 초안과 제출 경로를 안내합니다.
 
 <a id="cli-reference"></a>
 
