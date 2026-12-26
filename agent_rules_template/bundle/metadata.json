@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.11.1",
+  "template_version": "5.11.2",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "ce5dcc447fa3990116ab933adf8e0f3ff7fa276845ea11b50c82181427be582f"
+    "sha256": "bc07afbf7cb5291f63671de34c9509b3a1934225ae9151517961de0f39cb6d6a"
   },
   "managed_files": {
     ".agents/skills/agent-rules-feedback/SKILL.md": {
@@ -34,11 +34,11 @@
     },
     ".agents/skills/plan-refiner/SKILL.md": {
       "type": "text",
-      "sha256": "202ed8bcdc3752f242b0230068b2306064cde965f0c0cdbe64e57c56a9147848"
+      "sha256": "a4e68506494a2006687619dfe337ac49f06ff37465ba6b17518b98c1af5ed78e"
     },
     ".agents/skills/project-governance/SKILL.md": {
       "type": "text",
-      "sha256": "66eb977bbf923ffa130721e07efe7e3e448f1826cd9d041737c715084a309996"
+      "sha256": "5d1962f7d30fcc82bb92cefa4afb43f49cc2d2a1523dca0625514b9d3798bcd5"
     },
     "guides/README.md": {
       "type": "text",
