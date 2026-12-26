@@ -48,13 +48,20 @@ class GlobalInstallTests(unittest.TestCase):
         cli = "rules/architecture/cli.md"
         self.assertIn(f"]({cli})", instructions)
         self.assertTrue((self.root / cli).is_file())
-        advisor = ".agents/skills/dependency-update-advisor/SKILL.md"
-        self.assertIn(f"]({advisor})", instructions)
-        self.assertTrue((self.root / advisor).is_file())
+        for name in ("dependency-update-advisor", "project-governance"):
+            skill = f".agents/skills/{name}/SKILL.md"
+            self.assertIn(f"]({skill})", instructions)
+            self.assertTrue((self.root / skill).is_file())
         for name in ("git", "release", "independent-review", "governance", "local-development"):
             relative = f"rules/workflows/{name}.md"
             self.assertIn(f"]({relative})", instructions)
             self.assertTrue((self.root / relative).is_file())
+        release = self.root / "rules/workflows/release.md"
+        release_text = release.read_text(encoding="utf-8")
+        monorepo = "../architecture/monorepo.md"
+        self.assertIn(f"]({monorepo}#패키지와-릴리스-경계)", release_text)
+        self.assertTrue((release.parent / monorepo).is_file())
+        self.assertIn("](governance.md)", release_text)
         git = self.root / "rules/workflows/git.md"
         guide = "../../guides/branching-strategies.md"
         self.assertIn(f"]({guide})", git.read_text(encoding="utf-8"))

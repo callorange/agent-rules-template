@@ -59,10 +59,11 @@ class SyncTests(unittest.TestCase):
         self.assertIn("rules/architecture/external-integration.md", links)
         self.assertIn("rules/architecture/cli.md", links)
         self.assertIn("rules/packaging/ci-cd.md", links)
-        advisor = ".agents/skills/dependency-update-advisor/SKILL.md"
-        self.assertIn(advisor, links)
-        self.assertIn(advisor, self.metadata()["managed_files"])
-        self.assertTrue((self.project / advisor).is_file())
+        for name in ("dependency-update-advisor", "project-governance"):
+            skill = f".agents/skills/{name}/SKILL.md"
+            self.assertIn(skill, links)
+            self.assertIn(skill, self.metadata()["managed_files"])
+            self.assertTrue((self.project / skill).is_file())
         self.assertIn("#코드-문서화와-주석", links)
         self.assertIn("## 코드 문서화와 주석", headings)
         for path in [agents, *(self.project / "rules").rglob("*.md")]:
@@ -98,10 +99,17 @@ class SyncTests(unittest.TestCase):
                 self.assertTrue((self.project / relative).is_file())
 
         release = self.project / "rules/workflows/release.md"
-        target = "../packaging/ci-cd.md#배포와-복구"
-        self.assertIn(f"]({target})", release.read_text(encoding="utf-8"))
-        ci = release.parent / target.split("#")[0]
-        self.assertIn("## 배포와 복구", ci.read_text(encoding="utf-8").splitlines())
+        release_text = release.read_text(encoding="utf-8")
+        for relative, title in (
+            ("rules/packaging/ci-cd.md", "배포와 복구"),
+            ("rules/architecture/monorepo.md", "패키지와 릴리스 경계"),
+        ):
+            target = f"../{relative.removeprefix('rules/')}#{title.replace(' ', '-')}"
+            self.assertIn(f"]({target})", release_text)
+            self.assertIn(relative, managed)
+            document = self.project / relative
+            self.assertIn(f"## {title}", document.read_text(encoding="utf-8").splitlines())
+        self.assertIn("](governance.md)", release_text)
 
         self.assertNotIn("branching-strategies.md", instructions)
         git = self.project / "rules/workflows/git.md"

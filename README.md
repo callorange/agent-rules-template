@@ -2,7 +2,7 @@
 
 <a id="project-purpose"></a>
 
-신규·기존 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.8.0**입니다.
+신규·기존 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.9.0**입니다.
 
 에이전트가 프로젝트에 맞게 전문 지식을 활용해 사용자가 매번 지시하거나 직접 처리하는 일을 줄이는 것이 목표입니다.
 예를 들어 변경에 필요한 검증은 프로젝트 설정에서 찾아 실행하고, 작업 브랜치가 불분명하면 기존 관례를 조사해 근거와 함께 선택지를 제시합니다.
@@ -63,6 +63,10 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 
 > project-governance로 기존 문서와 설정을 검토하고, 문서 구조를 유지하면서 Project Rules에 핵심 지침과 작업별 참조 조건을 정리해 줘.
 
+점검만 원한다면 다음처럼 요청하세요. 기존 설정과 자동화로 충분한 부분은 유지하고, 반복된 교정이 있으면 그 원인과 개선 방법을 검토합니다.
+
+> project-governance로 테스트 실행 위치와 명령이 CI와 일치하는지 확인해 줘. 내가 실행 위치를 여러 번 바로잡은 이유와 개선안을 알려주고 파일은 수정하지 마.
+
 ### 작업별 절차
 
 에이전트는 `AGENTS.md`의 적용 조건에 따라 필요한 절차만 읽습니다. 작업 도중 조건이 달라지면 관련 결정을 내리거나 실행하기 전에 추가로 확인합니다.
@@ -71,7 +75,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 | --- | --- |
 | 브랜치·병합 대상 결정, 전략 추천·기록, 승인된 커밋의 대상 확인과 기존 변경 보호 | [Git 작업](rules/workflows/git.md) |
 | 개발 환경 구성·복구, 의존성 설치·동기화, 로컬 서버와 백그라운드 프로세스 관리 | [로컬 개발 환경과 프로세스 관리](rules/workflows/local-development.md) |
-| 버전 판단, 변경 이력 관리, 릴리스·게시·배포 준비와 실행 | [버전과 변경 이력 관리](rules/workflows/release.md) |
+| 프로젝트 버전 전략 추천·재검토, 버전 판단, 변경 이력 관리, 릴리스·게시·배포 준비와 실행 | [버전과 변경 이력 관리](rules/workflows/release.md) |
 | 독립 검토 조건 충족 | [독립 검토의 증거와 종료](rules/workflows/independent-review.md) |
 | 규약 탐색·등록·변경, 문서 구조 정비와 이관 등 | [거버넌스 문서 관리](rules/workflows/governance.md) |
 

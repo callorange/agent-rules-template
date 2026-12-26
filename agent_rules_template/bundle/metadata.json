@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.8.0",
+  "template_version": "5.9.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -34,7 +34,7 @@
     },
     ".agents/skills/project-governance/SKILL.md": {
       "type": "text",
-      "sha256": "c7869810e11a2e666b8707b3651fde3495950eae7f4cee50bc5144e47f7ec5ab"
+      "sha256": "66eb977bbf923ffa130721e07efe7e3e448f1826cd9d041737c715084a309996"
     },
     "guides/README.md": {
       "type": "text",
@@ -182,7 +182,7 @@
     },
     "rules/workflows/release.md": {
       "type": "text",
-      "sha256": "18725a84c8ae44cab641b8f8fdc044cae133474ba9c19adcd9fe88f5ed98a136"
+      "sha256": "a0083190ecd28f82934806b727cd5e148fd3fdec019e4f53e3d5010f84ccb34a"
     }
   }
 }
