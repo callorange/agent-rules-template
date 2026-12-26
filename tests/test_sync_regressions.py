@@ -311,10 +311,10 @@ class RegressionTests(unittest.TestCase):
 
     def test_nfd_source_fails_before_replacing_bundle(self):
         source = self.base / "source"
-        source.mkdir()
-        (source / "e\u0301.md").write_text("NFD", encoding="utf-8")
+        shutil.copytree(BUILD.RULES_DIR, source)
+        (source / "guides/e\u0301.md").write_text("NFD", encoding="utf-8")
         before = (self.bundle / "AGENTS.md").read_bytes()
-        with patch.object(BUILD, "GUIDES_DIR", source):
+        with patch.object(BUILD, "RULES_DIR", source):
             with self.assertRaisesRegex(ValueError, "NFC"):
                 BUILD.build_dist(self.bundle)
         self.assertEqual(before, (self.bundle / "AGENTS.md").read_bytes())
@@ -572,6 +572,42 @@ class RegressionTests(unittest.TestCase):
         self.assertFalse(installed.exists())
         self.assertEqual(note.read_bytes(), b"project policy\n")
         self.assertTrue(agents.read_bytes().endswith(policy))
+
+    def test_guide_relocation_preserves_user_files_and_checks_conflicts_first(self):
+        old = self.bundle / "guides"
+        old.mkdir()
+        (old / "README.md").write_bytes(b"index")
+        (old / "guide.md").write_bytes(b"original")
+        self.update_bundle("1.0")
+        sync(self.project, self.bundle)
+        local = self.project / "guides"
+        (local / "guide.md").write_bytes(b"edited")
+        (local / "notes.md").write_bytes(b"added")
+
+        old.rename(self.bundle / "rules/guides")
+        self.update_bundle("2.0")
+        target = self.project / "rules/guides"
+        target.mkdir()
+        conflict = target / "README.md"
+        conflict.write_bytes(b"project")
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError, "Project-owned"):
+            sync(self.project, self.bundle, force=True, clean_orphans=True)
+        self.assertEqual(self.snapshot(), before)
+
+        conflict.rename(target / "local.md")
+        sync(self.project, self.bundle)
+        self.assertFalse((local / "README.md").exists())
+        self.assertEqual((local / "guide.md").read_bytes(), b"edited")
+        self.assertEqual((local / "notes.md").read_bytes(), b"added")
+        self.assertEqual((target / "guide.md").read_bytes(), b"original")
+
+        # 새 카테고리의 마지막 관리 파일이 빠져도 사용자 파일은 보호한다.
+        shutil.rmtree(self.bundle / "rules/guides")
+        self.update_bundle("3.0")
+        sync(self.project, self.bundle, clean_orphans=True)
+        self.assertFalse((target / "guide.md").exists())
+        self.assertEqual((target / "local.md").read_bytes(), b"project")
 
     def test_orphan_directory_without_prompt(self):
         for clean in (None, True, False):

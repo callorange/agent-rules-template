@@ -43,8 +43,9 @@ class SyncTests(unittest.TestCase):
         agents = self.project / "AGENTS.md"
         instructions = agents.read_text(encoding="utf-8")
         headings = [line for line in instructions.splitlines() if line.startswith("#")]
-        guide = "guides/prompt-context-engineering.md"
-        self.assertIn(guide, instructions)
+        self.assertFalse((self.project / "guides").exists())
+        guide = "rules/guides/prompt-context-engineering.md"
+        self.assertIn(f"]({guide})", instructions)
         self.assertTrue((self.project / guide).is_file())
         links = set(re.findall(r"\]\(([^)]+)\)", instructions))
         for category in (self.project / "rules").iterdir():
@@ -117,10 +118,18 @@ class SyncTests(unittest.TestCase):
             (git.parent / link).resolve()
             for link in re.findall(r"\]\(([^)]+)\)", git.read_text(encoding="utf-8"))
         }
-        for relative in ("guides/branching-strategies.md", "rules/workflows/governance.md"):
+        for relative in ("rules/guides/branching-strategies.md", "rules/workflows/governance.md"):
             target = self.project / relative
             self.assertIn(target.resolve(), targets)
             self.assertTrue(target.is_file())
+
+    def test_install_leaves_project_guides_alone(self) -> None:
+        readme = self.project / "guides/README.md"
+        readme.parent.mkdir(parents=True)
+        readme.write_bytes(b"team guide\r\n")
+        sync(self.project, self.bundle)
+        self.assertEqual(readme.read_bytes(), b"team guide\r\n")
+        self.assertTrue((self.project / "rules/guides/README.md").is_file())
 
     def test_new_managed_path_collision_is_never_overwritten(self) -> None:
         raw = next(iter(self.metadata()["managed_files"]))

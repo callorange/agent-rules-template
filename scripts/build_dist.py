@@ -24,13 +24,12 @@ from agent_rules_template.scripts.common import (
 from agent_rules_template.scripts.sync import validate_bundle
 
 RULES_DIR = PROJECT_ROOT / "rules"
-GUIDES_DIR = PROJECT_ROOT / "guides"
 SKILLS_DIR = PROJECT_ROOT / "skills"
 SUBAGENTS_DIR = PROJECT_ROOT / "subagents"
 
 BUNDLE_DIR = PROJECT_ROOT / "agent_rules_template" / "bundle"
 
-RULE_CATEGORIES = ("architecture", "frameworks", "packaging", "styles", "workflows")
+RULE_CATEGORIES = ("architecture", "frameworks", "guides", "packaging", "styles", "workflows")
 REQUIRED_CORE_FILES = {
     "01-base.md",
     "02-workflow.md",
@@ -194,8 +193,6 @@ def copy_assets(bundle: Path) -> None:
     """공개 원본만 복사하고 저장소 내부의 .agents는 배포 대상에서 격리합니다."""
     for category in RULE_CATEGORIES:
         shutil.copytree(RULES_DIR / category, bundle / "rules" / category)
-    if GUIDES_DIR.exists():
-        shutil.copytree(GUIDES_DIR, bundle / "guides")
 
     for source, name in ((SKILLS_DIR, "skills"), (SUBAGENTS_DIR, "agents")):
         if not source.exists():
@@ -237,7 +234,7 @@ def _publish(staged: Path, target: Path) -> None:
 def build_dist(output_dir: Path | None = None) -> None:
     """대상과 같은 파일시스템에서 bundle을 완성하고 검증한 뒤 교체합니다."""
     validate_source_layout()
-    for source in (RULES_DIR, GUIDES_DIR, SKILLS_DIR, SUBAGENTS_DIR):
+    for source in (RULES_DIR, SKILLS_DIR, SUBAGENTS_DIR):
         for path in source.rglob("*"):
             relative = path.relative_to(source)
             if logical_path(relative) != relative.as_posix():

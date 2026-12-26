@@ -64,7 +64,7 @@ def _block(root: Path) -> str:
         "현재 작업 프로젝트에 .agent-rules-template.json과 Template managed AGENTS.md가 "
         "함께 있으면 프로젝트 설치본을 사용하고 이 전역 설치본은 중복 적용하지 않습니다.",
         f"그 외에는 작업 시작 시 다음 JSON 문자열이 나타내는 파일을 읽습니다: {location}",
-        "해당 AGENTS.md의 rules/, guides/, .agents/ 참조는 그 파일의 부모 디렉터리를 "
+        "해당 AGENTS.md의 rules/, .agents/ 참조는 그 파일의 부모 디렉터리를 "
         "기준으로 해석합니다. 프로젝트 문서 탐색과 검증 명령은 현재 작업 프로젝트가 기준입니다.",
         "프로젝트의 구체적인 지침과 설정을 우선합니다. 명시적인 개인 예외는 프로젝트 지침과 "
         "충돌하지 않는 범위에서 공용 기본값보다 우선합니다. "

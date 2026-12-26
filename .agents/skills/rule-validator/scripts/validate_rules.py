@@ -16,7 +16,6 @@ from urllib.parse import unquote
 ROOT_DIR = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT_DIR))
 RULES_DIR = ROOT_DIR / "rules"
-GUIDES_DIR = ROOT_DIR / "guides"
 SKILLS_DIR = ROOT_DIR / "skills"
 SUBAGENTS_DIR = ROOT_DIR / "subagents"
 BUNDLE_DIR = ROOT_DIR / "agent_rules_template" / "bundle"
@@ -258,7 +257,7 @@ def check_dist_metadata() -> list:
 def collect_source_markdown() -> list[Path]:
     """배포 원본과 루트 헌법의 Markdown 파일을 수집합니다."""
     files = []
-    for directory in (RULES_DIR, GUIDES_DIR, SKILLS_DIR, SUBAGENTS_DIR):
+    for directory in (RULES_DIR, SKILLS_DIR, SUBAGENTS_DIR):
         files.extend(directory.rglob("*.md"))
     root_agents = ROOT_DIR / "AGENTS.md"
     if root_agents.exists():

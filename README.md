@@ -2,7 +2,7 @@
 
 <a id="project-purpose"></a>
 
-신규·기존 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.12.0**입니다.
+신규·기존 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **6.0.0**입니다.
 
 에이전트가 프로젝트의 설정과 관례에 맞춰 전문 지식을 활용하도록 해, 사용자가 매번 지시하거나 직접 처리하는 일을 줄입니다.
 예를 들어 에이전트는 변경에 필요한 검증 명령을 프로젝트 설정에서 찾아 실행합니다. 작업 브랜치가 불분명하면 기존 관례를 조사한 뒤 근거와 선택지를 제시합니다.
@@ -143,7 +143,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 
 <a id="project-layout"></a>
 
-[공통 지침](rules/core/)은 하나의 `AGENTS.md`로 조립합니다. [작업별 절차](rules/workflows/)와 [기술별 규칙](rules/), [가이드](guides/)는 원본 경로를 유지하고, [공용 스킬](skills/)은 `.agents/skills/`에 설치합니다.
+[공통 지침](rules/core/)은 하나의 `AGENTS.md`로 조립합니다. [작업별 절차](rules/workflows/)와 [기술별 규칙](rules/), [선택형 가이드](rules/guides/)는 원본 경로를 유지하고, [공용 스킬](skills/)은 `.agents/skills/`에 설치합니다.
 이 저장소의 루트 `.agents/`는 유지보수 전용이며 `docs/`의 사용 안내도 소비 프로젝트에 설치되지 않습니다.
 
 - [브랜치와 통합 정책](AGENTS.md#브랜치와-통합)은 이 저장소에만 적용합니다. [버전 정책](AGENTS.md#5-배포-버전-정책)과 [변경 이력](CHANGELOG.md)도 확인하세요.

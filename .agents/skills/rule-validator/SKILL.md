@@ -5,7 +5,7 @@ description: agent-rules-template의 배포 원본을 build 전에 검사하고,
 
 # Rule Validator Skill
 
-이 스킬은 `rules/`, `guides/`, `skills/`, `subagents/` 원본과 배포 bundle의 기계적 무결성을 검증합니다. 파일을 편집할 때마다 반복하지 않고, 배포 대상 변경을 하나의 논리적 작업 단위로 마무리할 때 한 번 활성화합니다.
+이 스킬은 `rules/`(선택형 가이드 포함), `skills/`, `subagents/` 원본과 배포 bundle의 기계적 무결성을 검증합니다. 파일을 편집할 때마다 반복하지 않고, 배포 대상 변경을 하나의 논리적 작업 단위로 마무리할 때 한 번 활성화합니다.
 
 ---
 

@@ -45,6 +45,10 @@ class GlobalInstallTests(unittest.TestCase):
         self.run_global()
         self.run_global()
         instructions = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertFalse((self.root / "guides").exists())
+        prompt = "rules/guides/prompt-context-engineering.md"
+        self.assertIn(f"]({prompt})", instructions)
+        self.assertTrue((self.root / prompt).is_file())
         cli = "rules/architecture/cli.md"
         self.assertIn(f"]({cli})", instructions)
         self.assertTrue((self.root / cli).is_file())
@@ -63,7 +67,7 @@ class GlobalInstallTests(unittest.TestCase):
         self.assertTrue((release.parent / monorepo).is_file())
         self.assertIn("](governance.md)", release_text)
         git = self.root / "rules/workflows/git.md"
-        guide = "../../guides/branching-strategies.md"
+        guide = "../guides/branching-strategies.md"
         self.assertIn(f"]({guide})", git.read_text(encoding="utf-8"))
         self.assertTrue((git.parent / guide).is_file())
         for path in self.targets.values():
@@ -286,7 +290,7 @@ class GlobalInstallTests(unittest.TestCase):
         self.assertEqual(added.read_bytes(), b"added\n")
         self.assertIn(str(modified), output.getvalue())
         self.assertFalse((project / LOCAL_METADATA).exists())
-        self.assertFalse((project / "guides").exists())
+        self.assertFalse((project / "rules/guides").exists())
 
     def test_fresh_project_uninstall_is_repeatable_and_keeps_project_directory(self):
         project = self.home / "project"

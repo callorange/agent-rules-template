@@ -6,7 +6,6 @@ on:
       - main
     paths:
       - 'rules/**'
-      - 'guides/**'
       - 'skills/**'
       - 'subagents/**'
       - '.agents/skills/rule-validator/**'
@@ -23,7 +22,6 @@ on:
       - main
     paths:
       - 'rules/**'
-      - 'guides/**'
       - 'skills/**'
       - 'subagents/**'
       - '.agents/skills/rule-validator/**'
