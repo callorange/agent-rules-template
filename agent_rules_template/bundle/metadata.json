@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "0787905b27506c87910a94376835e3076854c8d81bf5b2d8305d703f84dab4da"
+    "sha256": "ac7b2eb06606a91020bd62f092c4c0fe9ad4493e31eb8ef5b9dd13e4a6cbfc30"
   },
   "managed_files": {
     ".agents/skills/agent-rules-feedback/SKILL.md": {
@@ -22,15 +22,7 @@
     },
     ".agents/skills/gitignore-generator/SKILL.md": {
       "type": "text",
-      "sha256": "5453778b3619e13a50a1ad0813c365aa023c61c544625abd832b46c85026a136"
-    },
-    ".agents/skills/gitignore-generator/scripts/gitignore.ps1": {
-      "type": "text",
-      "sha256": "1dbf46697cb395873e2c0805658afdfedcd2f078020e2a9f2d255b9ba4dad148"
-    },
-    ".agents/skills/gitignore-generator/scripts/gitignore.sh": {
-      "type": "text",
-      "sha256": "5dfe329287ebf17dfa51fd67a261bd939b469c2f470bc9e9ecb18fb6f2bd6ab3"
+      "sha256": "a9c2fc1fd5398574168ef4b7784d42b3289db553c31d8f036b2b211cca89d68c"
     },
     ".agents/skills/plan-refiner/SKILL.md": {
       "type": "text",

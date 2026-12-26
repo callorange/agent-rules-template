@@ -47,7 +47,8 @@
 | `rules/guides/` | 규칙·프롬프트·작업 계약·하네스 설계와 검토 또는 브랜치 전략 추천 시 선택적으로 참고하는 비규범적 자료 |
 | `skills/` | 배포용 공용 스킬 원본 |
 | `.agents/` | 이 저장소 전용 도구와 지침. 배포본에 복사하지 않음 |
-| `scripts/build_dist.py` | 배포 원본을 조립하는 빌드 스크립트 |
+| `pyproject.toml` | 패키지 버전, `agent-rules` 진입점과 `uv_build` 빌드 설정 |
+| `scripts/build_dist.py` | 규칙·가이드·스킬·서브에이전트 원본을 설치용 배포본으로 조립하는 스크립트 |
 | `agent_rules_template/bundle/` | 설치용 파일과 소유권 정보가 들어 있는 자동 생성 결과 |
 | `agent_rules_template/scripts/` | `agent-rules` CLI와 프로젝트·전역 설치, 업데이트, 제거 로직 |
 | `tests/` | 배포 계약, 설치 동작, 호환성 및 사용자 파일 보호 검증 |
@@ -80,7 +81,7 @@ CLI, 동기화, 마이그레이션, 소유권, 메타데이터, 설치·업데�
 | `patch` | 기존 계약과 규범적 동작을 유지하는 버그 수정, 오탈자·표현 명확화, 패키징·메타데이터 수정 |
 
 이 문서 하단의 `Version`을 기준으로 `pyproject.toml`, `README.md`, `CHANGELOG.md`를 같은 작업에서 갱신합니다.
-빌드 후 `agent_rules_template/bundle/metadata.json`의 `template_version`이 같은지 확인합니다.
+`python scripts/build_dist.py`로 배포본을 다시 생성한 뒤 `agent_rules_template/bundle/metadata.json`의 `template_version`이 같은지 확인합니다.
 
 ## 6. 검증 및 스킬 활용
 
@@ -93,9 +94,11 @@ CLI, 동기화, 마이그레이션, 소유권, 메타데이터, 설치·업데�
 
 ### 배포 원본과 생성 결과 검증
 
-저장소 문서만 변경하면 수정한 설명과 명령을 실제 동작에 대조하고, 문서 링크와 절 참조를 확인합니다. `README.md`와 `docs/`의 링크는 `python -m unittest tests.test_repository_docs -v`로 검사합니다. 배포 대상이 그대로라면 배포본을 다시 생성할 필요가 없습니다.
-규칙·가이드·스킬·서브에이전트 원본이나 배포본이 변경되면 [rule-validator 실행 흐름](.agents/skills/rule-validator/SKILL.md#실행-흐름)에 따라 검증합니다.
-코드·동기화·패키징 동작을 변경하면 관련 테스트와 빌드를 실행합니다. 전체 테스트 명령은 `python -m unittest discover -s tests -v`입니다.
+- 저장소 문서만 변경하면 수정한 설명과 명령을 실제 동작에 대조하고, 문서 링크와 절 참조를 확인합니다. `README.md`와 `docs/`의 링크는 `python -m unittest tests.test_repository_docs -v`로 검사합니다. 배포 대상이 그대로라면 배포본을 다시 생성할 필요가 없습니다.
+- 규칙·가이드·스킬·서브에이전트 원본이나 배포본이 변경되면 [rule-validator 실행 흐름](.agents/skills/rule-validator/SKILL.md#실행-흐름)에 따라 원본을 검사하고 배포본을 생성·검증합니다.
+- 코드·동기화·패키징 동작을 변경하면 관련 테스트와 빌드를 실행합니다. `python -m unittest tests.test_sync_agent_rules.WheelTests -v`는 임시 디렉터리에서 wheel을 빌드해 배포본 일치 여부와 CLI를 통한 프로젝트 설치·업데이트를 검증합니다. 전체 테스트(`python -m unittest discover -s tests -v`)에도 포함됩니다.
+
+wheel 파일이 필요하면 배포본이 최신인지 확인한 뒤 저장소 루트에서 `uv build --wheel`을 실행합니다. 이 명령은 배포본을 다시 생성하지 않고 CLI와 현재 `agent_rules_template/bundle/`을 묶어 `dist/`에 wheel만 생성합니다.
 
 ## 7. 소통·문서화·커밋 정책
 

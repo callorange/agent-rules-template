@@ -165,12 +165,12 @@
 
 ### .gitignore 템플릿 검색과 생성
 
-[gitignore-generator](../skills/gitignore-generator/SKILL.md)로 템플릿 목록만 조회하면 프로젝트 정보를 보내지 않습니다.
-제공된 스크립트로 생성할 때는 선택한 공개 템플릿 이름을 gitignore.io API에 전송합니다. 프로젝트명, 내부 경로, 파일 내용이나 비밀값은 보내지 않습니다.
-파일 작성만 요청한 경우에는 외부 전송 전에 대상과 키워드를 확인받거나 로컬에서 작성합니다. 이 API나 스킬을 통한 생성을 요청했거나 같은 범위의 전송을 이미 승인했다면 다시 묻지 않습니다.
+[gitignore-generator](../skills/gitignore-generator/SKILL.md)에 필요한 기술과 원하는 결과를 알려 주세요.
 
-공식 템플릿 이름을 직접 지정하려면 `-Exact`(PowerShell) 또는 `-e`(Bash)를 사용하세요. 생략하면 기존 별칭을 적용하므로 `react`는 `reactnative,node`로, `jetbrains`는 `jetbrains+all`로 변환됩니다.
-기존 `.gitignore`에서 계속 유지할 규칙은 관리 구역 밖에 두세요. 생성 스크립트를 다시 실행하면 관리 구역 안의 내용은 교체됩니다.
+- “gitignore.io에서 Python과 Django용 .gitignore 내용만 보여 줘.”
+- “gitignore.io로 이 프로젝트 루트에 .gitignore를 만들어 줘. 기존 규칙은 유지해.”
+
+목록 조회에는 프로젝트 정보를 보내지 않습니다. 생성할 때는 선택한 공개 템플릿 이름만 gitignore.io에 한 번에 전송합니다. 파일 작성만 요청했다면 전송 전에 대상과 이름을 확인받거나 로컬에서 작성합니다. 이 API나 스킬로 생성을 요청했거나 같은 범위의 전송을 승인했다면 다시 묻지 않습니다.
 
 <a id="feedback"></a>
 
