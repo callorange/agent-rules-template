@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.7.0",
+  "template_version": "5.8.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,9 +9,13 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "c675ec9047702c1c4d643d909aa4214d23619e7ab75360310d5fc82b6045407e"
+    "sha256": "5029f826989390a4014a669c63b5f04503efe36a4bd8f2be2bc1bd4bcef3f706"
   },
   "managed_files": {
+    ".agents/skills/dependency-update-advisor/SKILL.md": {
+      "type": "text",
+      "sha256": "1a554abd4f4dffdcd4176b8a7178462f9232381883cd8aca1dbe55d183142444"
+    },
     ".agents/skills/gitignore-generator/SKILL.md": {
       "type": "text",
       "sha256": "fb05c57d11fec00349ef720e1bd86551c6e612c28e2c36608d2eac6b69ffe23d"
@@ -50,7 +54,7 @@
     },
     "rules/architecture/backend-api.md": {
       "type": "text",
-      "sha256": "ee9daa9423fa57db53e19b0c74c6fea0efb352e3c50ce994a7b53b4c934ad7cb"
+      "sha256": "83a3791cb5c14a2df0a2a5d45e7916720abd16ba5eed406c3bcf0e84b4a2502a"
     },
     "rules/architecture/cli.md": {
       "type": "text",
@@ -66,7 +70,7 @@
     },
     "rules/architecture/library-package.md": {
       "type": "text",
-      "sha256": "fe707cf52c52689b403b602a0c70479a6daecc702d5d52eb35162e21a49bcc61"
+      "sha256": "e9f0b22c0d7999225d4fef1fe0ae7f1b3d4cbf5e1b68f6afc04de00c1b892b0c"
     },
     "rules/architecture/monorepo.md": {
       "type": "text",
@@ -122,11 +126,11 @@
     },
     "rules/packaging/package-npm.md": {
       "type": "text",
-      "sha256": "8194204015a09fd8d0d7e27722317370c6ac86f74fd0c9e1103be2c747f7cbc2"
+      "sha256": "d9c4349575ec0a3dcf8264b512dbf16f0647f1f81a1107163213ee9548df1c80"
     },
     "rules/packaging/package-python.md": {
       "type": "text",
-      "sha256": "54e0191491988c12422b7d5f5a5057d9189c1c1985f9d49bbdd24248d85c22f7"
+      "sha256": "fe687814fdc6e860fdda797122908061dd563fd7313ac3cb7c2df3ce01bb4ff3"
     },
     "rules/styles/cpp.md": {
       "type": "text",
@@ -172,9 +176,13 @@
       "type": "text",
       "sha256": "eefe9ba2267a525d177524ace9a72644b5cf2ff56d2855418e683dab9c059351"
     },
+    "rules/workflows/local-development.md": {
+      "type": "text",
+      "sha256": "d33d3690cdaae1b06ec80a7eafaf8fd1698a0bb848acefb7d86e4623113c3d43"
+    },
     "rules/workflows/release.md": {
       "type": "text",
-      "sha256": "44ab00187daffdd91014a5a54bc100d5cdd770e2047d394ccc0afe79732fa6ea"
+      "sha256": "18725a84c8ae44cab641b8f8fdc044cae133474ba9c19adcd9fe88f5ed98a136"
     }
   }
 }

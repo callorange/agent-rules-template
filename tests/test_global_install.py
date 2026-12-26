@@ -48,7 +48,10 @@ class GlobalInstallTests(unittest.TestCase):
         cli = "rules/architecture/cli.md"
         self.assertIn(f"]({cli})", instructions)
         self.assertTrue((self.root / cli).is_file())
-        for name in ("git", "release", "independent-review", "governance"):
+        advisor = ".agents/skills/dependency-update-advisor/SKILL.md"
+        self.assertIn(f"]({advisor})", instructions)
+        self.assertTrue((self.root / advisor).is_file())
+        for name in ("git", "release", "independent-review", "governance", "local-development"):
             relative = f"rules/workflows/{name}.md"
             self.assertIn(f"]({relative})", instructions)
             self.assertTrue((self.root / relative).is_file())

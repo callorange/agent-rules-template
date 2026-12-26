@@ -59,6 +59,10 @@ class SyncTests(unittest.TestCase):
         self.assertIn("rules/architecture/external-integration.md", links)
         self.assertIn("rules/architecture/cli.md", links)
         self.assertIn("rules/packaging/ci-cd.md", links)
+        advisor = ".agents/skills/dependency-update-advisor/SKILL.md"
+        self.assertIn(advisor, links)
+        self.assertIn(advisor, self.metadata()["managed_files"])
+        self.assertTrue((self.project / advisor).is_file())
         self.assertIn("#코드-문서화와-주석", links)
         self.assertIn("## 코드 문서화와 주석", headings)
         for path in [agents, *(self.project / "rules").rglob("*.md")]:
@@ -76,6 +80,7 @@ class SyncTests(unittest.TestCase):
         instructions = (self.project / "AGENTS.md").read_text(encoding="utf-8")
         managed = self.metadata()["managed_files"]
         for heading, name in (
+            ("## 작업별 규칙 선택 및 적용 기준", "local-development"),
             ("## 위험 기반 독립 검토", "independent-review"),
             ("## 커밋과 버전 관리", "release"),
             ("## 커밋과 버전 관리", "git"),
@@ -91,6 +96,12 @@ class SyncTests(unittest.TestCase):
                 self.assertIn(f"]({relative})", section)
                 self.assertIn(relative, managed)
                 self.assertTrue((self.project / relative).is_file())
+
+        release = self.project / "rules/workflows/release.md"
+        target = "../packaging/ci-cd.md#배포와-복구"
+        self.assertIn(f"]({target})", release.read_text(encoding="utf-8"))
+        ci = release.parent / target.split("#")[0]
+        self.assertIn("## 배포와 복구", ci.read_text(encoding="utf-8").splitlines())
 
         self.assertNotIn("branching-strategies.md", instructions)
         git = self.project / "rules/workflows/git.md"
