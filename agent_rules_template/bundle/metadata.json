@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "bc07afbf7cb5291f63671de34c9509b3a1934225ae9151517961de0f39cb6d6a"
+    "sha256": "a8768279afe84ddb0f21e33c6b97f4b49b5238ed77cc2b622b80142a2b1698d5"
   },
   "managed_files": {
     ".agents/skills/agent-rules-feedback/SKILL.md": {
