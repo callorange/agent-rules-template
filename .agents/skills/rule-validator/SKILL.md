@@ -29,6 +29,11 @@ python .agents/skills/rule-validator/scripts/validate_rules.py --post-build
 
 검증 후 검사 대상 원본이 다시 변경되면 pre-build부터 다시 실행합니다. post-build 오류만 수정했고 원본이 바뀌지 않았다면 필요한 build 또는 post-build 검사만 반복합니다.
 
+## 저장소 사용 안내 검증
+
+`README.md`와 `docs/`의 로컬 링크와 절 참조는 `python -m unittest tests.test_repository_docs -v`로 확인합니다.
+README가 배포 폴더도 참조하므로 `--pre-build`와 별도로 실행합니다. 전체 테스트에도 포함되며 안내 문서만 바꿀 때는 배포본을 다시 만들 필요가 없습니다.
+
 ## Source Preflight
 
 `--pre-build`는 bundle의 현재 상태와 무관하게 다음 원본 계약을 차단형으로 검사합니다.

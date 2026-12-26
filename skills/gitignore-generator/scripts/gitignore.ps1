@@ -17,6 +17,9 @@
 .PARAMETER List
     지원하는 템플릿 목록을 조회하여 콘솔에 출력.
 
+.PARAMETER Exact
+    별칭을 변환하지 않고 공식 템플릿 이름을 사용.
+
 .PARAMETER NoBackup
     기존 파일의 백업만 생략.
 
@@ -36,7 +39,9 @@ param (
 
     [switch]$List,
 
-    [switch]$NoBackup
+    [switch]$NoBackup,
+
+    [switch]$Exact
 )
 
 $ErrorActionPreference = "Stop"
@@ -68,14 +73,17 @@ $aliasMap = @{
 
 $targetList = $Targets.Split(',') | ForEach-Object {
     $t = $_.Trim().ToLowerInvariant()
-    if ($aliasMap.ContainsKey($t)) {
+    if (!$t) { return }
+    if ($t -eq 'list' -or $t -cnotmatch '^[a-z0-9_+~-][a-z0-9_+.~-]*$') {
+        throw "Invalid template name. Use -List to list templates."
+    }
+    if (!$Exact -and $aliasMap.ContainsKey($t)) {
         $aliasMap[$t]
     } else {
         $t
     }
 }
-$cleanTargets = ($targetList -join ",").Trim(',')
-
+$cleanTargets = $targetList -join ","
 if (!$cleanTargets) { throw "Missing template names" }
 
 function Test-OutputFile([string]$Path) {
@@ -155,7 +163,9 @@ if ($null -ne $length -and [long]($length -join '') -ne $response.RawContentStre
 }
 $body = (ConvertFrom-TemplateBytes $response.RawContentStream.ToArray()).TrimStart([char]0xFEFF)
 if ([string]::IsNullOrWhiteSpace($body) -or $body.Contains("#!! ERROR:") -or
-    $body -match '^\s*<(?:!doctype\s+html|html)\b' -or
+    ($response.Headers['Content-Type'] -join '') -match '^(text/html|application/(xhtml\+xml|([\w.-]+\+)?json))([;\s]|$)' -or
+    $body -match '(?s)^\s*(<!--.*-->\s*)?<(!doctype\s+)?html\b' -or
+    $body -match '^\s*\{\s*"(errors?|message)"\s*:' -or
     $body -cmatch $startPattern -or $body -cmatch $endPattern) {
     throw "Invalid gitignore.io response"
 }

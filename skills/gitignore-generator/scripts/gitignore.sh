@@ -10,22 +10,25 @@ TARGETS=""
 OUTPUT_FILE=".gitignore"
 SHOW_LIST=0
 NO_BACKUP=0
+EXACT=0
 
 usage() {
-    echo "Usage: $0 [-t targets] [-o output_file] [-l] [-n]"
+    echo "Usage: $0 [-t targets] [-o output_file] [-l] [-n] [-e]"
     echo "  -t targets     Comma-separated gitignore.io targets (e.g. 'python,vscode,windows')"
     echo "  -o output      Output file path (default: .gitignore)"
     echo "  -l             List available gitignore.io templates"
     echo "  -n             No backup"
+    echo "  -e             Use official template names without expanding aliases"
     exit 1
 }
 
-while getopts "t:o:ln" opt; do
+while getopts "t:o:lne" opt; do
     case "$opt" in
         t) TARGETS="$OPTARG" ;;
         o) OUTPUT_FILE="$OPTARG" ;;
         l) SHOW_LIST=1 ;;
         n) NO_BACKUP=1 ;;
+        e) EXACT=1 ;;
         *) usage ;;
     esac
 done
@@ -48,14 +51,20 @@ IFS=',' read -ra keys <<< "$TARGETS"
 CLEAN_TARGETS=""
 for key in "${keys[@]}"; do
     key=$(printf '%s' "$key" | LC_ALL=C tr '[:upper:]' '[:lower:]' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-    case "$key" in
-        vscode) key=visualstudiocode ;;
-        mac) key=macos ;;
-        py) key=python ;;
-        dotnet) key=dotnetcore ;;
-        react) key=reactnative,node ;;
-        jetbrains) key=jetbrains+all ;;
-    esac
+    [[ -n "$key" ]] || continue
+    # 경로에 안전한 문자만 허용한다. +는 c++처럼 이름의 일부다.
+    [[ "$key" =~ ^[a-z0-9_+~-][a-z0-9_+.~-]*$ && "$key" != list ]] ||
+        fail "Invalid template name. Use -l to list templates."
+    if (( ! EXACT )); then
+        case "$key" in
+            vscode) key=visualstudiocode ;;
+            mac) key=macos ;;
+            py) key=python ;;
+            dotnet) key=dotnetcore ;;
+            react) key=reactnative,node ;;
+            jetbrains) key=jetbrains+all ;;
+        esac
+    fi
     CLEAN_TARGETS="${CLEAN_TARGETS}${CLEAN_TARGETS:+,}$key"
 done
 [[ -n "$CLEAN_TARGETS" ]] || usage
@@ -137,16 +146,21 @@ if [[ -f "$OUTPUT_FILE" ]]; then
 fi
 split_original
 
-status=$(curl -q -fgsS --max-time 10 --output "$work/response" --write-out '%{http_code}' "$API/$CLEAN_TARGETS") ||
+status=$(curl -q -fgsS --max-time 10 --output "$work/response" --write-out '%{http_code}:%{content_type}' "$API/$CLEAN_TARGETS") ||
     fail "Template download failed"
-[[ "$status" == 200 ]] || fail "Unexpected HTTP status: $status"
+[[ "$status" == 200:* ]] || fail "Unexpected HTTP status: ${status%%:*}"
+media='^(text/html|application/(xhtml\+xml|([[:alnum:]._-]+\+)?json))([;[:space:]]|$)'
+if (shopt -s nocasematch; [[ "${status#*:}" =~ $media ]]); then
+    fail "Unexpected response type"
+fi
 read_text "$work/response"
 while [[ "$text" == $'\xef\xbb\xbf'* ]]; do text=${text#$'\xef\xbb\xbf'}; done
 response=${text//$'\r\n'/$'\n'}
 [[ -n "${response//[[:space:]]/}" && "$response" != *"#!! ERROR:"* ]] || fail "Invalid gitignore.io response"
-html='^[[:space:]]*<(!doctype[[:space:]]+)?html([[:space:]>]|$)'
-if (shopt -s nocasematch; [[ "$response" =~ $html ]]); then
-    fail "Unexpected HTML response"
+html='^[[:space:]]*(<!--.*-->[[:space:]]*)?<(!doctype[[:space:]]+)?html([^[:alnum:]_]|$)'
+json_error='^[[:space:]]*\{[[:space:]]*"(errors?|message)"[[:space:]]*:'
+if (shopt -s nocasematch; [[ "$response" =~ $html || "$response" =~ $json_error ]]); then
+    fail "Unexpected HTML or JSON response"
 fi
 for marker in "$MARKER_START" "$MARKER_END"; do
     [[ $'\n'$response$'\n' != *$'\n'"$marker"$'\n'* ]] || fail "Unexpected marker in response"

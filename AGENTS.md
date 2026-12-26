@@ -92,7 +92,7 @@ CLI, 동기화, 마이그레이션, 소유권, 메타데이터, 설치·업데�
 
 ### 배포 원본과 생성 결과 검증
 
-저장소 문서만 변경하면 수정한 설명과 명령을 실제 동작에 대조하고, 문서 링크와 절 참조를 확인합니다. 배포 대상이 그대로라면 배포본을 다시 생성할 필요가 없습니다.
+저장소 문서만 변경하면 수정한 설명과 명령을 실제 동작에 대조하고, 문서 링크와 절 참조를 확인합니다. `README.md`와 `docs/`의 링크는 `python -m unittest tests.test_repository_docs -v`로 검사합니다. 배포 대상이 그대로라면 배포본을 다시 생성할 필요가 없습니다.
 규칙·가이드·스킬·서브에이전트 원본이나 배포본이 변경되면 [rule-validator 실행 흐름](.agents/skills/rule-validator/SKILL.md#실행-흐름)에 따라 검증합니다.
 코드·동기화·패키징 동작을 변경하면 관련 테스트와 빌드를 실행합니다. 전체 테스트 명령은 `python -m unittest discover -s tests -v`입니다.
 
@@ -112,7 +112,7 @@ CLI, 동기화, 마이그레이션, 소유권, 메타데이터, 설치·업데�
 - **작업 시작** — 수정 전에 현재 브랜치와 스테이징·작업 트리 상태를 확인합니다. 읽기 전용 조사에는 브랜치를 만들지 않고, 같은 목적의 작업을 이어갈 때는 기존 작업 브랜치를 사용합니다. 사용자 변경이 섞이거나 사라질 위험이 있으면 전환 전에 안전한 분리 방법을 확인합니다.
 - **분기** — 새 작업은 로컬·원격 `main`의 차이를 확인하고 최신 `main`에서 목적별로 짧게 유지할 브랜치를 만듭니다. `main`에 직접 커밋하지 않습니다. 이름은 `<type>/<short-description>` 형식으로 영문 소문자와 숫자를 쓰고 단어는 하이픈으로 잇습니다. 예를 들어 `docs/repository-workflow`, `fix/install-conflict`처럼 짓습니다.
 - **Push와 Pull Request** — 작업 브랜치를 push하거나 PR을 열기 전에 원격 `main`과 비교합니다. 다른 작업의 미반영 커밋이 섞여 있으면 해당 작업이 반영될 때까지 push와 PR 생성을 보류합니다. PR은 `main`을 대상으로 열고 목적, 영향과 호환성, 검증 결과와 미검증 범위를 적습니다. 한 목적에 필요한 논리적 커밋은 여러 개일 수 있습니다.
-- **통합 전 검증** — [배포 검증](.github/workflows/validate-distribution.yml)과 [런타임 호환성 검사](.github/workflows/runtime-compatibility.yml) 중 변경 경로에 해당하는 검사가 모두 최신 변경에서 통과한 뒤 병합합니다. 경로 필터에 따른 제외와 달리, 실행 대상인 검사가 누락되거나 건너뛰어진 경우에는 통과로 간주하지 않습니다.
+- **통합 전 검증** — [사용 안내 문서 검사](.github/workflows/validate-docs.yml), [배포 검증](.github/workflows/validate-distribution.yml), [런타임 호환성 검사](.github/workflows/runtime-compatibility.yml) 중 변경 경로에 해당하는 검사가 모두 최신 변경에서 통과한 뒤 병합합니다. 경로 필터에 따른 제외와 달리, 실행 대상인 검사가 누락되거나 건너뛰어진 경우에는 통과로 간주하지 않습니다.
 - **병합 방식** — 작업 브랜치의 개별 커밋과 분기·병합 지점이 이력에 남도록 `--no-ff`를 기본으로 합니다. GitHub PR에서는 **Create a merge commit**을 선택합니다. 저장소 설정으로 이 방식이 불가능하면 병합 전에 사용자에게 대안을 확인합니다. Rebase and merge와 Squash and merge는 사용자가 요청하거나 승인한 경우에만 사용합니다.
 - **병합 후 정리** — PR 병합 상태와 원격 `main`에 반영된 변경을 대조합니다. Rebase·Squash로 병합했다면 커밋 ID가 달라질 수 있습니다. 로컬 `main` 동기화에는 `git pull --ff-only`를 사용해 추가 병합 커밋을 만들지 않습니다. 미병합 작업이나 사용자 변경이 없는지 확인한 뒤 작업 브랜치를 정리합니다.
 
@@ -120,4 +120,4 @@ CLI, 동기화, 마이그레이션, 소유권, 메타데이터, 설치·업데�
 
 ---
 
-**Version**: 5.11.3 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness
+**Version**: 5.12.0 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness
