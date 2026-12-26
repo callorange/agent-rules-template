@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.6.0",
+  "template_version": "5.7.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "a9078573a14336c720e4461f90c06dcfe8a8a1171846e8fa7032baa76c39bfca"
+    "sha256": "c675ec9047702c1c4d643d909aa4214d23619e7ab75360310d5fc82b6045407e"
   },
   "managed_files": {
     ".agents/skills/gitignore-generator/SKILL.md": {
@@ -51,6 +51,10 @@
     "rules/architecture/backend-api.md": {
       "type": "text",
       "sha256": "ee9daa9423fa57db53e19b0c74c6fea0efb352e3c50ce994a7b53b4c934ad7cb"
+    },
+    "rules/architecture/cli.md": {
+      "type": "text",
+      "sha256": "045a268f9d35c5445cc5658161040432e74aeaf5b007d83c8dbcc706119c79e7"
     },
     "rules/architecture/database-orm.md": {
       "type": "text",

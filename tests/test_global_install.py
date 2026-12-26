@@ -45,6 +45,9 @@ class GlobalInstallTests(unittest.TestCase):
         self.run_global()
         self.run_global()
         instructions = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        cli = "rules/architecture/cli.md"
+        self.assertIn(f"]({cli})", instructions)
+        self.assertTrue((self.root / cli).is_file())
         for name in ("git", "release", "independent-review", "governance"):
             relative = f"rules/workflows/{name}.md"
             self.assertIn(f"]({relative})", instructions)
