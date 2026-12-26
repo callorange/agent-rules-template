@@ -117,4 +117,4 @@ CLI, 동기화, 마이그레이션, 소유권, 메타데이터, 설치·업데�
 
 ---
 
-**Version**: 5.11.0 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness
+**Version**: 5.11.1 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness
