@@ -2,7 +2,7 @@
 
 <a id="project-purpose"></a>
 
-새 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.3.0**입니다.
+새 프로젝트에 AI 에이전트의 공통 작업 규칙을 설치하고 업데이트하는 템플릿입니다. 현재 버전은 **5.4.0**입니다.
 
 `AGENTS.md`에 작업 권한, 사용자 파일 보호, 검증과 보고의 기본 원칙을 담습니다.
 언어·프레임워크별 규칙은 관련 작업에만 적용하고, 프로젝트 고유 설정은 `Project Rules`에 작성합니다.
@@ -37,7 +37,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 | --- | --- |
 | `AGENTS.md` | 공통 규칙과 프로젝트 고유 지침 |
 | `rules/` | 언어, 프레임워크, 아키텍처, 패키징별 규칙 |
-| `guides/` | 규칙과 작업 지침을 설계할 때 선택적으로 읽는 자료 |
+| `guides/` | 작업 지침 설계와 브랜치 전략 추천에 필요한 선택형 자료 |
 | `.agents/skills/` | 공용 스킬 |
 | `.agent-rules-template.json` | 다음 업데이트와 제거에 쓰는 설치 기록 |
 
@@ -58,6 +58,12 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 초기 설정이나 정비가 필요하면 에이전트에게 다음처럼 요청하세요. [project-governance](skills/project-governance/SKILL.md)는 일반 개발 작업에는 자동 적용되지 않습니다.
 
 > project-governance로 기존 문서와 설정을 검토하고, 문서 구조를 유지하면서 Project Rules에 핵심 지침과 작업별 참조 조건을 정리해 줘.
+
+### 브랜치 관리
+
+기존 브랜치 정책이 있으면 그 정책을 따릅니다. 작업 브랜치나 병합 대상을 결정할 때 기준이 불분명하면 에이전트가 기존 관례를 조사하고 사용자에게 확인합니다.
+관례를 파악하기 어렵거나 다른 방식을 추천받고 싶을 때만 [브랜치 전략 선택 가이드](guides/branching-strategies.md)를 참고합니다.
+프로젝트 정책으로 확정한 내용은 기존 규약이나 `Project Rules`에 기록하고, 이번 작업에만 적용할 선택은 저장하지 않습니다.
 
 ### 작성 예시
 
@@ -213,7 +219,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 | --- | --- |
 | [rules/core/](rules/core/) | 공통 지침을 하나의 `AGENTS.md`로 병합 |
 | [rules/](rules/)의 기술별 디렉터리 | `rules/`에 배치하고 작업에 따라 선택 |
-| [guides/](guides/) | `guides/`에 배치하는 선택형 설계 참고 자료 |
+| [guides/](guides/) | `guides/`에 배치하는 작업별 참고 자료 |
 | [skills/](skills/) | `.agents/skills/`에 배치하는 공용 스킬 |
 
 이 저장소의 루트 `.agents/`는 유지보수 전용입니다. 설치 도구는 [빌드 스크립트](scripts/build_dist.py)가 조립한 [배포본](agent_rules_template/bundle/)을 사용합니다.

@@ -43,9 +43,10 @@ class SyncTests(unittest.TestCase):
         agents = self.project / "AGENTS.md"
         instructions = agents.read_text(encoding="utf-8")
         headings = [line for line in instructions.splitlines() if line.startswith("#")]
-        guide = "guides/prompt-context-engineering.md"
-        self.assertIn(guide, instructions)
-        self.assertTrue((self.project / guide).is_file())
+        for guide in ("guides/prompt-context-engineering.md", "guides/branching-strategies.md"):
+            with self.subTest(guide=guide):
+                self.assertIn(guide, instructions)
+                self.assertTrue((self.project / guide).is_file())
         links = set(re.findall(r"\]\(([^)]+)\)", instructions))
         for category in (self.project / "rules").iterdir():
             if category.is_dir():

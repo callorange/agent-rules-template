@@ -5,6 +5,12 @@
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-12-26
+
+### Added
+- 작업 브랜치와 병합 대상을 정할 때 기존 정책을 따르고, 불명확한 운영 관례는 사용자에게 확인한 뒤 프로젝트 정책으로 확정한 내용만 기록하도록 공통 규칙을 추가했습니다.
+- 브랜치 전략 추천이 필요할 때 GitHub Flow, Git Flow, GitLab Flow, Trunk-Based Development와 그 변형을 비교할 수 있는 [선택 가이드](guides/branching-strategies.md)를 추가했습니다.
+
 ## [5.3.0] - 2026-12-25
 
 ### Changed

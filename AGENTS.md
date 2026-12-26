@@ -25,7 +25,7 @@
 | --- | --- |
 | `rules/core/` | 배포용 `AGENTS.md`에 병합되는 공통 지침 |
 | `rules/styles/`, `rules/frameworks/`, `rules/architecture/`, `rules/packaging/` | 작업에 따라 적용하는 언어·프레임워크·아키텍처·패키징 규칙 |
-| `guides/` | 규칙·프롬프트·작업 계약·하네스 설계와 검토에만 선택적으로 참고하는 비규범적 자료 |
+| `guides/` | 규칙·프롬프트·작업 계약·하네스 설계와 검토 또는 브랜치 전략 추천 시 선택적으로 참고하는 비규범적 자료 |
 | `skills/` | 배포용 공용 스킬 원본 |
 | `.agents/` | 이 저장소 전용 도구와 지침. 배포본에 복사하지 않음 |
 | `scripts/build_dist.py` | 배포 원본을 조립하는 빌드 스크립트 |
@@ -87,4 +87,4 @@ CLI, 동기화, 마이그레이션, 소유권, 메타데이터, 설치·업데�
 
 ---
 
-**Version**: 5.3.0 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness
+**Version**: 5.4.0 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness

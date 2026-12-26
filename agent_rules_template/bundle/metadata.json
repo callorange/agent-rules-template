@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.3.0",
+  "template_version": "5.4.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "3f25fbb8fbca4a89050445c111cdd60dc1d787ad7a20c4ca8299ceddf79fbe52"
+    "sha256": "dfde83cf9b1100513ea8b07cc20c0f60737e820dbc2f430d13ef34f239128c21"
   },
   "managed_files": {
     ".agents/skills/gitignore-generator/SKILL.md": {
@@ -34,7 +34,11 @@
     },
     "guides/README.md": {
       "type": "text",
-      "sha256": "9097c615cfbb06f2fc550d30926fd0719c36e16ff7bd0ec5aa46c30107a5adc2"
+      "sha256": "03af0e30026ac07aba0fa26268f5e1bc2249703326c929600447c30e9a5f2c47"
+    },
+    "guides/branching-strategies.md": {
+      "type": "text",
+      "sha256": "c652df5e185e921c47a4c7c748b3748bbcc993e98d08222775264152bc7ed8db"
     },
     "guides/prompt-context-engineering.md": {
       "type": "text",
