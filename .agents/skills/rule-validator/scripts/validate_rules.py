@@ -7,7 +7,10 @@ import io
 import re
 import sys
 import tempfile
+from collections.abc import Iterator
+from html import unescape
 from pathlib import Path
+from urllib.parse import unquote
 
 # 프로젝트 루트 디렉터리 설정 (.agents/skills/rule-validator/scripts/ -> 프로젝트 루트)
 ROOT_DIR = Path(__file__).resolve().parents[4]
@@ -29,23 +32,87 @@ FORBIDDEN_PATTERNS = [
 ]
 
 LINK_PATTERN = re.compile(r"\[[^\]]+\]\(\s*(<[^>]+>|[^\s)]+)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
-CODE_BLOCK = re.compile(r"```.*?```", re.DOTALL)
-INLINE_CODE = re.compile(r"`[^`\n]+`")
+INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)")
+FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
+HEADING = re.compile(r"^ {0,3}#{1,6}[ \t]+(.+)")
+HTML_ID = re.compile(r"""<[a-z][\w:-]*\b[^>]*?\s+id\s*=\s*(["'])([^"']+)\1""", re.I)
+
+
+def _visible_lines(content: str) -> Iterator[tuple[int, str]]:
+    """코드 펜스 안의 예시는 제외하고 원본 줄 번호를 유지합니다."""
+    fence = ""
+    for number, line in enumerate(content.splitlines(), 1):
+        marker = FENCE.match(line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
+                fence = ""
+        elif marker and (marker[1][0] == "~" or "`" not in line[marker.end():]):
+            fence = marker[1]
+        else:
+            yield number, line
+
+
+def _heading_text(title: str) -> str:
+    """인라인 코드의 식별자와 태그 예시는 일반 텍스트로 보존합니다."""
+    def plain(text: str) -> str:
+        text = re.sub(r"<[^>]+>", "", text)
+        text = re.sub(r"(?<!\w)(_+)(.+?)\1(?!\w)", r"\2", text)
+        return unescape(text)
+
+    title = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", title)
+    parts = []
+    start = 0
+    for code in INLINE_CODE.finditer(title):
+        parts.extend((plain(title[start:code.start()]), code[2]))
+        start = code.end()
+    parts.append(plain(title[start:]))
+    return "".join(parts)
+
+
+def _section_ids(lines: list[tuple[int, str]]) -> set[str]:
+    """프로젝트에서 쓰는 Markdown 제목과 명시적 HTML id를 수집합니다."""
+    headings = set()
+    explicit = set()
+    for _, line in lines:
+        explicit.update(m[2] for m in HTML_ID.finditer(INLINE_CODE.sub(" ", line)))
+        heading = HEADING.match(line)
+        if not heading:
+            continue
+        title = re.sub(r"\s+#+\s*$", "", heading[1]).strip()
+        base = re.sub(r"[^\w -]", "", _heading_text(title).lower()).replace(" ", "-")
+        anchor = base
+        suffix = 0
+        while anchor in headings:
+            suffix += 1
+            anchor = f"{base}-{suffix}"
+        headings.add(anchor)
+    return headings | explicit
 
 
 def check_markdown_files(files: list[Path]) -> list[str]:
     """파일별로 한 번 읽고 원본 줄 번호를 유지하며 예시 코드를 제외합니다."""
     errors = []
-    for path in files:
+    sections: dict[Path, set[str] | None] = {}
+    references = []
+
+    def read_document(path: Path, *, check_body: bool) -> None:
+        if path in sections:
+            return
+        sections[path] = None
         relative = path.relative_to(ROOT_DIR)
         try:
             content = path.read_text(encoding="utf-8")
         except UnicodeDecodeError as error:
             errors.append(f"[{relative}] UTF-8 인코딩 오류: {error}")
-            continue
+            return
         except OSError as error:
             errors.append(f"[{relative}] 파일 읽기 실패: {error}")
-            continue
+            return
+
+        lines = list(_visible_lines(content))
+        sections[path] = _section_ids(lines)
+        if not check_body:
+            return
 
         if (
             path.name == "SKILL.md"
@@ -57,25 +124,36 @@ def check_markdown_files(files: list[Path]) -> list[str]:
             except ValueError as error:
                 errors.append(str(error))
 
-        visible = CODE_BLOCK.sub(lambda match: "\n" * match[0].count("\n"), content)
-        for number, line in enumerate(visible.splitlines(), 1):
+        for number, line in lines:
             line = INLINE_CODE.sub(" ", line)
             for pattern, label in FORBIDDEN_PATTERNS:
                 if pattern.search(line):
                     errors.append(f"[{relative}:{number}] 금지된 생략 표현 발견: '{label}'")
             for match in LINK_PATTERN.finditer(line):
                 target = match[1].strip().strip("<>")
-                if target.startswith(("http://", "https://", "mailto:", "#", "file:")):
+                if target.lower().startswith(("http://", "https://", "mailto:", "file:", "//")):
                     continue
-                location = target.partition("#")[0]
-                if not location:
-                    continue
+                location, _, fragment = target.partition("#")
                 try:
-                    destination = (path.parent / location).resolve()
+                    destination = (path.parent / location).resolve() if location else path
                     if not destination.exists():
                         errors.append(f"[{relative}:{number}] 깨진 링크: {target} ({destination})")
+                    elif fragment and destination.suffix.lower() == ".md" and destination.is_file():
+                        if destination.is_relative_to(ROOT_DIR):
+                            references.append((relative, number, target, destination, unquote(fragment)))
+                        else:
+                            errors.append(f"[{relative}:{number}] 저장소 밖의 절 참조: {target}")
                 except (OSError, RuntimeError, ValueError) as error:
                     errors.append(f"[{relative}:{number}] 링크 확인 실패: {target} ({error})")
+
+    # 검사 순서와 무관하게 대상 문서의 인덱스를 재사용합니다.
+    for path in files:
+        read_document(path, check_body=True)
+    for relative, number, target, destination, fragment in references:
+        read_document(destination, check_body=False)
+        anchors = sections[destination]
+        if anchors is not None and fragment not in anchors:
+            errors.append(f"[{relative}:{number}] 대상 절을 찾을 수 없습니다: {target}")
     return errors
 
 

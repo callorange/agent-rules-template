@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import quote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,6 +67,72 @@ class RuleValidatorTests(unittest.TestCase):
             self.assertEqual(len(errors), 2)
             self.assertIn("UTF-8", errors[0])
             self.assertIn("missing.md", errors[1])
+
+    def test_section_links_survive_core_merge_and_detect_renamed_heading(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as raw:
+            root = Path(raw)
+            target = root / "library-package.md"
+            target.write_text("## 의존성 관리\n", encoding="utf-8")
+            sources = [root / f"package-{name}.md" for name in ("npm", "python")]
+            link = "[관리](library-package.md#의존성-관리)\n"
+            for source in sources:
+                source.write_text("# 안내\n" + link, encoding="utf-8")
+            merged = root / "AGENTS.md"
+            merged.write_text(link.replace("library-package.md", "") + "## 의존성 관리\n", encoding="utf-8")
+            files = [*sources, merged, target]
+            self.assertEqual(VALIDATOR.check_markdown_files(files), [])
+            target.write_text("## 의존성 관리와 검증\n", encoding="utf-8")
+            merged.write_text("[관리](#의존성-관리)\n## 의존성 관리와 검증\n", encoding="utf-8")
+            errors = VALIDATOR.check_markdown_files(files)
+            self.assertEqual(len(errors), 3)
+            for location in ("package-npm.md:2", "package-python.md:2", "AGENTS.md:1"):
+                self.assertTrue(any(location in error and "#의존성-관리" in error for error in errors))
+
+    def test_section_ids_and_examples(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as raw:
+            doc = Path(raw) / "guide.md"
+            doc.write_text(
+                "# **API**와 `Git` 사용법!\n## 범위\n## 범위\n<a id=\"CustomID\"></a>\n"
+                f"[제목](#{quote('api와-git-사용법')}) [둘째](#범위-1) [명시](#CustomID)\n"
+                "~~~md\n# example\n[예제](#bad)\n~~~\n"
+                "`<a id='fake'>` `[예제](#bad)` [외부](https://example.org/#skip)\n"
+                "[없음](#범위-2) [없음](#example) [없음](#fake) [없음](#customid)\n",
+                encoding="utf-8",
+            )
+            errors = VALIDATOR.check_markdown_files([doc])
+            self.assertEqual(len(errors), 4, errors)
+            for fragment in ("#범위-2", "#example", "#fake", "#customid"):
+                self.assertTrue(any("guide.md:11]" in e and fragment in e for e in errors))
+
+    def test_code_examples_do_not_hide_following_checks_or_change_heading_text(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as raw:
+            doc = Path(raw) / "guide.md"
+            doc.write_text(
+                "# `__init__`\n## `<name>`\n[valid](#__init__) [valid](#name)\n"
+                "1. Example\n\n    ```md\n    [example](dummy.md)\n    ```\n\n"
+                "```[example](dummy.md)```\n[real](missing.md)\n... (중략) ...\n[broken](#init)\n",
+                encoding="utf-8",
+            )
+            errors = VALIDATOR.check_markdown_files([doc])
+            self.assertEqual(len(errors), 3, errors)
+            for number in (11, 12, 13):
+                self.assertTrue(any(f"guide.md:{number}]" in error for error in errors))
+
+    def test_section_targets_are_read_once_and_bad_targets_reported_once(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as raw:
+            root = Path(raw)
+            doc = root / "index.md"
+            other = root / "other.md"
+            other.write_text("## One\n## Two\n", encoding="utf-8")
+            doc.write_text("[a](other.md#one) [b](other.md#two)\n", encoding="utf-8")
+            for files in ([doc], [doc, other], [other, doc]):
+                with patch.object(Path, "read_text", autospec=True, side_effect=Path.read_text) as read:
+                    self.assertEqual(VALIDATOR.check_markdown_files(files), [])
+                    self.assertCountEqual([call.args[0] for call in read.call_args_list], [doc, other])
+            other.write_bytes(b"\xff")
+            errors = VALIDATOR.check_markdown_files([doc, other])
+            self.assertEqual(len(errors), 1)
+            self.assertIn("UTF-8", errors[0])
 
     def test_version_coherence_reports_each_mismatched_source(self):
         with tempfile.TemporaryDirectory(prefix=".validator-version-", dir=ROOT) as raw:

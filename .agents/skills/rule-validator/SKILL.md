@@ -36,7 +36,7 @@ python .agents/skills/rule-validator/scripts/validate_rules.py --post-build
 - 필수 Core 모듈과 배포 rule category
 - UTF-8 인코딩과 금지된 생략 표현
 - public skill과 subagent의 YAML frontmatter
-- 원본 Markdown 상대 링크
+- 원본 Markdown 상대 링크와 같은 문서·다른 문서의 절 참조
 - `AGENTS.md`, `pyproject.toml`, `README.md`, `CHANGELOG.md`의 version 정합성
 
 ## Artifact Verification
@@ -47,6 +47,10 @@ python .agents/skills/rule-validator/scripts/validate_rules.py --post-build
 - bundle metadata와 managed file hash 계약
 - bundle metadata의 version 정합성
 - 임시 canonical build와 현재 bundle의 파일 집합 및 byte 내용 일치
+
+원본과 배포본에서 로컬 Markdown 링크의 `#` 뒤 식별자를 대상 문서의 제목 또는 명시적인 HTML `id`와 대조합니다.
+`#`으로 시작하는 Markdown 제목은 영문 소문자, 공백 대신 하이픈, 중복 시 `-1`부터 붙는 번호를 기준으로 확인합니다.
+코드 펜스와 인라인 코드의 예시는 제외합니다. 복잡한 제목은 명시적인 앵커를 사용하고 외부 URL은 조회하지 않습니다.
 
 인자 없이 실행하면 호환성을 위해 source와 artifact를 모두 검사합니다. 일반 유지보수 흐름에서는 시점이 명확한 `--pre-build`와 `--post-build`를 사용합니다.
 
