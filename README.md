@@ -104,7 +104,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 | [plan-refiner](skills/plan-refiner/SKILL.md) | “지금 세운 마이그레이션 계획의 근거와 검증 방법을 보완해 줘.” |
 | [dependency-update-advisor](skills/dependency-update-advisor/SKILL.md) | “이번 보안 공지가 우리 배포 버전에 영향을 주는지 읽기 전용으로 점검해 줘.” |
 | [agent-rules-feedback](skills/agent-rules-feedback/SKILL.md) | “방금 겪은 템플릿 설치 오류를 원본 저장소의 버그 보고 양식에 맞춰 초안만 작성해 줘.” |
-| [gitignore-generator](skills/gitignore-generator/SKILL.md) | “gitignore.io에서 Python과 PyCharm에 쓸 수 있는 템플릿 이름만 찾아 줘.” |
+| [gitignore-generator](skills/gitignore-generator/SKILL.md) | “gitignore.io에서 Python과 Django용 .gitignore 내용만 보여 줘.” |
 
 [스킬 활용 안내](docs/usage.md#shared-skills)에서 점검과 실제 변경, 외부 전송의 승인 범위를 확인하세요.
 
