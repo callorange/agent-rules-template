@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "ac7b2eb06606a91020bd62f092c4c0fe9ad4493e31eb8ef5b9dd13e4a6cbfc30"
+    "sha256": "e936e70c44018327bd2f595e9e8714d3e199c5bbff459312de8e5b56fdc89a32"
   },
   "managed_files": {
     ".agents/skills/agent-rules-feedback/SKILL.md": {
@@ -22,7 +22,7 @@
     },
     ".agents/skills/gitignore-generator/SKILL.md": {
       "type": "text",
-      "sha256": "a9c2fc1fd5398574168ef4b7784d42b3289db553c31d8f036b2b211cca89d68c"
+      "sha256": "499e82fb24f2ac8f72555654146960ef1d2157a8bf22f2623f4cb6ca6abedc77"
     },
     ".agents/skills/plan-refiner/SKILL.md": {
       "type": "text",

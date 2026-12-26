@@ -12,15 +12,15 @@
 
 ### Changed
 - **호환성 변경** — 선택형 가이드를 `guides/`에서 `rules/guides/`로 옮겼습니다. 프로젝트 문서와 `Project Rules`에서 직접 연결한 경로를 갱신하세요. `AGENTS.md`에서 프롬프트 설계 가이드를 바로 열 수 있으며, 브랜치 전략 추천 조건은 계속 Git 작업 절차에서 확인합니다.
-- 기본 업데이트는 기존 `guides/`의 사용자 추가·수정 파일을 보존합니다. `--clean-orphans` 또는 `-y`로 이전 폴더를 정리하면 그 안의 사용자 파일도 삭제됩니다.
-- `gitignore-generator`는 필요한 공식 템플릿을 한 번에 요청해 gitignore.io의 응답 본문을 그대로 제공하거나 저장합니다. 별칭 변환, 자체 관리 구역 생성·교체, 자동 백업은 하지 않습니다.
+- 기본 업데이트는 기존 `guides/`와 `.agents/skills/gitignore-generator/scripts/`의 사용자 추가·수정 파일을 보존합니다. `--clean-orphans`를 사용하거나 별도 정리 옵션 없이 `-y`(`--yes`)를 지정하면 두 폴더의 사용자 파일도 삭제됩니다.
+- `gitignore-generator`는 필요한 공식 템플릿을 한 번에 요청합니다. 내용만 요청하면 본문만 제공하고, 파일 갱신 시 기존 마커 사이만 교체합니다. 마커가 없으면 사용자 규칙 앞에 관리 구역을 추가합니다. 별칭 변환과 자동 백업은 하지 않습니다.
 - 전체 검증을 실행하는 네 가지 조건을 구분했습니다. 관련 검사 후 남은 위험을 근거로 전체 검증을 실행할 때는 그 위험을 추가로 확인할 수 있어야 합니다.
 - 변경 범위에 관한 중복 표현을 정리하고 `project-governance`와 `plan-refiner`의 설명에 사용 조건과 제외 조건을 명확히 했습니다.
 - 프롬프트·컨텍스트 설계 가이드에서 중복 예시를 해당 원칙과 함께 정리하고, 작업 범위와 결정 권한, 종료 상태별 보고 기준을 구분했습니다.
 - README에 빠른 시작을 남기고 상세 안내를 [설치 및 관리](docs/installation.md)와 [규칙과 스킬 사용](docs/usage.md)으로 분리했습니다.
 
 ### Removed
-- **호환성 변경** — `gitignore.sh`와 `gitignore.ps1` 배포를 중단했습니다. 두 스크립트를 직접 호출하던 자동화는 [gitignore.io 공식 CLI 방식](https://docs.gitignore.io/install/command-line)으로 전환하세요. 스킬은 기존 `.gitignore`의 관리 구역도 사용자 규칙으로 취급합니다.
+- **호환성 변경** — `gitignore.sh`와 `gitignore.ps1` 배포를 중단했습니다. 두 스크립트를 직접 호출하던 자동화는 [gitignore.io 공식 CLI 방식](https://docs.gitignore.io/install/command-line)으로 전환하세요.
 
 ## [5.11.0] - 2026-12-27
 

@@ -228,7 +228,7 @@ AI 에이전트의 규칙·프롬프트·작업 계약·실행 하네스를 설�
 
 - [agent-rules-feedback](.agents/skills/agent-rules-feedback/SKILL.md): agent-rules-template의 공용 규칙·가이드·스킬·설치 도구에 대한 개선 제안이나 버그·취약점 신고를 정리하거나 등록해 달라는 요청에 사용합니다. 소비 프로젝트 자체의 이슈에는 적용하지 않습니다.
 - [dependency-update-advisor](.agents/skills/dependency-update-advisor/SKILL.md): 의존성 보안 점검이나 업데이트 필요성·영향 검토를 요청할 때 사용합니다. 알려진 취약점과 프로젝트 영향을 근거로 대응 시점과 권장 버전을 제안합니다. 점검은 읽기 전용입니다.
-- [gitignore-generator](.agents/skills/gitignore-generator/SKILL.md): gitignore.io에서 템플릿을 찾거나 프로젝트에 맞는 .gitignore를 생성할 때 사용합니다. 내용만 요청하면 파일을 쓰지 않습니다.
+- [gitignore-generator](.agents/skills/gitignore-generator/SKILL.md): gitignore.io 템플릿 검색, .gitignore 생성 또는 기존 관리 구역 갱신을 요청받을 때 사용합니다. 내용만 요청하면 파일을 쓰지 않습니다.
 - [plan-refiner](.agents/skills/plan-refiner/SKILL.md): 기존 작업 계획의 심화·보완을 요청할 때 근거와 실행·검증 방법을 구체화합니다. 일반적인 계획 작성이나 구현에는 자동 적용하지 않습니다.
 - [project-governance](.agents/skills/project-governance/SKILL.md): 프로젝트 거버넌스의 초기 설정·분석·검토·개선·재구성을 요청할 때 사용합니다. 프로젝트 고유 지침과 문서의 권위·원본·참조 관계 및 관리 수준을 검토합니다. 일반 개발 작업에는 자동 적용하지 않습니다.
 
