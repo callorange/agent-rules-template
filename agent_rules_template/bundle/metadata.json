@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.11.2",
+  "template_version": "5.11.3",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -50,7 +50,7 @@
     },
     "guides/prompt-context-engineering.md": {
       "type": "text",
-      "sha256": "1db73d066d58f1f8be7d388d6533e2c7dc2d5d46ea1232c5662fe47b9ec3a8ed"
+      "sha256": "eacd4bda9bcf6258bedbc40352078a8baee3aa410d7d1e0ff80d01ea2d39a9be"
     },
     "rules/architecture/ai-llm-rag.md": {
       "type": "text",
