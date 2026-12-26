@@ -5,45 +5,31 @@
 이 문서는 AI 에이전트에게 줄 규칙, 프롬프트, Task Contract, 실행 하네스를 설계·검토하는 사람이 선택적으로 참고하는 범용 가이드다.
 특정 도구, 모델, 조직의 작업 방식에 종속되지 않는다.
 설명과 예시는 판단을 돕기 위한 것이며, 현재 작업에 자동 적용되는 규칙이 아니다.
+프로젝트의 정책과 지침이 우선한다.
 
 좋은 설계의 목표는 에이전트가 충분한 근거와 적절한 권한 안에서 결과를 만들고, 성공·실패·추가 판단 필요 상태를 외부에서 확인할 수 있게 하는 것이다.
 
 ## Prompt, Context, and Agent Engineering
 
-세 영역은 분리된 기법이라기보다 하나의 작업 흐름을 이루는 관점이다.
-
-| 영역 | 핵심 질문 | 설계 대상 |
+| 관점 | 핵심 질문 | 설계 대상 |
 | --- | --- | --- |
-| Prompt engineering | 에이전트가 무엇을 해야 하는가? | 목표, 결과 형태, 요구사항, 판단 기준 |
-| Context engineering | 올바르게 판단하려면 무엇을 알아야 하는가? | 관련성 있고 권위 있으며 최신인 정보 |
-| Agent engineering | 성공과 실패를 어떻게 관찰·통제하는가? | scope, 권한, acceptance, validation, escalation |
+| Prompt engineering | 어떤 결과를 원하는가? | 목표, 산출물의 형태, 요구사항, 판단 기준 |
+| Context engineering | 올바르게 판단하려면 무엇을 알아야 하는가? | 작업과 관련 있는 신뢰할 만한 최신 정보 |
+| Agent engineering | 성공과 실패를 어떻게 확인하고 통제하는가? | 작업 범위, 권한, 완료 조건, 검증 방법, 추가 판단이나 조치가 필요한 조건 |
 
-```text
-Context
-  ↓
-Prompt / Task Contract
-  ↓
-Decision rules
-  ↓
-Authority and constraints
-  ↓
-Verification
-  ↓
-Terminal state
-```
+세 관점은 하나의 작업에서 연결된다. 다음은 그 관계를 보여 주는 예다.
 
-프롬프트가 원하는 결과를 분명히 해도 필요한 context가 빠지면 판단이 흔들린다.
-context와 지시가 충분해도 권한·검증 경계가 없으면 작업이 과도하게 확대되거나 검증되지 않은 완료로 끝날 수 있다.
+필요한 정보 → 프롬프트 또는 작업 계약(Task Contract) → 판단 기준 → 권한과 제약 → 검증 → 종료 상태
+
+목표가 분명해도 필요한 정보가 빠지면 판단이 흔들린다. 정보와 지시가 충분해도 권한과 검증 기준이 불분명하면 작업 범위가 커지거나 결과를 확인하지 않고 완료로 보고할 수 있다.
 
 ## Core Design Principles
 
 ### Define the desired result before restrictions
 
-금지 목록을 늘리기 전에 원하는 결과의 구조를 정의한다. 특히 출력 형태가 문제라면 다음 순서가 유용하다.
+금지 목록을 늘리기 전에 원하는 산출물의 구조를 먼저 정의한다. 특히 출력 형식이 문제라면 다음 순서로 설명할 수 있다.
 
-```text
-Desired result → Required structure → Constraints → Prohibitions
-```
+원하는 결과 → 필수 구조 → 제약 조건 → 금지 사항
 
 제한은 중요한 안전 경계를 보호하지만, 원하는 산출물의 모양을 대신 설명하지는 못한다.
 
@@ -56,24 +42,17 @@ Desired result → Required structure → Constraints → Prohibitions
 
 ### Prefer observable conditions
 
-`필요하면`, `적절히`, `상황에 따라`, `충분히`, `합리적으로`, `의미 있는`, `실질적으로`, `대규모`, `고위험`, `복잡한` 같은 단어가 언제나 잘못된 것은 아니다.
-다만 문맥상 여러 합리적 해석이 가능하여 실행 결과가 달라질 때는 다음 구조로 바꿀 수 있다.
+`필요하면`, `적절히`, `고위험`, `복잡한` 같은 표현도 문맥에 따라 뜻이 분명할 수 있다.
+여러 합리적인 해석이 가능하고 그에 따라 행동이 달라진다면 기본 동작, 관찰 가능한 조건, 그 조건에서의 동작을 구분해 설명할 수 있다.
+근거 없는 수치로 판단 기준을 대신하지 않는다.
 
-```text
-기본 동작
-+ 관찰 가능한 조건
-+ 조건이 성립했을 때의 동작
-```
+- **모호한 지시** — 복잡한 작업이면 계획을 작성한다.
+- **개선 예시** — 공개 API·스키마·프로토콜의 계약을 변경하거나, 되돌리기 어려운 선택이 있거나, 결과를 바꾸는 대안이 아직 정해지지 않았다면 실행 전에 목표·제약·검증 계획을 정리한다.
 
-근거 없는 수치 대리 지표로 모호성을 숨기지 않는다.
+#### Ambiguous change condition
 
-```text
-Bad: 복잡한 작업이면 계획을 작성한다.
-
-Better: 공개 API·schema·protocol 계약을 변경하거나,
-되돌리기 어려운 선택 또는 결과를 바꾸는 미해결 대안이 있으면
-실행 전에 목표·제약·검증 계획을 정렬한다.
-```
+- **모호한 지시** — 필요하면 리팩터링한다.
+- **개선 예시** — 기존 구조가 현재 요구사항을 충족하는 데 직접적인 장애가 되는 경우에만 해당 범위의 구조를 변경한다. 관련 없는 정리나 리팩터링으로 확대하지 않는다.
 
 ### Make exceptions independent conditions
 
@@ -86,88 +65,61 @@ Better: 공개 API·schema·protocol 계약을 변경하거나,
 
 ### Calibrate statement strength
 
-문장의 강도가 오해될 수 있다면 Hard Rule, Default, Conditional Rule, Guideline의 차이를 드러낸다.
-모든 문서에 이 레이블을 붙이는 것이 목적은 아니다.
-반드시 지켜야 할 경계, 기본값, 관찰 가능한 조건의 분기, 참고 조언을 혼동하지 않게 하는 것이 목적이다.
+반드시 지킬 경계(Hard Rule), 기본 동작(Default), 조건이 성립할 때의 동작(Conditional Rule), 참고할 조언(Guideline)을 구분한다.
+문장만으로 강도가 분명하다면 각 항목에 별도 표기를 붙일 필요는 없다.
 
 ### Define outcomes before implementation
 
-공용 rule이나 prompt는 가능한 경우 구현 수단보다 원하는 결과를 먼저 정의한다.
+공용 규칙이나 프롬프트에서는 가능한 경우 적용 조건과 달성할 결과를 먼저 정의한다. 구현 방법은 프로젝트에 맞게 선택할 여지를 둔다.
 
-```text
-condition → desired outcome → implementation choice
-```
+#### Avoiding an over-prescribed implementation
 
-예를 들어 `1:N 관계에는 항상 prefetch_related()를 사용한다`보다, 관계 접근이 반복 query를 만들면 프로젝트 ORM과 기존 패턴에 맞는 eager-loading으로 N+1을 제거하고 query 동작을 확인하라고 표현하는 편이 이식성과 의도를 보존한다.
+- **구현을 고정한 지시** — 1:N 관계에는 항상 `prefetch_related()`를 사용한다.
+- **개선 예시** — 관계 접근으로 반복 쿼리가 발생하면 프로젝트의 ORM과 기존 패턴에 맞춰 관련 데이터를 미리 불러오는 방식(eager loading)으로 N+1 문제를 제거하고, 변경 후 쿼리 동작을 확인한다.
 
 ### State precedence and fallback
 
-기술 선택과 스타일 기본값은 가능한 경우 결정 순서를 갖는다.
+기술 선택과 코딩 스타일은 어떤 기준을 먼저 적용하고 기준이 없을 때 무엇을 따를지 정해 두면 유용하다. 예를 들어 다음 순서를 사용할 수 있다.
 
-```text
-사용자 명시 지시
-→ 프로젝트 설정
-→ 기존 프로젝트의 일관된 관례
-→ framework/language guide
-→ template default
-```
+사용자의 명시적 지시 → 프로젝트 설정 → 기존 프로젝트의 일관된 관례 → 프레임워크·언어 가이드 → 템플릿 기본값
 
-따라서 `line length는 80 또는 88` 대신 formatter 또는 linter 설정을 따르고, 설정과 관례가 없는 신규 프로젝트에서만 88을 기본값으로 둔다고 쓸 수 있다.
+예를 들어 `줄 길이는 80자 또는 88자`라고만 쓰면 선택 기준이 없다. 포매터나 린터 설정을 따르고, 설정과 관례가 모두 없는 신규 프로젝트에서만 88자를 기본값으로 제시할 수 있다.
 
 ## Designing Rules and Conditions
 
-규칙은 실제 실패를 관찰한 뒤 최소한으로 강화하는 편이 좋다.
-
-```text
-baseline → 실제 실패 또는 오해 관찰 → 그 실패를 막는 최소 규칙 추가 → 재검증
-```
-
-가상의 허점마다 금지 조항을 더하면 읽기 비용과 상충 가능성만 커질 수 있다.
-같은 프롬프트를 여러 모델에서 사용하거나 반복 실행했을 때 서로 다른 합리적 해석이 반복된다면,
-문구가 해석의 범위를 충분히 제한하지 못한다는 신호일 수 있다.
+기존 지침으로 작업한 결과에서 실제 실패나 오해를 확인하고, 이를 막는 데 필요한 만큼만 규칙을 보완한 뒤 같은 문제가 재발하는지 확인한다.
+가상의 허점마다 금지 조항을 더하면 읽기 비용과 규칙 간 충돌 가능성이 커진다.
+같은 프롬프트를 여러 모델에서 사용하거나 반복 실행했을 때 합리적인 해석이 계속 갈린다면 문구에서 판단 기준이 빠졌는지 살펴본다.
 
 ## Scope and Authority
 
 ### Syntactic scope and semantic scope
 
-두 극단을 피한다. 한 위치만 고쳐 같은 근본 원인의 반복 문제를 남기는 일과, 한 문제를 이유로 저장소 전체 리팩터링으로 확대하는 일이다. 기본적으로 사용자가 지정한 scope를 보호한다.
+한 곳만 수정해 같은 원인의 문제가 남는 경우와 한 문제를 계기로 저장소 전체를 리팩터링하는 경우를 모두 피하려면 사용자가 지정한 범위를 먼저 확인한다.
 
-다만 사용자가 특정 위치가 아니라 문제 유형을 고치도록 요청했고, 정의된 search scope 안에서 같은 근본 원인의 같은 유형 문제가 확인된다면 그 match를 함께 다루는 것이 의미적 scope에 맞을 수 있다.
-사용자가 정확한 위치만 지시했다면 그 경계를 우선한다.
+- **특정 위치만 지정한 경우** — 다른 곳에서 같은 문제를 발견해도 지정한 위치만 수정한다.
+- **특정 위치로 한정하지 않고 문제 유형을 지정한 경우** — 정해진 탐색 범위 안에서 근본 원인과 문제 유형이 모두 같은 대상을 확인했다면 함께 처리하는 것이 요청의 취지에 맞을 수 있다.
 
 ### Decisions and authority boundaries
 
-`Decisions already made`는 이미 확정되어 다시 판단하면 안 되는 것을 기록한다. `Must not decide`는 현재 작업에서 에이전트에게 권한이 없는 선택을 기록한다.
+| 작업 계약 항목 | 구분할 내용 | 예시 |
+| --- | --- | --- |
+| `Decisions already made` | 이미 확정되어 다시 판단하지 않을 사항 | 기존 API 응답 스키마 유지, PostgreSQL 사용 유지 |
+| `Delegated authority` | 고정된 외부 계약 안에서 에이전트가 선택할 수 있는 사항 | 기존 패턴에 맞는 내부 구현 방법 선택 |
+| `Must not decide` | 현재 작업에서 결정할 권한이 없는 사항 | 새 API 버전 생성, DB 교체, 인증 정책 변경 |
 
-```text
-Decisions already made:
-- 기존 API response schema 유지
-- PostgreSQL 사용 유지
-
-Must not decide:
-- 새로운 API version 생성
-- DB 교체
-- 인증 정책 변경
-```
-
-이 구분은 더 나은 방법처럼 보이는 선택을 발견하더라도 scope나 architecture를 임의로 확대하지 않게 한다.
+이 구분은 더 나은 방법을 발견했을 때도 위임받은 범위를 넘어 작업이나 아키텍처를 임의로 변경하지 않도록 돕는다.
 
 ### Apply semantics patterns
 
-적용 범위와 구현 재량은 별도의 판단 축이다.
-`Apply`는 scope 모호성을 줄이기 위한 재사용 가능한 패턴이며, `Delegated authority`는 고정된 외부 계약 안에서 에이전트가 선택할 수 있는 구현 범위를 설명한다.
-모든 Task Contract에 강제되는 표준은 아니다.
+`Apply`는 어느 대상까지 처리할지 명확히 하고 싶을 때 사용할 수 있는 선택 항목이다. 구현 방법을 어디까지 선택할 수 있는지 나타내는 `Delegated authority`와 구분한다.
 
-| 적용 범위 패턴 | 의미 |
-| --- | --- |
-| `Exact` | 지정한 target만 수정한다. |
-| `All matches within scope` | 정의한 search scope에서 같은 rule에 해당하는 모든 match를 검사하고 처리한다. |
+| 적용 범위(`Apply`) | 의미 | 예시 |
+| --- | --- | --- |
+| `Exact` | 지정한 대상만 수정한다. | `foo.py::target_function`의 문서 문자열만 수정한다. |
+| `All matches within scope` | 정해진 탐색 범위에서 기준에 맞는 대상을 모두 검사하고 처리한다. | 지정한 패키지의 Python 소스에서 문서화 언어 정책을 위반한 문서 문자열을 모두 처리한다. |
 
-예를 들어 한 docstring만 바꾼다면 `Modify: foo.py::target_function`, `Apply: Exact`라고 쓸 수 있다.
-package 안의 문서화 언어 정책 위반 docstring 전체를 다룬다면 Python source를 search scope로 정하고 `All matches within scope`를 사용할 수 있다.
-
-적용 범위(`Apply`)와 위임된 구현 재량(`Delegated authority`)은 함께 지정할 수 있다.
-예를 들어 `Apply: All matches within scope`와 `Delegated authority: 기존 패턴과 최소 구현 원칙 안에서 내부 구현 선택 가능`은 같은 문제의 모든 match를 처리하면서 각 위치의 구현 수단은 기존 코드에 맞게 고를 수 있음을 뜻한다.
+`Apply`와 `Delegated authority`를 함께 지정할 수도 있다. 예를 들어 `Apply: All matches within scope`로 모든 해당 위치를 처리하되, 각 위치에서는 기존 패턴과 최소 구현 원칙 안에서 구현 방법을 선택하도록 위임할 수 있다.
 
 ### 작업 완료에 필요한 전체 대상
 
@@ -180,8 +132,7 @@ package 안의 문서화 언어 정책 위반 docstring 전체를 다룬다면 P
 4. 각 항목을 수정했는지 확인한다. 수정하지 않은 항목은 그 이유를 남긴다.
 5. 가능하면 수정 후 같은 범위와 기준으로 다시 검색하거나 동등한 검사를 수행해 누락된 대상이나 의도치 않게 남은 항목을 확인한다.
 
-지정된 대상만 처리할 때는 `Exact`를, 정해진 범위 안에서 기준에 맞는 대상을 모두 찾아 처리할 때는 `All matches within scope`를 사용한다.
-어느 쪽이든 완료 여부를 판단할 때는 다음 두 질문을 구분한다.
+`Exact`와 `All matches within scope` 중 어느 범위를 선택해도 완료 여부를 판단할 때는 다음 두 질문을 구분한다.
 
 - **대상 확인** — 작업 범위에 해당하는 대상을 빠짐없이 찾았는가?
 - **처리 결과 확인** — 각 대상을 수정했거나 수정하지 않은 이유를 확인했는가?
@@ -204,85 +155,75 @@ package 안의 문서화 언어 정책 위반 docstring 전체를 다룬다면 P
 
 ## Context Selection
 
-더 많은 context가 항상 더 좋은 것은 아니다.
-좋은 context는 작업과 관련성이 있고, 권위 있는 출처에 근거하며, 최신이어야 한다.
-보통 다음과 같이 점진적으로 구성한다.
+판단에 필요한 만큼의 정보(Minimum Sufficient Context)를 고를 때는 작업과의 관련성, 출처의 권위, 최신성을 확인한다.
+예를 들어 다음과 같이 필요한 시점에 정보를 더할 수 있다.
 
-```text
-Global invariant
-→ 현재 작업에 해당하는 conditional rules
-→ 현재 Task Contract
-→ validation evidence
-```
+항상 적용할 원칙 → 현재 작업에 해당하는 조건부 규칙 → 현재 작업 계약 → 검증 증거
 
-작업과 무관한 framework rule, 오래된 결정, 모든 설계 guide를 항상 주입하지 않는다.
-필요한 파일, 설정, 계약, 기존 관례만 선택하면 지시 충돌과 주의 분산을 줄일 수 있다.
-이것이 Minimum Sufficient Context다.
+작업에 필요한 파일·설정·계약·기존 관례를 선별한다. 무관한 프레임워크 규칙, 오래된 결정, 모든 설계 가이드를 매번 읽도록 하면 지시가 충돌하거나 중요한 정보를 놓칠 수 있다.
 
 ## Completion and Verification
 
 모델의 자기평가 대신 외부 증거를 사용한다.
 여러 산출물이 있으면 먼저 [작업 완료에 필요한 전체 대상](#작업-완료에-필요한-전체-대상)을 빠짐없이 확인하고 각 대상의 처리 결과를 점검한다.
-Acceptance criteria는 무엇이 참이어야 하는지, Validation은 그것을 어떤 명령이나 관찰 가능한 검사로 확인하는지 각각 설명한다.
+
+- **완료 조건(Acceptance criteria)** — 어떤 결과가 참이어야 하는가?
+- **검증 방법(Validation)** — 어떤 명령이나 관찰 가능한 검사로 그 결과를 확인하는가?
+
+### Replacing self-assessed completion
+
+`문제가 없는지 확인한다`는 지시만으로는 무엇을 검사해야 하는지 알기 어렵다. 예를 들어 API 응답을 유지해야 한다면 다음처럼 작성할 수 있다.
 
 ```text
 Acceptance:
 - 응답의 필수 필드와 HTTP 상태 코드 유지
-- 변경한 endpoint의 정상·오류 동작 유지
+- 변경한 엔드포인트의 정상·오류 동작 유지
 
 Validation:
 - pytest tests/api/test_orders.py -k create_order
 - ruff check app/orders/
 ```
 
-위 경로와 명령은 설명용이다.
-실제 contract를 가장 직접적으로 확인하는 프로젝트의 테스트·검사 명령을 선택한다.
-예를 들어 API response schema를 보존해야 한다면 해당 필드와 상태 코드를 검증하는 contract test가 acceptance의 증거가 된다.
+경로와 명령은 예시다. 실제 프로젝트에서 각 완료 조건을 직접 확인할 수 있는 검사를 선택한다.
+여기서는 테스트가 정상·오류 응답의 필수 필드와 상태 코드를 실제로 검증하는지 확인한다. `ruff check`가 통과했다는 사실만으로는 응답 계약이 유지됐다고 판단할 수 없다.
 
-검증을 실행하지 못했거나 실패했다면 성공했다고 주장하지 않는다. 그 상태와 제한 요인을 명확히 반환한다.
+### 종료 상태와 보고
 
-작업이 끝났거나 더 진행할 수 없을 때의 상태(terminal state)는 적어도 다음을 구분할 수 있으면 유용하다.
-정확히 네 상태를 모든 시스템에 강제할 필요는 없다.
+검증하지 못했거나 검증에 실패했다면 성공으로 보고하지 않는다. 확인한 상태와 제한 요인을 밝힌다.
+작업이 끝났거나 더 진행할 수 없을 때 다음과 같이 상태를 구분하면 결과를 검토하거나 작업을 재개하기 쉽다.
+네 가지 상태를 모든 시스템에 강제할 필요는 없으며, 보고 형식은 작업 환경에 맞게 줄일 수 있다.
 
-| 상태 | 의미 |
-| --- | --- |
-| Completed | Acceptance와 Validation을 만족했다. |
-| Failed | 허용된 범위와 권한 안에서 작업·합리적인 복구를 마쳤지만 acceptance 또는 validation을 충족하지 못했다. |
-| Needs Decision | architecture, public contract, product policy, compatibility, security처럼 위임되지 않은 판단이 실행을 막는다. |
-| Needs External Action | push, deploy, credential, approval처럼 외부 권한 또는 side effect가 실행을 막는다. |
+| 종료 상태 | 판단 기준 | 보고할 정보 |
+| --- | --- | --- |
+| `Completed` | 완료 조건과 검증을 모두 충족했다. | 수정 대상, 실행한 검사와 결과, 충족한 완료 조건 |
+| `Failed` | 허용된 범위와 권한 안에서 합리적인 복구까지 시도했으나 완료 조건 또는 검증을 충족하지 못했다. | 실패한 검사, 시도한 범위, 남은 장애 요인, 현재 변경 상태 |
+| `Needs Decision` | 아키텍처, 공개 계약, 제품 정책, 호환성, 보안 등 위임받지 않은 판단이 진행을 막는다. | 결정할 사항과 위임 범위를 벗어나는 이유 |
+| `Needs External Action` | 푸시, 배포, 자격 증명, 승인 등 외부 권한이나 조치가 필요해 진행할 수 없다. | 필요한 외부 조치와 그전까지 완료한 로컬 작업 |
 
-위임되지 않은 판단이나 외부 조치가 필요한 경우에는 `Failed`보다 각각 `Needs Decision`, `Needs External Action`을 반환한다.
-이 구분은 애매한 상태를 알아서 결정하거나 검증 실패를 완료로 포장하는 일을 막는다.
-
-반환 형식도 terminal state에 맞춰 최소한의 증거를 담으면 검토와 재개가 쉬워진다.
-
-- `Completed`에는 수정 대상, 실행한 validation과 결과, 충족한 acceptance를 기록한다.
-- `Failed`에는 실패한 검사, 시도한 범위, 남은 blocker와 현재 변경 상태를 기록한다.
-- `Needs Decision`에는 미해결 판단과 그것이 위임 범위를 넘는 이유를 기록한다.
-- `Needs External Action`에는 필요한 외부 작업과 그 전까지 완료한 로컬 작업을 기록한다.
-
-형식은 작업 환경에 맞게 줄일 수 있다.
+위임받지 않은 판단이나 외부 조치가 진행을 막는 경우에는 `Failed`보다 각각 `Needs Decision`, `Needs External Action`을 우선한다.
 
 ## Harness and Delegation ROI
 
 계획 수립, 테스트 주도 개발, 독립 검토, 서브에이전트나 스킬 사용, 반복 검토를 모든 작업에 일률적으로 요구할 필요는 없다. 다음 요소를 고려해 위험이 클수록 작업 통제와 검증 수준을 높인다.
 
-- 비가역성 또는 rollback 난이도
-- external side effect
+- 되돌릴 수 있는지와 복구 난이도
+- 외부에 미치는 영향
 - 보안·권한 경계
 - 공개 계약과 데이터 무결성
-- 미해결 trade-off
+- 아직 결정되지 않은 선택과 그에 따른 영향
 - 검증 난이도
 
 단순하고 되돌리기 쉬우며 자동으로 검사할 수 있는 작업에는 필요한 최소한의 절차만 적용한다.
-delegation도 독립적인 결과물, 명확한 authority, 확인 가능한 return state가 있을 때 특히 유용하다.
-협업 조율 비용이 작업 자체보다 크면 직접 처리하거나 더 작은 작업 계약을 쓰는 편이 낫다.
+위임은 산출물이 독립적이고, 맡길 권한의 범위가 명확하며, 반환된 결과의 상태를 확인할 수 있을 때 특히 유용하다.
+협업을 조율하는 비용이 작업 자체보다 크면 직접 처리하거나 작업 계약의 범위를 줄이는 편이 낫다.
 
 ## Task Contract Template
 
-Task Contract는 복잡도·위험·모호성이 있는 작업에서 목표, scope, authority, 검증을 정렬하는 재사용 가능한 형식이다.
-절차적 의무가 아니다.
-단순한 작업에는 Goal, Scope, Acceptance, Validation만으로 충분할 수 있으며, 작업 지시서를 작성하는 비용이 직접 처리하는 비용보다 크다면 상세한 양식은 생략할 수 있다.
+작업 계약은 복잡하거나 위험하거나 모호한 작업에서 목표, 범위, 권한, 검증 방법을 명확히 하는 선택형 양식이다.
+
+- 단순한 작업에는 `Goal`, `Scope`, `Acceptance criteria`, `Validation`만으로 충분할 수 있다. 작성 비용이 직접 처리하는 비용보다 크면 상세 양식은 생략할 수 있다.
+- 모든 항목을 기계적으로 채우지 않는다. 결과에 영향을 미치는 배경 정보, 이미 확정한 결정, 위임할 권한은 각각 해당하는 내용이 있을 때만 적는다.
+- 공개 계약, 보안 정책, 외부에 영향을 미치는 작업처럼 결정 권한이 중요한 경우에는 그 경계를 명시하는 편이 안전하다.
 
 ```text
 TASK CONTRACT
@@ -299,13 +240,13 @@ Intent / Context:
 
 Decisions already made:
 - [이미 확정된 요구사항]
-- [고정된 public/API/compatibility contract]
+- [유지할 공개 계약, API 또는 호환성 조건]
 
 Delegated authority:
 [현재 작업 안에서 스스로 선택할 수 있는 것]
 
 Must not decide:
-- [architecture / public contract / product policy / security policy 등]
+- [결정 권한이 없는 아키텍처, 공개 계약, 제품 정책, 보안 정책 등]
 
 Apply:
 [Exact | All matches within scope]
@@ -314,75 +255,53 @@ Apply:
 [선택 사항 — 이미 확인한 대상, 탐색 범위와 판단 기준, 각 항목의 처리 결과]
 
 Examples:
-[optional; exhaustive인지 illustrative인지 명시]
+[선택 사항 — 전체 목록인지 일부 예시인지 명시]
 
 Preserve / Do not touch:
-- [...]
+- [보존할 내용이나 수정하지 않을 대상]
 
 Acceptance criteria:
-- [ ] ...
+- [ ] [충족해야 할 결과]
 
 Validation:
-- [command / observable check]
+- [실행할 명령 또는 관찰 가능한 검사]
 
 Failure / escalation:
 [자의적으로 결정하지 않고 중단 또는 상위 판단을 요청할 조건]
 ```
 
-필드를 기계적으로 채우지 않는다.
-결과를 바꾸는 context, 이미 고정된 결정, 위임 범위가 없으면 생략한다.
-반대로 public contract, 보안 정책, 외부 side effect처럼 의사결정 권한이 중요한 경우에는 명시하는 편이 안전하다.
-
 ## Review Checklist
 
-- 조건이 외부에서 관찰 가능한가?
-- 에이전트가 `필요하면`을 스스로 정의해야 하는가?
-- desired result가 implementation보다 먼저 정의되어 있는가?
-- hard rule, default, 조건부 동작이 혼동되지 않는가?
-- 예외가 기본 동작을 무력화하지 않는가?
-- 프로젝트 설정과 기존 convention의 우선순위가 분명한가?
-- 수정 scope와 semantic scope가 구분되는가?
-- 여러 산출물이 있으면 지정한 대상과 정해진 범위 안에서 발견한 관련 대상을 빠짐없이 확인하고 각각의 처리 결과를 점검하는가?
-- 이미 결정된 것과 에이전트가 결정할 수 있는 것이 구분되는가?
-- acceptance와 validation이 분리되어 있는가?
-- 검증 실패 시 완료를 주장할 여지가 없는가?
-- 작업 복잡도에 비해 harness가 과도하지 않은가?
-- 불필요한 context가 항상 로드되고 있지 않은가?
+**결과와 조건**
+
+- 구현 방법보다 원하는 결과를 먼저 정의했는가?
+- 조건의 충족 여부를 외부에서 확인할 수 있는가?
+- `필요하면`처럼 해석에 따라 행동이 달라질 수 있는 표현에 판단 기준이 있는가?
+- 반드시 지킬 경계, 기본 동작, 조건부 동작과 조언을 구분할 수 있는가?
+- 기본 동작을 무력화하지 않도록 예외의 조건과 동작을 명시했는가?
+- 프로젝트 설정과 기존 관례의 우선순위가 분명한가?
+
+**적용 범위와 권한**
+
+- 지정한 위치만 수정할 때와 정해진 범위 안에서 근본 원인과 문제 유형이 모두 같은 대상을 함께 다룰 때를 구분했는가?
+- 이미 확정한 결정, 위임한 선택, 결정 권한이 없는 사항을 구분했는가?
+
+**완료와 검증**
+
+- 여러 산출물이 있으면 지정한 대상과 정해진 범위에서 발견한 관련 대상을 빠짐없이 확인하고 각 대상의 처리 결과를 점검하는가?
+- 완료 조건과 검증 방법을 구분했는가?
+- 검증에 실패하거나 검증하지 못했을 때 완료로 보고하지 않도록 했는가?
+
+**정보와 작업 절차**
+
+- 작업의 복잡도와 위험에 비례해 절차와 검증 수준을 정했는가?
+- 현재 작업에 필요한 정보만 필요한 시점에 읽도록 했는가?
 
 ## Examples
 
-### Ambiguous change condition
-
-```text
-Bad: 필요하면 리팩터링한다.
-
-Better: 현재 요구사항을 충족하는 데 기존 구조가 직접적인 장애가 되는 경우에만
-해당 범위의 구조를 변경한다. 관련 없는 정리나 리팩터링으로 확대하지 않는다.
-```
-
-### Avoiding an over-prescribed implementation
-
-```text
-Bad: 1:N 관계에는 prefetch_related를 반드시 사용한다.
-
-Better: 관계 접근 때문에 반복 query가 발생하는 경우 프로젝트 ORM과 기존 패턴에 맞는
-방법으로 N+1을 제거한다.
-```
-
-### Replacing self-assessed completion
-
-```text
-Bad: 문제가 없는지 확인한다.
-
-Better:
-Acceptance:
-- 응답의 필수 필드와 HTTP 상태 코드 유지
-- 변경한 endpoint의 정상·오류 동작 유지
-
-Validation:
-- pytest tests/api/test_orders.py -k create_order
-- ruff check app/orders/
-```
+- [리팩터링을 허용할 조건을 구체화하려면](#ambiguous-change-condition)
+- [특정 ORM 구현을 강제하지 않고 N+1 문제 해결을 지시하려면](#avoiding-an-over-prescribed-implementation)
+- [API 응답의 완료 조건과 검증 방법을 구분하려면](#replacing-self-assessed-completion)
 
 ## Related Material
 
