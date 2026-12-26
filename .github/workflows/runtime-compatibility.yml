@@ -6,6 +6,10 @@ on:
       - main
     paths:
       - 'agent_rules_template/**/*.py'
+      - 'skills/gitignore-generator/**'
+      - 'agent_rules_template/bundle/.agents/skills/gitignore-generator/**'
+      - 'tests/test_gitignore_generator.py'
+      - '.gitattributes'
       - 'tests/test_runtime_compatibility.py'
       - 'tests/test_global_install.py'
       - 'tests/test_sync_regressions.py'
@@ -16,6 +20,10 @@ on:
       - main
     paths:
       - 'agent_rules_template/**/*.py'
+      - 'skills/gitignore-generator/**'
+      - 'agent_rules_template/bundle/.agents/skills/gitignore-generator/**'
+      - 'tests/test_gitignore_generator.py'
+      - '.gitattributes'
       - 'tests/test_runtime_compatibility.py'
       - 'tests/test_global_install.py'
       - 'tests/test_sync_regressions.py'
@@ -42,5 +50,6 @@ jobs:
         run: >-
           python -m unittest -v
           tests.test_runtime_compatibility
+          tests.test_gitignore_generator
           tests.test_global_install
           tests.test_sync_regressions.RegressionTests.test_windows_install_and_update_inherit_managed_file_acl

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "5.11.0",
+  "template_version": "5.11.1",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "76e662f7b823681556fcc50cd0a093d784b0e963d266441a77e5f451d699e3c0"
+    "sha256": "ce5dcc447fa3990116ab933adf8e0f3ff7fa276845ea11b50c82181427be582f"
   },
   "managed_files": {
     ".agents/skills/agent-rules-feedback/SKILL.md": {
@@ -22,15 +22,15 @@
     },
     ".agents/skills/gitignore-generator/SKILL.md": {
       "type": "text",
-      "sha256": "fb05c57d11fec00349ef720e1bd86551c6e612c28e2c36608d2eac6b69ffe23d"
+      "sha256": "4178d2712dcf21fc0feaa7d5c4f89c9a78fe0d4f0932e9fb1a7a4bbbedebe51c"
     },
     ".agents/skills/gitignore-generator/scripts/gitignore.ps1": {
       "type": "text",
-      "sha256": "14f46b06261d3efbafb1b70b3d77712b2004da80547732331cb27fce2a6ee4e3"
+      "sha256": "25509c4a8c8d2ece24f13c6ef7a74e7fc68517e8ecbcf5867c405d606fc886cf"
     },
     ".agents/skills/gitignore-generator/scripts/gitignore.sh": {
       "type": "text",
-      "sha256": "c23de95a237f373956168c34d98382447fea0bdda25297eec3764b4ee539764e"
+      "sha256": "052d1009882f962e02b82ab2005d9531ed90d95c28d8dc4cddfab85929cc3e49"
     },
     ".agents/skills/plan-refiner/SKILL.md": {
       "type": "text",
