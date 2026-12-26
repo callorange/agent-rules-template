@@ -5,6 +5,12 @@
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-27
+
+### Changed
+- **호환성 변경** — 선택형 가이드를 `guides/`에서 `rules/guides/`로 옮겼습니다. 프로젝트 문서와 `Project Rules`에서 직접 연결한 경로를 갱신하세요. `AGENTS.md`에서 프롬프트 설계 가이드를 바로 열 수 있으며, 브랜치 전략 추천 조건은 계속 Git 작업 절차에서 확인합니다.
+- 기본 업데이트는 기존 `guides/`의 사용자 추가·수정 파일을 보존합니다. `--clean-orphans` 또는 `-y`로 이전 폴더를 정리하면 그 안의 사용자 파일도 삭제됩니다.
+
 ## [5.12.0] - 2026-12-27
 
 ### Added
@@ -85,7 +91,7 @@
 
 ### Added
 - 작업 브랜치와 병합 대상을 정할 때 기존 정책을 따르고, 불명확한 운영 관례는 사용자에게 확인한 뒤 프로젝트 정책으로 확정한 내용만 기록하도록 공통 규칙을 추가했습니다.
-- 브랜치 전략 추천이 필요할 때 GitHub Flow, Git Flow, GitLab Flow, Trunk-Based Development와 그 변형을 비교할 수 있는 [선택 가이드](guides/branching-strategies.md)를 추가했습니다.
+- 브랜치 전략 추천이 필요할 때 GitHub Flow, Git Flow, GitLab Flow, Trunk-Based Development와 그 변형을 비교할 수 있는 [선택 가이드](rules/guides/branching-strategies.md)를 추가했습니다.
 
 ## [5.3.0] - 2026-12-25
 

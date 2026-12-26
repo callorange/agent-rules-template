@@ -42,7 +42,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 | --- | --- |
 | `AGENTS.md` | 공통 규칙과 프로젝트 고유 지침 |
 | `rules/` | 작업별 절차와 언어, 프레임워크, 아키텍처, 패키징별 규칙 |
-| `guides/` | 작업 지침 설계와 브랜치 전략 추천에 필요한 선택형 자료 |
+| `rules/guides/` | 작업 지침 설계와 브랜치 전략 추천에 필요한 선택형 자료 |
 | `.agents/skills/` | 공용 스킬 |
 | `.agent-rules-template.json` | 다음 업데이트와 제거에 쓰는 설치 기록 |
 
@@ -154,7 +154,7 @@ python -c "from importlib.metadata import version; print(version('agent-rules-te
 
 - 이번 업데이트에서 관리 파일이 모두 빠진 하위 폴더가 대상입니다. 예를 들어 스킬 하나가 배포에서 빠지면 해당 스킬 폴더에 적용됩니다.
 - 계속 관리하는 폴더에 남아 있는 개별 제외 파일은 기본 정리 기준을 따릅니다.
-- `rules/workflows/`, `guides/` 등 [보호 경로](../agent_rules_template/scripts/sync.py)의 폴더 자체는 통째로 정리하지 않습니다. 마지막 관리 파일이 빠져도 그 파일은 개별 처리하므로 `--keep-orphans`를 지정해도 수정하지 않은 관리 파일은 삭제됩니다.
+- `rules/workflows/`, `rules/guides/` 등 [보호 경로](../agent_rules_template/scripts/sync.py)의 폴더 자체는 통째로 정리하지 않습니다. 마지막 관리 파일이 빠져도 그 파일은 개별 처리하므로 `--keep-orphans`를 지정해도 수정하지 않은 관리 파일은 삭제됩니다.
 
 **이번에 폴더 전체를 삭제하면 그 안에서 이전 업데이트 때 사용자 소유로 전환된 파일도 함께 삭제됩니다.** 필요한 파일은 정리 대상 밖에 백업하세요.
 정리 경고가 표시되면 업데이트 결과를 확인하고 안내된 임시 경로에 필요한 파일이 남았는지 확인하세요.
