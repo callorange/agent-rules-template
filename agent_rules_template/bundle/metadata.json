@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "6.1.0",
+  "template_version": "6.2.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "18c31fb5f4cb31d30bf87bfb13870d53694b893ade84c628a224217246946143"
+    "sha256": "addbccc6fcc4371c747a958663d7709e00574a9382d6c7e544675edec1d07274"
   },
   "managed_files": {
     ".agents/skills/agent-rules-feedback/SKILL.md": {
