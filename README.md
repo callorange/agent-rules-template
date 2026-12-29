@@ -145,7 +145,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 <a id="project-layout"></a>
 
 [공통 지침](rules/core/)은 하나의 `AGENTS.md`로 조립합니다. [작업별 절차](rules/workflows/)와 [기술별 규칙](rules/), [선택형 가이드](rules/guides/)는 원본 경로를 유지하고, [공용 스킬](skills/)은 `.agents/skills/`에 설치합니다.
-이 저장소의 루트 `.agents/`는 유지보수 전용이며 `docs/`의 사용 안내도 소비 프로젝트에 설치되지 않습니다.
+루트 `.agents/`와 `docs/`는 소비 프로젝트에 설치되지 않습니다. [문서 목차](docs/README.md)에서 설계 배경을 살펴보고 [구성 요소](docs/components.md)에서 규칙과 스킬별 도입 이유와 검증 근거를 찾을 수 있습니다.
 
 - [브랜치와 통합 정책](AGENTS.md#브랜치와-통합)은 이 저장소에만 적용합니다. [버전 정책](AGENTS.md#5-배포-버전-정책)과 [변경 이력](CHANGELOG.md)도 확인하세요.
 - 규칙을 제안할 때는 반복된 사용자 개입이나 실제 누락 사례를 기존 규칙과 도구로 해결할 수 있는지 먼저 확인하세요. [규칙 설계 원칙](AGENTS.md#규칙-설계)에 따라 상시 원칙과 조건부 지침을 구분하고, 적용 사례와 예외에서 사용자 판단이 필요한 지점을 명시하세요.
