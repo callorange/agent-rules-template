@@ -33,5 +33,7 @@
 
 과잉 실행, 반복 확인, 승인된 작업 누락이 나타나면 설치 버전과 관련 대화·위임문, 기대 행동과 실제 결과를 익명화해 기록합니다. 같은 모델·설정에서 변경 전후를 비교해 지침의 영향과 위임 중 문맥 손실을 구분합니다.
 
+아래 두 절차에서 6.0.0은 [6.1.0 통합 직전 `main`의 배포본](https://github.com/callorange/agent-rules-template/tree/5c7a0c517a97706c2ffd79bcc84759ffc3dc36d1/agent_rules_template/bundle)을 기준으로 합니다.
+
 - **6.1.0 프로젝트에서 일시 복원** — 6.0.0 배포본의 `agent_rules_template/bundle/`을 별도 경로에 준비합니다. 프로젝트를 백업하고 사본에서 먼저 `agent-rules -p "<프로젝트 경로>" --bundle "<6.0.0 배포본 경로>"`를 실행합니다. [설치 버전](../installation.md#installed-version)이 6.0.0이고 관리 블록이 복원됐으며 기존 `Project Rules`가 유지됐는지 확인한 뒤 실제 프로젝트에 적용합니다.
 - **후속 변경을 유지하면서 철회** — 6.0.0과 대조해 ‘안전 경계’ 첫 항목을 복원하고 ‘요청 해석과 의사결정’과 ‘작업 위임’을 이전의 ‘결정과 승인’으로 되돌립니다. 루트 [유지보수 지침](../../AGENTS.md)의 작업 원칙과 참조도 맞추고 이후 추가된 보호 조항은 보존합니다. [버전 정책](../../AGENTS.md#5-배포-버전-정책)에 따라 새 버전으로 [재생성·검증](../../.agents/skills/rule-validator/SKILL.md#실행-흐름)한 뒤 [일반 업데이트](../installation.md#synchronization)로 반영합니다.
