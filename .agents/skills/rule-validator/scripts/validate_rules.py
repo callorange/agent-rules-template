@@ -223,14 +223,38 @@ def _release_number(version: object) -> tuple[int, ...]:
     return tuple(map(int, version.split(".")))
 
 
-def _finalized_changelog(root: Path, version: str) -> bool:
-    """빈 Unreleased 구획은 허용하되 최신 번호 구획에는 확정 날짜가 있어야 합니다."""
-    text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
-    visible = "\n".join(line for _, line in _visible_lines(text))
-    sections = re.split(r"(?m)^ {0,3}##[ \t]+(?=\[)", visible)[1:]
-    if sections and sections[0].strip() == "[Unreleased]":
-        sections.pop(0)
-    titles = [section.splitlines()[0].strip() for section in sections]
+def _changelog_sections(text: str) -> list[tuple[str, str]]:
+    """코드 예시와 주석을 제외한 변경 이력을 구획 제목과 본문으로 나눕니다."""
+    # 인라인 코드로 인용한 주석 시작 기호가 뒤의 버전 구획을 가리지 않게 합니다.
+    visible = "\n".join(INLINE_CODE.sub("code", line) for _, line in _visible_lines(text))
+    visible = re.sub(r"<!--.*?(?:-->|\Z)", "", visible, flags=re.DOTALL)
+    sections = []
+    for section in re.split(r"(?m)^ {0,3}##[ \t]+", visible)[1:]:
+        title, _, body = section.partition("\n")
+        if sections or title.startswith("["):
+            sections.append((title.strip(), body.strip()))
+    return sections
+
+
+def _changelog_versions(sections: list[tuple[str, str]]) -> set[str]:
+    return {
+        match[1] for title, _ in sections
+        if (match := re.match(r"^\[([0-9]+\.[0-9]+\.[0-9]+)\]", title))
+    }
+
+
+def _has_change_text(body: str) -> bool:
+    for line in body.splitlines():
+        if HEADING.match(line) or re.match(r"^ {0,3}\[[^\]]+\]:", line):
+            continue
+        if re.search(r"\w", re.sub(r"^\s*\d+[.)](?:\s+|$)", "", line)):
+            return True
+    return False
+
+
+def _finalized_changelog(sections: list[tuple[str, str]], version: str) -> bool:
+    """최신 번호 구획은 하나만 존재하고 날짜가 확정돼야 합니다."""
+    titles = [title for title, _ in sections]
     if any("unreleased" in title.lower() for title in titles):
         return False
     if sum(title.startswith(f"[{version}]") for title in titles) != 1:
@@ -271,8 +295,22 @@ def check_release_base(base: str, root_dir: Path = ROOT_DIR) -> list[str]:
                     "[release] CLI·설치·패키징 변경이 있습니다. 공개 계약과 버전 유지 근거를 검토하세요.",
                     file=sys.stderr,
                 )
-        if not _finalized_changelog(root_dir, new):
+
+        published = _changelog_sections(_git(root_dir, "cat-file", "blob", f"{commit}:CHANGELOG.md"))
+        sections = _changelog_sections((root_dir / "CHANGELOG.md").read_text(encoding="utf-8"))
+        missing = _changelog_versions(published) - _changelog_versions(sections)
+        if missing:
+            print(
+                "[release] CHANGELOG.md에서 기존 공개 버전 구획이 사라졌습니다. "
+                f"의도한 정리인지 확인하세요: {', '.join(sorted(missing))}",
+                file=sys.stderr,
+            )
+        if sections and sections[0] == ("[Unreleased]", ""):
+            sections.pop(0)
+        if not _finalized_changelog(sections, new):
             errors.append(f"[release] CHANGELOG.md 최신 [{new}] 구획과 확정 날짜를 확인하세요.")
+        elif not _has_change_text(sections[0][1]):
+            errors.append(f"[release] CHANGELOG.md [{new}] 구획에 변경 내용을 작성하세요.")
         return errors
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         return [f"[release] 공개 기준 {base!r} 비교 실패: {error}"]

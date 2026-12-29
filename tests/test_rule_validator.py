@@ -288,16 +288,30 @@ class ReleaseComparisonTests(unittest.TestCase):
             "managed_block": {"sha256": "old"},
             "managed_files": {"a.md": {"sha256": "old"}},
         }
+        self.published_log = "## [6.9.0] - 2026-12-27\n- 기존 변경\n"
 
     def compare(self, version="6.9.0", *, log=None, cli=False, **changes):
         current = dict(self.base, template_version=version, **changes)
         self.metadata.write_text(json.dumps(current), encoding="utf-8")
         if log is None:
             log = f"## [Unreleased]\n\n## [{version}] - 2026-12-29\n\n### Changed\n- 내용\n"
+            if version != self.base["template_version"]:
+                log += self.published_log
         self.changelog.write_text(log, encoding="utf-8")
-        with patch.object(
-            VALIDATOR, "_git", side_effect=["a" * 40, json.dumps(self.base), "sync.py" if cli else ""]
-        ):
+
+        def git(root, command, *args):
+            commit = "a" * 40
+            if command == "rev-parse":
+                return commit
+            if command == "diff":
+                return "sync.py" if cli else ""
+            self.assertEqual(command, "cat-file")
+            return {
+                ("blob", f"{commit}:agent_rules_template/bundle/metadata.json"): json.dumps(self.base),
+                ("blob", f"{commit}:CHANGELOG.md"): self.published_log,
+            }[args]
+
+        with patch.object(VALIDATOR, "_git", side_effect=git):
             return VALIDATOR.check_release_base("origin/main", self.root)
 
     def test_same_version_rejects_changed_distribution(self):
@@ -328,6 +342,8 @@ class ReleaseComparisonTests(unittest.TestCase):
             "## [6.9.0] - 2026-02-30\n",
             "## [6.10.0] - Unreleased\n" + entry,
             "## [Unreleased]\n- 미확정\n" + entry,
+            "## [Unreleased]\n## Changed\n- 미확정\n" + entry,
+            entry + "- 마커 `<!--` 보존\n" + entry,
             entry + entry,
             entry + "## [Unreleased]\n- 미확정\n",
             entry + "  ## [6.9.0] - Unreleased\n",
@@ -337,6 +353,41 @@ class ReleaseComparisonTests(unittest.TestCase):
                 self.assertIn("CHANGELOG", " ".join(self.compare(log=log)))
         self.assertEqual(self.compare(log=entry), [])
         self.assertEqual(self.compare(log=entry + "\n```\n## [6.9.0] - Unreleased\n```\n"), [])
+
+    def test_latest_release_needs_change_text(self):
+        title = "## [6.10.0] - 2026-12-29\n"
+        for body in (
+            "", " \t", "### Changed", "### Added\n- <!-- 작성 예정 -->", "1. <!-- 작성 예정 -->",
+            "<!--\n- 보이지 않는 내용\n-->", "~~~md\n- 예시\n~~~",
+            "[release]: https://example.invalid",
+        ):
+            with self.subTest(body=body):
+                log = title + body + "\n" + self.published_log
+                self.assertIn("변경 내용", " ".join(self.compare("6.10.0", log=log)))
+        for body in ("설치 오류를 수정했습니다.", "1. 설치 오류를 수정했습니다.", "- `<!--` 마커를 보존합니다."):
+            with self.subTest(body=body), patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                self.assertEqual(self.compare("6.10.0", log=title + body + "\n" + self.published_log), [])
+                self.assertEqual(stderr.getvalue(), "")
+
+    def test_missing_published_sections_warn_without_blocking(self):
+        self.published_log += "## [6.8.0] - 2026-12-25\n- 이전 변경\n## [6.7.0] - 2026-12-24\n- 이전 변경\n"
+        log = (
+            "## [6.10.0] - 2026-12-29\n- 변경\n"
+            "~~~\n## [6.9.0]\n~~~\n<!--\n## [6.7.0]\n-->\n"
+            "## [6.8.0]\n- 정정\n"
+        )
+        with patch("sys.stderr", new_callable=io.StringIO) as stderr:
+            self.assertEqual(self.compare("6.10.0", log=log), [])
+        warning = stderr.getvalue()
+        self.assertIn("6.9.0", warning)
+        self.assertIn("6.7.0", warning)
+        self.assertNotIn("6.8.0", warning)
+
+    def test_editing_history_keeps_numbered_sections(self):
+        self.published_log += "## [6.8.0] - 2026-12-25\n- 이전 변경\n"
+        with patch("sys.stderr", new_callable=io.StringIO) as stderr:
+            self.assertEqual(self.compare(log=self.published_log.replace("이전 변경", "내용 정정")), [])
+        self.assertEqual(stderr.getvalue(), "")
 
     def test_cli_only_change_requests_review_without_forcing_version(self):
         with patch("sys.stderr", new_callable=io.StringIO) as stderr:
