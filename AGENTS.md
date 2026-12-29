@@ -134,4 +134,4 @@ wheel 파일이 필요하면 배포본이 최신인지 확인한 뒤 저장소 �
 
 ---
 
-**Version**: 6.2.0 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness
+**Version**: 6.3.0 | **Ratified**: 2026-09-21 | **Architecture**: Modern Planning-First, Risk-Proportional Harness

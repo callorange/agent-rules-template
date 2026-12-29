@@ -9,6 +9,7 @@
 | 스킬의 아이디어 출처와 검증 범위 확인 | [공용 스킬](components.md#공용-스킬) · [선택형 가이드](components.md#선택형-가이드) |
 | 결정 배경과 검토한 대안 | [요청 해석과 작업 위임](decisions/001-user-intent.md) · [개선 목표와 대안 검토](decisions/002-improvement-alternatives.md) |
 | 대안 제시 빈도와 토큰·시간 비교 | [개선 목표와 대안 검토 실험](verification/002-improvement-alternatives.md) |
+| 문서 정비 후 다음 담당자가 변경 근거를 남기는지 확인 | [거버넌스 스킬 변경 이유](decisions/003-project-governance-handoff.md) · [후속 유지보수 실험](verification/003-project-governance-handoff.md) |
 
 ## 문서 작성과 갱신
 

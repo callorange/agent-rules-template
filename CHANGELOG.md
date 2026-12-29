@@ -5,6 +5,11 @@
 
 ## [Unreleased]
 
+## [6.3.0] - 2026-12-29
+
+### Changed
+- [project-governance](docs/usage.md#activation-template)로 문서 체계를 정비할 때 후속 변경에서 갱신할 원본과 결정 근거·검증 결과를 남길 위치까지 점검합니다. 기존 관리 방식으로 충분하면 추가 절차를 만들지 않습니다.
+
 ## [6.2.0] - 2026-12-29
 
 ### Added

@@ -72,12 +72,12 @@
 | 스킬 | 도입 목적과 배경 |
 | --- | --- |
 | [plan-refiner](../skills/plan-refiner/SKILL.md) | [Felix Rieseberg의 글](https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/)에서 착안해 기존 계획의 접근법, 원자료, 도구와 검증 방법을 점검합니다. [결정 002](decisions/002-improvement-alternatives.md)에서도 계획 보완을 요청할 때만 사용하는 범위를 유지했습니다. |
-| [project-governance](../skills/project-governance/SKILL.md) | 기존 문서 체계에서 설정 누락과 반복 교정의 원인을 찾고 일회성 승인이 상시 정책으로 굳어지는 일을 막습니다. |
+| [project-governance](../skills/project-governance/SKILL.md) | 기존 문서 체계에서 설정 누락과 반복 교정의 원인을 찾고 일회성 승인이 상시 정책으로 굳어지는 일을 막습니다. [결정 003](decisions/003-project-governance-handoff.md)에서 다음 담당자가 결정 근거와 검증 결과를 남길 위치까지 점검하도록 했습니다. |
 | [dependency-update-advisor](../skills/dependency-update-advisor/SKILL.md) | 의존성의 선언 버전과 실제 배포 버전을 구분해 보안 대응 시점과 호환성 위험을 판단합니다. |
 | [agent-rules-feedback](../skills/agent-rules-feedback/SKILL.md) | 소비 프로젝트에서 원본 저장소로 제보할 때 [일반 제안](../.github/ISSUE_TEMPLATE/improvement.md)과 [보안 신고](../SECURITY.md)를 구분합니다. |
 | [gitignore-generator](../skills/gitignore-generator/SKILL.md) | gitignore.io 템플릿을 갱신하면서 사용자 예외를 보존합니다. 기존 마커가 없으면 사용자 규칙 앞에 관리 구역을 추가합니다. |
 
-[설치 검사](../tests/test_sync_agent_rules.py)와 [스킬 목록 검사](../tests/test_global_install.py)는 배포 경로와 설명을 확인합니다. 개별 스킬의 사용 전후를 비교한 행동 평가 자료는 확인되지 않았습니다.
+[설치 검사](../tests/test_sync_agent_rules.py)와 [스킬 목록 검사](../tests/test_global_install.py)는 배포 경로와 설명을 확인합니다. [후속 유지보수 실험](verification/003-project-governance-handoff.md)은 `project-governance`의 문구별 기록 누락을 비교했습니다. 스킬 사용 여부 자체의 효과는 측정하지 않았습니다.
 
 ## 선택형 가이드
 
