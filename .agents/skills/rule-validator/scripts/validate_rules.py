@@ -4,10 +4,13 @@
 import argparse
 import contextlib
 import io
+import json
 import re
+import subprocess
 import sys
 import tempfile
 from collections.abc import Iterator
+from datetime import date
 from html import unescape
 from pathlib import Path
 from urllib.parse import unquote
@@ -207,6 +210,74 @@ def check_version_coherence(
     return errors
 
 
+def _git(root: Path, *args: str) -> str:
+    return subprocess.check_output(
+        ["git", *args], cwd=root, stderr=subprocess.PIPE, encoding="utf-8"
+    ).strip()
+
+
+def _release_number(version: object) -> tuple[int, ...]:
+    part = r"(?:0|[1-9][0-9]*)"
+    if not isinstance(version, str) or not re.fullmatch(rf"{part}\.{part}\.{part}", version):
+        raise ValueError(f"정식 릴리스 버전은 X.Y.Z 형식이어야 합니다: {version!r}")
+    return tuple(map(int, version.split(".")))
+
+
+def _finalized_changelog(root: Path, version: str) -> bool:
+    """빈 Unreleased 구획은 허용하되 최신 번호 구획에는 확정 날짜가 있어야 합니다."""
+    text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+    visible = "\n".join(line for _, line in _visible_lines(text))
+    sections = re.split(r"(?m)^ {0,3}##[ \t]+(?=\[)", visible)[1:]
+    if sections and sections[0].strip() == "[Unreleased]":
+        sections.pop(0)
+    titles = [section.splitlines()[0].strip() for section in sections]
+    if any("unreleased" in title.lower() for title in titles):
+        return False
+    if sum(title.startswith(f"[{version}]") for title in titles) != 1:
+        return False
+    match = re.fullmatch(re.escape(f"[{version}] - ") + r"([0-9]{4}-[0-9]{2}-[0-9]{2})", titles[0])
+    if not match:
+        return False
+    try:
+        date.fromisoformat(match[1])
+    except ValueError:
+        return False
+    return True
+
+
+def check_release_base(base: str, root_dir: Path = ROOT_DIR) -> list[str]:
+    """검증한 현재 배포본을 공개 기준 커밋의 소유권·해시 기록과 비교합니다."""
+    path = "agent_rules_template/bundle/metadata.json"
+    try:
+        if not base.strip():
+            raise ValueError("공개 기준 커밋을 지정하세요.")
+        commit = _git(root_dir, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}")
+        previous = json.loads(_git(root_dir, "cat-file", "blob", f"{commit}:{path}"))
+        if not isinstance(previous, dict):
+            raise ValueError("기준 metadata가 JSON object가 아닙니다.")
+        current = load_json(root_dir / path)
+        old, new = previous.get("template_version"), current.get("template_version")
+        errors = []
+        if _release_number(new) < _release_number(old):
+            errors.append(f"[release] 공개 버전 {old}보다 낮은 버전입니다: {new}")
+        elif new == old:
+            if current != previous:
+                errors.append(f"[release] 공개 버전 {old}와 동일한 번호로 배포 내용이 변경됐습니다.")
+            elif _git(
+                root_dir, "diff", "--name-only", "--no-ext-diff", commit, "--",
+                "agent_rules_template/scripts", "agent_rules_template/__init__.py", "pyproject.toml",
+            ):
+                print(
+                    "[release] CLI·설치·패키징 변경이 있습니다. 공개 계약과 버전 유지 근거를 검토하세요.",
+                    file=sys.stderr,
+                )
+        if not _finalized_changelog(root_dir, new):
+            errors.append(f"[release] CHANGELOG.md 최신 [{new}] 구획과 확정 날짜를 확인하세요.")
+        return errors
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        return [f"[release] 공개 기준 {base!r} 비교 실패: {error}"]
+
+
 def _bundle_files(directory: Path) -> set[Path]:
     return {p.relative_to(directory) for p in directory.rglob("*") if p.is_file()}
 
@@ -283,6 +354,11 @@ def parse_args(argv=None):
         action="store_true",
         help="build 후 생성된 bundle과 원본 동기화를 검사합니다.",
     )
+    mode.add_argument(
+        "--release-base",
+        metavar="COMMIT",
+        help="원본과 bundle을 모두 검사하고 지정한 공개 커밋과 릴리스 결과를 비교합니다.",
+    )
     return parser.parse_args(argv)
 
 
@@ -306,6 +382,9 @@ def main(argv=None):
         all_errors.extend(check_dist_metadata())
         all_errors.extend(check_version_coherence(include_source=False))
         all_errors.extend(check_dist_freshness())
+
+    if args.release_base is not None and not all_errors:
+        all_errors.extend(check_release_base(args.release_base))
 
     if all_errors:
         print(f"검증 실패 ({len(all_errors)}건)", file=sys.stderr)

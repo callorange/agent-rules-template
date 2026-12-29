@@ -1,6 +1,7 @@
 """규칙 validator의 배포 계약 회귀를 검증합니다."""
 
 import importlib.util
+import io
 import json
 import shutil
 import tempfile
@@ -271,6 +272,101 @@ class RuleValidatorTests(unittest.TestCase):
 
         self.assertEqual(exit_status.exception.code, 0)
         source_layout.assert_not_called()
+
+
+class ReleaseComparisonTests(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.root = Path(work.name)
+        self.metadata = self.root / "agent_rules_template/bundle/metadata.json"
+        self.metadata.parent.mkdir(parents=True)
+        self.changelog = self.root / "CHANGELOG.md"
+        self.base = {
+            "template_version": "6.9.0",
+            "schema_version": 1,
+            "managed_block": {"sha256": "old"},
+            "managed_files": {"a.md": {"sha256": "old"}},
+        }
+
+    def compare(self, version="6.9.0", *, log=None, cli=False, **changes):
+        current = dict(self.base, template_version=version, **changes)
+        self.metadata.write_text(json.dumps(current), encoding="utf-8")
+        if log is None:
+            log = f"## [Unreleased]\n\n## [{version}] - 2026-12-29\n\n### Changed\n- 내용\n"
+        self.changelog.write_text(log, encoding="utf-8")
+        with patch.object(
+            VALIDATOR, "_git", side_effect=["a" * 40, json.dumps(self.base), "sync.py" if cli else ""]
+        ):
+            return VALIDATOR.check_release_base("origin/main", self.root)
+
+    def test_same_version_rejects_changed_distribution(self):
+        for change in (
+            {"managed_block": {"sha256": "new"}},
+            {"managed_files": {}},
+            {"managed_files": {"a.md": {"sha256": "new"}}},
+            {"managed_files": {**self.base["managed_files"], "b.md": {"sha256": "new"}}},
+            {"schema_version": 2},
+        ):
+            with self.subTest(change=change):
+                self.assertIn("동일", " ".join(self.compare(**change)))
+
+    def test_compare_against_published_version_not_previous_work(self):
+        self.assertEqual(self.compare(), [])
+        for content in ("first", "second"):
+            self.assertEqual(self.compare("6.10.0", managed_block={"sha256": content}), [])
+
+    def test_rejects_regression_and_invalid_public_versions(self):
+        for version in ("6.8.9", "6.09.0", "6.9.0-rc1", "6.9.0+dev"):
+            with self.subTest(version=version):
+                self.assertTrue(self.compare(version))
+
+    def test_latest_entry_must_be_final_and_unique(self):
+        entry = "## [6.9.0] - 2026-12-29\n\n### Changed\n- 변경\n"
+        for log in (
+            "## [6.9.0] - Unreleased\n",
+            "## [6.9.0] - 2026-02-30\n",
+            "## [6.10.0] - Unreleased\n" + entry,
+            "## [Unreleased]\n- 미확정\n" + entry,
+            entry + entry,
+            entry + "## [Unreleased]\n- 미확정\n",
+            entry + "  ## [6.9.0] - Unreleased\n",
+            entry + "## [6.8.0] - Unreleased\n",
+        ):
+            with self.subTest(log=log):
+                self.assertIn("CHANGELOG", " ".join(self.compare(log=log)))
+        self.assertEqual(self.compare(log=entry), [])
+        self.assertEqual(self.compare(log=entry + "\n```\n## [6.9.0] - Unreleased\n```\n"), [])
+
+    def test_cli_only_change_requests_review_without_forcing_version(self):
+        with patch("sys.stderr", new_callable=io.StringIO) as stderr:
+            self.assertEqual(self.compare(cli=True), [])
+        self.assertIn("CLI", stderr.getvalue())
+
+    def test_unavailable_base_fails_closed(self):
+        with patch.object(VALIDATOR, "_git", side_effect=OSError("unavailable")):
+            self.assertIn("release", " ".join(VALIDATOR.check_release_base("bad", self.root)))
+
+    def test_comparison_is_opt_in_and_also_checks_source_and_bundle(self):
+        with (
+            patch.object(VALIDATOR, "check_release_base", return_value=["[release] failed"]) as compare,
+            patch.object(VALIDATOR, "check_version_coherence", return_value=[]) as versions,
+            patch.object(VALIDATOR, "check_dist_freshness", return_value=[]) as freshness,
+            patch("sys.stderr", new_callable=io.StringIO),
+            patch("sys.stdout", new_callable=io.StringIO),
+        ):
+            with self.assertRaises(SystemExit) as first:
+                VALIDATOR.main([])
+            self.assertEqual(first.exception.code, 0)
+            compare.assert_not_called()
+            versions.reset_mock()
+            freshness.reset_mock()
+            with self.assertRaises(SystemExit) as final:
+                VALIDATOR.main(["--release-base", "origin/main"])
+            self.assertEqual(final.exception.code, 1)
+            compare.assert_called_once_with("origin/main")
+            self.assertEqual(versions.call_count, 2)
+            freshness.assert_called_once()
 
 
 if __name__ == "__main__":
