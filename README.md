@@ -147,7 +147,7 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 [공통 지침](rules/core/)은 하나의 `AGENTS.md`로 조립합니다. [작업별 절차](rules/workflows/)와 [기술별 규칙](rules/), [선택형 가이드](rules/guides/)는 원본 경로를 유지하고, [공용 스킬](skills/)은 `.agents/skills/`에 설치합니다.
 루트 `.agents/`와 `docs/`는 소비 프로젝트에 설치되지 않습니다. [문서 목차](docs/README.md)에서 설계 배경을 살펴보고 [구성 요소](docs/components.md)에서 규칙과 스킬별 도입 이유와 검증 근거를 찾을 수 있습니다.
 
-- [브랜치와 통합 정책](AGENTS.md#브랜치와-통합)은 이 저장소에만 적용합니다. [버전 정책](AGENTS.md#5-배포-버전-정책)과 [변경 이력](CHANGELOG.md)도 확인하세요.
+- [브랜치와 통합 정책](AGENTS.md#브랜치와-통합)은 이 저장소에만 적용합니다. [버전 정책](AGENTS.md#5-배포-버전-정책)에 따라 같은 릴리스의 변경을 한 버전에 모읍니다. 업데이트할 때는 [변경 이력](CHANGELOG.md)에서 호환성 영향과 이전 방법을 확인하세요.
 - 규칙을 제안할 때는 반복된 사용자 개입이나 실제 누락 사례를 기존 규칙과 도구로 해결할 수 있는지 먼저 확인하세요. [규칙 설계 원칙](AGENTS.md#규칙-설계)에 따라 상시 원칙과 조건부 지침을 구분하고, 적용 사례와 예외에서 사용자 판단이 필요한 지점을 명시하세요.
 - 개발·빌드는 UTF-8을 기본으로 하며 Python에서 텍스트 파일을 읽고 쓸 때는 인코딩을 명시합니다.
 - 배포 원본을 수정했다면 [rule-validator 실행 흐름](.agents/skills/rule-validator/SKILL.md#실행-흐름)에 따라 [빌드 스크립트](scripts/build_dist.py)로 [설치용 배포본](agent_rules_template/bundle/)을 생성하고 검증하세요. 전체 테스트 명령은 [검증 지침](AGENTS.md#배포-원본과-생성-결과-검증)에 있습니다.

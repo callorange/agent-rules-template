@@ -10,6 +10,7 @@
 | 결정 배경과 검토한 대안 | [요청 해석과 작업 위임](decisions/001-user-intent.md) · [개선 목표와 대안 검토](decisions/002-improvement-alternatives.md) |
 | 대안 제시 빈도와 토큰·시간 비교 | [개선 목표와 대안 검토 실험](verification/002-improvement-alternatives.md) |
 | 문서 정비 후 다음 담당자가 변경 근거를 남기는지 확인 | [거버넌스 스킬 변경 이유](decisions/003-project-governance-handoff.md) · [후속 유지보수 실험](verification/003-project-governance-handoff.md) |
+| 버전 상승과 공개 호환성 판단 | [릴리스 단위와 검증 근거](decisions/004-release-versioning.md) |
 
 ## 문서 작성과 갱신
 
