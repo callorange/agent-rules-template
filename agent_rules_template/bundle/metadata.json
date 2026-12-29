@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template_version": "6.1.0",
+  "template_version": "6.3.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
@@ -9,7 +9,7 @@
     "file": "AGENTS.md",
     "start_marker": "<!-- agent-rules-template:managed:start -->",
     "end_marker": "<!-- agent-rules-template:managed:end -->",
-    "sha256": "18c31fb5f4cb31d30bf87bfb13870d53694b893ade84c628a224217246946143"
+    "sha256": "addbccc6fcc4371c747a958663d7709e00574a9382d6c7e544675edec1d07274"
   },
   "managed_files": {
     ".agents/skills/agent-rules-feedback/SKILL.md": {
@@ -30,7 +30,7 @@
     },
     ".agents/skills/project-governance/SKILL.md": {
       "type": "text",
-      "sha256": "5d1962f7d30fcc82bb92cefa4afb43f49cc2d2a1523dca0625514b9d3798bcd5"
+      "sha256": "2f7e2d976138ff28fde3debdb2edac72702266b368491526ee135ade192ea9c8"
     },
     "rules/architecture/ai-llm-rag.md": {
       "type": "text",

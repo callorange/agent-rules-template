@@ -82,6 +82,8 @@ uvx --from git+https://github.com/callorange/agent-rules-template.git agent-rule
 
 마지막으로 적용한 템플릿 버전은 설치 기록의 `installed_version`에서 확인하세요.
 
+`main`에 반영된 배포본과 별도로 공식 공개한 산출물이 정식 버전입니다. 작업 브랜치의 여러 개발본은 같은 예정 버전을 쓸 수 있습니다. 개발본을 시험할 때는 재현을 위해 Git 커밋도 함께 기록하세요. [공개 계약과 호환성](../AGENTS.md#공개-계약과-호환성)에서 기존 사용 방식의 보호 범위를 확인할 수 있습니다.
+
 | 설치 방식 | 설치 기록 |
 | --- | --- |
 | 프로젝트 | 프로젝트 루트의 `.agent-rules-template.json` |

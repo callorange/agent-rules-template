@@ -43,9 +43,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PYTHONUTF8: '1'
+      RELEASE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -57,8 +60,13 @@ jobs:
         with:
           cache-dependency-glob: pyproject.toml
 
-      - name: Validate sources and committed bundle
-        run: python .agents/skills/rule-validator/scripts/validate_rules.py
+      - name: Validate distribution against the published base
+        run: |
+          # 여러 커밋을 한 번에 push하면 직전 main이 얕은 체크아웃에 없을 수 있습니다.
+          if ! git cat-file -e "${RELEASE_BASE}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$RELEASE_BASE"
+          fi
+          python .agents/skills/rule-validator/scripts/validate_rules.py --release-base "$RELEASE_BASE"
 
       - name: Run full distribution tests
         run: python -m unittest discover -s tests -v
